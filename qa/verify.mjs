@@ -512,6 +512,10 @@ async function main() {
       const text = msg.text();
       if (type === 'error') {
         consoleErrors.push({ text, location: msg.location() });
+      } else if (type === 'warning' && /GL_INVALID|WebGL: |too many errors/.test(text)) {
+        // Chrome reports rejected WebGL draws as console *warnings*; they are real errors
+        // (the draw is skipped), so count them as errors and fail the pass.
+        consoleErrors.push({ text, location: msg.location(), source: 'webgl-warning' });
       } else if (type === 'warning') {
         consoleWarningCounts[text] = (consoleWarningCounts[text] || 0) + 1;
         if (consoleWarnings.length < 40) {
@@ -1066,6 +1070,10 @@ async function main() {
     console.log(
       `  Total errors: ${errorsPayload.totalErrors} (console=${consoleErrors.length}, page=${pageErrors.length}, webgl=${webglErrors.length}, http=${httpErrors.length}, warnings=${totalConsoleWarnings})`
     );
+    if (errorsPayload.totalErrors > 0 || httpErrors.length > 0) {
+      console.log(`[QA Pass ${args.pass}] FAILED: errors present (see errors.json)`);
+      process.exitCode = 1;
+    }
   } catch (err) {
     const totalConsoleWarnings = Object.values(consoleWarningCounts).reduce((a, b) => a + b, 0);
     const errorsPayload = {

@@ -8,6 +8,7 @@ import { createUI } from './ui.js';
 
 const BOOT_T0 = performance.now();
 const bootTimings = (window.__WORLD_BOOT_TIMINGS__ ||= {});
+bootTimings.beforeMain = Math.round(BOOT_T0); // navigation start -> main.js evaluation (module top-level work)
 function markBoot(label, since) {
   bootTimings[label] = Math.round(performance.now() - since);
   return performance.now();
