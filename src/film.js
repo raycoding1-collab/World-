@@ -116,9 +116,10 @@ export const SHOTS = [
     // 9. Early blue hour over the weeping sakura; the pelican passes beneath on the west loop.
     name: 'Yūzakura at dusk',
     start: 68, end: 76, kind: 'world',
+    // Close and low, pushing in under the weeping curtains as the stone lanterns glow.
     keys: [
-      { pos: [-14.0, 9.8, 20.0], target: [-40.0, 5.8, 40.0], fov: 34 },
-      { pos: [-22.0, 9.2, 22.5], target: [-52.0, 5.4, 36.5], fov: 32 }
+      { pos: [-38.0, 5.6, 21.0], target: [-56.0, 6.6, 35.0], fov: 44 },
+      { pos: [-43.5, 4.4, 25.5], target: [-56.0, 7.2, 35.0], fov: 41 }
     ]
   },
   {
