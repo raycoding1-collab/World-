@@ -1889,11 +1889,37 @@ function buildArchitecturalGrounding(materials) {
 // 3 Depth-Layered Smooth High-Resolution fBM Mountain Ranges
 // ---------------------------------------------------------------------------
 
+// Musgrave-style ridged multifractal: sharp crest lines where the noise folds, with detail
+// suppressed in the valleys (each octave is weighted by the previous one), which reads as
+// erosion. Returns roughly 0..1.
+function erodedRidged2D(x, z, octaves = 7) {
+  let sum = 0.0;
+  let amp = 0.5;
+  let freq = 1.0;
+  let weight = 1.0;
+  let norm = 0.0;
+  for (let i = 0; i < octaves; i++) {
+    let n = 1.0 - Math.abs(valueNoise2D(x * freq, z * freq) * 2.0 - 1.0);
+    n = Math.pow(n, 1.6);
+    n *= weight;
+    weight = clamp(n * 1.75, 0.0, 1.0);
+    sum += n * amp;
+    norm += amp;
+    const nx = x * 0.8 - z * 0.6;
+    const nz = x * 0.6 + z * 0.8;
+    x = nx + 5.31;
+    z = nz - 8.77;
+    freq *= 2.03;
+    amp *= 0.52;
+  }
+  return sum / norm;
+}
+
 function buildMountainRing() {
   const group = new THREE.Group();
   group.name = 'DistantMountainRing';
 
-  function createSmoothMountainLayer({
+  function createRidgedMountainLayer({
     name,
     innerR,
     outerR,
@@ -1901,83 +1927,102 @@ function buildMountainRing() {
     angularSegs,
     heightScale,
     seed,
-    freqScale,
-    baseColorHex,
-    midColorHex,
-    peakColorHex,
-    hazeLift
+    noiseScale,
+    forestHex,
+    rockHex,
+    crestHex,
+    snowHex = null,
+    snowLine = 1.1,
+    forestLine = 0.35
   }) {
-    const geo = new THREE.BufferGeometry();
-    const verts = [];
-    const cols = [];
-    const indices = [];
+    const rowStride = angularSegs + 1;
+    const vCount = (radialSegs + 1) * rowStride;
+    const pos = new Float32Array(vCount * 3);
+    const heights = new Float32Array(vCount);
 
-    const cBase = new THREE.Color(baseColorHex);
-    const cMid = new THREE.Color(midColorHex);
-    const cPeak = new THREE.Color(peakColorHex);
-    const tmp = new THREE.Color();
-
+    let vi = 0;
     for (let ir = 0; ir <= radialSegs; ir++) {
       const fr = ir / radialSegs;
       const r = THREE.MathUtils.lerp(innerR, outerR, fr);
-      // Smooth bell-shaped cross-profile with gentle foothills
-      const profile = Math.pow(Math.sin(fr * Math.PI), 1.18);
-
+      // Asymmetric cross-profile: steeper face toward the lagoon, long back slope.
+      const profile = Math.pow(Math.sin(Math.pow(fr, 0.8) * Math.PI), 0.9);
       for (let ia = 0; ia <= angularSegs; ia++) {
         const theta = (ia / angularSegs) * Math.PI * 2.0;
         const ct = Math.cos(theta);
         const st = Math.sin(theta);
         const x = ct * r;
         const z = st * r;
-
-        // Slightly lower horizon behind southern establishing camera (theta ~ +PI/2)
-        const southDip = 1.0 - 0.34 * Math.pow(Math.max(0, st), 3.0);
-
-        // Domain-warped multi-octave smooth fBM (zero low-poly sawtooth spikes!)
-        const warpX = fbm2D(ct * 1.8 + seed, st * 1.8 - seed, 3) * 0.42;
-        const warpZ = fbm2D(ct * 1.8 - seed * 0.7, st * 1.8 + seed * 1.3, 3) * 0.42;
-        const macroRidge = smoothMountainFbm(ct * freqScale + warpX + seed, st * freqScale + warpZ - seed, 5);
-        const radialUndul = fbm2D(x * 0.009 + seed, z * 0.009 - seed, 3) * 0.22 + 0.82;
-
-        const y = -5.5 + profile * heightScale * (0.28 + 0.92 * macroRidge) * radialUndul * southDip;
-        verts.push(x, y, z);
-
-        // Natural forest-base -> rocky-slate-mid -> sunlit-alpine-crest gradient + progressive aerial perspective
-        const hNorm = clamp((y + 3.0) / (heightScale * 0.92), 0.0, 1.0);
-        tmp.copy(cBase).lerp(cMid, smoothstep(0.12, 0.56, hNorm));
-        tmp.lerp(cPeak, smoothstep(0.54, 0.96, hNorm));
-        // Subtle aerial perspective lift for deeper mountain rings
-        if (hazeLift > 0) {
-          tmp.lerp(new THREE.Color('#9ea9b8'), hazeLift * (1.0 - hNorm * 0.45));
-        }
-        cols.push(tmp.r, tmp.g, tmp.b);
+        // Keep the horizon lower behind the southern establishing camera.
+        const southDip = 1.0 - 0.38 * Math.pow(Math.max(0, st), 3.0);
+        // Domain-warped world-space ridges, so crest lines run in natural, non-radial directions.
+        const wx = fbm2D(x * 0.004 + seed, z * 0.004 - seed, 3) * 1.6;
+        const wz = fbm2D(x * 0.004 - seed * 1.7, z * 0.004 + seed * 0.6, 3) * 1.6;
+        const ridge = erodedRidged2D(x * noiseScale + wx + seed, z * noiseScale + wz - seed, 7);
+        // Massif-scale variation: some stretches rise into big peaks, others sag into passes.
+        const massif = 0.55 + 0.75 * clamp(fbm2D(ct * 1.3 + seed * 3.1, st * 1.3 - seed, 3) + 0.5, 0, 1);
+        const h = profile * heightScale * massif * (0.18 + 1.05 * ridge) * southDip;
+        pos[vi * 3] = x;
+        pos[vi * 3 + 1] = -6.0 + h;
+        pos[vi * 3 + 2] = z;
+        heights[vi] = h / heightScale;
+        vi++;
       }
     }
 
-    const rowStride = angularSegs + 1;
+    const indices = new Uint32Array(radialSegs * angularSegs * 6);
+    let ii = 0;
     for (let ir = 0; ir < radialSegs; ir++) {
       for (let ia = 0; ia < angularSegs; ia++) {
         const a = ir * rowStride + ia;
         const b = a + 1;
         const c = a + rowStride;
         const d = c + 1;
-        indices.push(a, c, b, b, c, d);
+        indices[ii++] = a; indices[ii++] = c; indices[ii++] = b;
+        indices[ii++] = b; indices[ii++] = c; indices[ii++] = d;
       }
     }
 
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    geo.setIndex(indices);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(indices, 1));
     geo.computeVertexNormals();
+
+    // Colour by slope and height: forest on gentle low ground, bare rock on steep faces,
+    // pale crests, optional snow on the highest far peaks. Haze is left to the scene fog so
+    // it follows the time-of-day arc.
+    const nrm = geo.attributes.normal.array;
+    const cols = new Float32Array(vCount * 3);
+    const cForest = new THREE.Color(forestHex);
+    const cRock = new THREE.Color(rockHex);
+    const cCrest = new THREE.Color(crestHex);
+    const cSnow = snowHex ? new THREE.Color(snowHex) : null;
+    const c = new THREE.Color();
+    for (let i = 0; i < vCount; i++) {
+      const x = pos[i * 3], z = pos[i * 3 + 2];
+      const ny = nrm[i * 3 + 1];
+      const hN = heights[i];
+      const speck = valueNoise2D(x * 0.21, z * 0.21) * 0.6 + valueNoise2D(x * 0.9, z * 0.9) * 0.4;
+      const steep = smoothstep(0.86, 0.6, ny);
+      const forest = (1.0 - smoothstep(forestLine * 0.7, forestLine * 1.25, hN + speck * 0.12)) * (1.0 - steep * 0.85);
+      c.copy(cRock).lerp(cCrest, smoothstep(0.45, 0.95, hN));
+      c.lerp(cForest, clamp(forest, 0, 1));
+      if (cSnow) {
+        const snow = smoothstep(snowLine, snowLine + 0.08, hN + speck * 0.06) * smoothstep(0.55, 0.8, ny);
+        c.lerp(cSnow, snow);
+      }
+      const shade = 0.86 + 0.28 * speck;
+      cols[i * 3] = c.r * shade;
+      cols[i * 3 + 1] = c.g * shade;
+      cols[i * 3 + 2] = c.b * shade;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
 
     const mat = new THREE.MeshStandardMaterial({
       name,
       vertexColors: true,
-      roughness: 0.94,
-      metalness: 0.02,
-      flatShading: false
+      roughness: 0.92,
+      metalness: 0.0
     });
-
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = name;
     mesh.receiveShadow = false;
@@ -1985,57 +2030,59 @@ function buildMountainRing() {
     return mesh;
   }
 
-  // Layer 1: Near forested coastal foothills (radius ~255m, 256 x 24 smooth segments)
+  // Layer 1: near forested foothills hugging the basin.
   group.add(
-    createSmoothMountainLayer({
+    createRidgedMountainLayer({
       name: 'MountainRange_NearCoastal',
-      innerR: 224,
-      outerR: 288,
-      radialSegs: 24,
-      angularSegs: 256,
-      heightScale: 62,
+      innerR: 222,
+      outerR: 292,
+      radialSegs: 40,
+      angularSegs: 640,
+      heightScale: 40,
       seed: 1.7,
-      freqScale: 2.4,
-      baseColorHex: '#2c3832',
-      midColorHex: '#434b46',
-      peakColorHex: '#6b6d6b',
-      hazeLift: 0.04
+      noiseScale: 0.0072,
+      forestHex: '#24382a',
+      rockHex: '#4d4a44',
+      crestHex: '#6d675d',
+      forestLine: 0.55
     })
   );
 
-  // Layer 2: Mid volcanic range (radius ~340m, 256 x 24 smooth segments)
+  // Layer 2: mid volcanic range with exposed rock.
   group.add(
-    createSmoothMountainLayer({
+    createRidgedMountainLayer({
       name: 'MountainRange_MidVolcanic',
-      innerR: 288,
-      outerR: 382,
-      radialSegs: 24,
-      angularSegs: 256,
-      heightScale: 108,
+      innerR: 286,
+      outerR: 386,
+      radialSegs: 40,
+      angularSegs: 560,
+      heightScale: 70,
       seed: 6.4,
-      freqScale: 2.1,
-      baseColorHex: '#333d4b',
-      midColorHex: '#525b68',
-      peakColorHex: '#848894',
-      hazeLift: 0.14
+      noiseScale: 0.0054,
+      forestHex: '#2a3a31',
+      rockHex: '#4f4c4b',
+      crestHex: '#7a756f',
+      forestLine: 0.38
     })
   );
 
-  // Layer 3: Far alpine horizon range (radius ~440m, 256 x 24 smooth segments)
+  // Layer 3: far alpine horizon, highest peaks lightly snow-capped to catch the sunset.
   group.add(
-    createSmoothMountainLayer({
+    createRidgedMountainLayer({
       name: 'MountainRange_FarAlpine',
-      innerR: 380,
-      outerR: 505,
-      radialSegs: 24,
-      angularSegs: 256,
-      heightScale: 158,
+      innerR: 378,
+      outerR: 510,
+      radialSegs: 36,
+      angularSegs: 480,
+      heightScale: 118,
       seed: 13.9,
-      freqScale: 1.85,
-      baseColorHex: '#424c5c',
-      midColorHex: '#667080',
-      peakColorHex: '#a3a8b5',
-      hazeLift: 0.28
+      noiseScale: 0.0041,
+      forestHex: '#33433c',
+      rockHex: '#5a5856',
+      crestHex: '#8a8580',
+      snowHex: '#e9e4df',
+      snowLine: 0.78,
+      forestLine: 0.25
     })
   );
 
