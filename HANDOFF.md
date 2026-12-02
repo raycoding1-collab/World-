@@ -2,7 +2,7 @@
 
 **Plan:** `MASTERWORK_PROMPT.md`.
 **Branch:** `ccr-ae8747c7-406ip2`, started from `main` @ `f61e3a9`.
-**Last update:** Phase 1 and Phase 2 done.
+**Last update:** Phases 1–2 done; Phase 5 mostly done (time-of-day arc, mountains, sky, shorelines).
 
 ## Status
 
@@ -10,7 +10,7 @@
 |---|---|
 | 1. Correctness and speed | ✅ Done. 0 GL errors (QA pass 3: 0 errors). Sakura cost cut about 60%. |
 | 2. Diorama scale doctrine | ✅ Done. `scaleDoctrine` is in `world_layout.json`, and `qa/checkDoctrine.mjs` passes on the current tour. |
-| 5. Time-of-day arc and environment | ⏭ Next. |
+| 5. Time-of-day arc and environment | 🟡 Mostly done. Arc, ridged mountains, clouds and shorelines are in. Still open: trees, birds, fireflies, water ripples. |
 | 6. Film re-cut | Pending. |
 | 3–4. Layout and hero fidelity | Pending. |
 | 7–8. Sound and renders | Pending. The render farm needs the user's OK. |
@@ -43,9 +43,16 @@ npx vite build && node qa/verify.mjs --pass N --stills-only --mode preview   # f
 
 **Important:** run `verify.mjs` with `--mode preview`, which serves the built `dist/`. In dev mode, editing any file during the run makes Vite reload the page and kills the run. Without `--stills-only`, it also renders video clips, which takes hours on SwiftShader.
 
+## Phase 5 changes
+
+- **Time-of-day arc.** `world_layout.json -> timeOfDayArc` sets one sun for the whole tour, from late golden hour to blue hour. Hero moods now apply only in explore mode. In `lighting.js`, the key light's direction is clamped to at least 2.5° above the horizon, while the sky and water use the true sun position.
+- **Mountains.** `erodedRidged2D` plus slope and height colouring replace the smooth-fBM rings.
+- **Clouds.** Cloud UVs spanned less than one noise cell, so no clouds ever appeared. The new `uCloudScale` (default 9) fixes it.
+- **Shorelines.** The basalt texture base was near-black, which created the black bands. It's now mid-grey, with the cliff rock lightened and the wet tint softened.
+
 ## Known issues / next steps
 
-- The per-chapter mood presets make the sky jump between pink, amber and grey-blue. Replace them with one time-of-day arc (Phase 5).
-- Black speckled shoreline bands, flat cut-out mountains, generic low-poly trees (Phase 5).
+- The station's roof gardens read as black patches at sunset (Phase 4).
+- Generic low-poly trees; no birds, fireflies or water ripples yet (rest of Phase 5).
 - The maglev loops through the station without stopping; it should arrive, dwell and depart (Phase 3/6).
 - The Colosseum and the temple overlap on their roundel (Phase 3).
