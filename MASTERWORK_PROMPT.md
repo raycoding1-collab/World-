@@ -61,20 +61,22 @@ Nothing visual changes until this is green.
 
 ---
 
-## 3. Phase 2: One coherent scale
+## 3. Phase 2: Diorama scale doctrine (decided: Miniatur-Wunderland style)
 
-**The problem:** each hero is scaled by a different amount (Parliament 0.31, station and L0 0.40, Sensō-ji 0.55, Colosseum 0.66, sakura 1.09, pelican 1.35). As a result the maglev, about 1.5 m tall, is shorter than the pelican on its bike, about 2.4 m.
+**Decision:** the playful diorama scale is the magic, so I keep it. The pelican stays the oversized star, and buildings stay miniaturised so they all fit around one lagoon. I write the doctrine into `world_layout.json` as `scaleDoctrine`, so the scale mixing is deliberate and stays consistent rather than accidental.
 
-**The fix:** one rule, written into `world_layout.json` as `scaleDoctrine`. Default rule (decision A):
+**Rules:**
+- **Characters are scaled to be seen.** The pelican and its bike stay at their current hero size. Nothing shrinks the pelican.
+- **Architecture is a miniature set.** Each landmark keeps the scale that fits the lagoon. It only has to look right next to its own nearby props: lanterns, benches, railings and steps are sized to their own building, not to the pelican.
+- **Each zone is consistent internally.** The L0 train fits inside the Emerald Valley platforms and its guideway. Sensō-ji's lanterns, gate and halls match each other. The Colosseum, temple and aqueduct share one voxel scale.
+- **The bike and the train never share a close-up.** They can both appear in wide and establishing shots, where the mixed scale reads as charm. In any medium or close shot, only one of them is in frame. A QA check enforces this, using projected screen size at each tour keyframe.
 
-- 1 unit = 1 m.
-- Pelican, bike, train, lanterns and railings at true size.
-- Architecture scaled down uniformly, but only while doors stay at least 2.1 m tall, steps stay at sensible heights, and the 4-car train fits inside the station platforms.
-- Terrain, lagoon and mountain ring grow to fit, and camera anchors are re-authored.
+**Automated checks:**
+- The train fits the platform.
+- Each zone's props are in proportion to that zone.
+- No close-up frame shows both the pelican and the L0 above a set screen-size threshold.
 
-**Automated checks** from live bounding boxes: pelican height, car height, platform length at least the train length, and door height for each building.
-
-📸 **Checkpoint:** a "scale lineup" image with all heroes on a flat plane, a 1.8 m human silhouette and a 10 m grid. Then the new establishing shot.
+📸 **Checkpoint:** an aerial diorama shot of the whole lagoon, plus each zone's props shown next to its building.
 
 ---
 
@@ -143,7 +145,7 @@ At the end of the day, the pelican delivers bread around the lagoon. The camera 
 1. **Cold open (0–8 s).** Black, then a bicycle bell. Macro of the basket and the pelican's eye, then rack focus out to the golden-hour lagoon.
 2. **Establishing (8–20 s).** High glide over the whole archipelago.
 3. **Országház (20–34 s).** The pelican on the quay; the camera skims the water; the Parliament and its reflection.
-4. **Maglev (34–50 s).** The L0 sweeps over the pelican, both in one frame, and glides into Emerald Valley. The camera rises through the gridshell.
+4. **Maglev (34–50 s).** The camera leaves the pelican on the quay and lifts. A wide shot shows the L0 gliding across the lagoon viaduct, with the pelican only a tiny figure far below, then the train slides into Emerald Valley and the camera rises through the gridshell. The bike and the train never share a close-up.
 5. **Sensō-ji and sakura (50–72 s).** Sunset. The temple bell sounds, incense curls, and petals fall across the koi pond as the pelican passes beneath the branches.
 6. **Roma Aeterna (72–86 s).** Blue hour begins and the braziers ignite. Orbit over the arena.
 7. **Finale (86–110 s).**
@@ -210,12 +212,12 @@ Extend `export/render_audio.mjs`, keeping its sample-accurate sync to the direct
 ## 10. Definition of done
 
 - [ ] Zero WebGL errors in a full QA pass (SwiftShader); you've confirmed it runs smoothly on your own phone or PC.
-- [ ] `scaleDoctrine` is in place, the scale checks pass, and the lineup image is committed.
+- [ ] The diorama `scaleDoctrine` is written down, the per-zone scale checks pass, and the pelican stays the oversized star.
 - [ ] No unintended intersections.
 - [ ] Each anchor shot shows that hero's 5 signature details plus at least one other hero.
 - [ ] One continuous time-of-day arc, with no palette jumps.
 - [ ] No black shoreline bands; no cut-out mountains.
-- [ ] The film follows the pelican; the maglev and the pelican share a frame; no subject-less stretch longer than 1.5 s.
+- [ ] The film follows the pelican; the bike and the train never share a close-up; no subject-less stretch longer than 1.5 s.
 - [ ] Audio at -14 LUFS, with every cue on its frame.
 - [ ] Master, web copy, Reels cut, stills, poster and live site all delivered and linked from the README.
 - [ ] `HANDOFF.md` is current and everything is pushed.
@@ -232,8 +234,7 @@ Extend `export/render_audio.mjs`, keeping its sample-accurate sync to the direct
 
 ## 12. Decisions for you (say "go" to accept the defaults)
 
-- **A. Scale.** True-scale people and vehicles, with architecture scaled down within limits. This makes the world bigger. *(default)*
-  *Alternative:* a deliberate tilt-shift miniature, where everything including the pelican shrinks to one diorama scale.
+- **A. Scale.** ✅ Decided: diorama / Miniatur-Wunderland scale. The pelican stays the oversized star, and the bike and the train are kept out of the same close-up.
 - **B. Final render.** GitHub Actions parallel render. *(default)*
   *Alternatives:* parallel cloud sessions, or the slower lower-res render here.
 - **C. Story.** "The Pelican's Evening Round" with the paper-lantern finale. *(default)*
