@@ -1,232 +1,242 @@
-# The Continuum Lagoon: Masterwork Pass
+# The Continuum Lagoon: Masterwork Plan
 
-You are the lead technical artist, film director and graphics engineer finishing **The Continuum Lagoon**, the Three.js world in this repo (`World-`, starting point: commit `f61e3a9` on `main`). It combines 7 hero creations from earlier projects around one mirror lagoon, and `export/render4k.mjs` turns its cinematic tour into a 4K film.
+*Executor: Claude, in this cloud session. Starting point: `main` @ `f61e3a9`. Status: plan only, not started.*
 
-The foundation is strong: the world loads, all 7 heroes are integrated, and the 90-second tour plays end to end. Your job is to take it from an impressive tech demo to a world and film that look like the work of a small, obsessive studio.
+**Goal:** turn the Continuum Lagoon from an impressive tech demo into a world and a film that look like the work of a small, obsessive studio. Three outputs: a 4K film, a vertical Reels cut, and a live interactive site.
 
-**Quality beats scope.** Finishing fewer things to an exceptional standard is better than touching everything. When you have to choose, follow the priority order in §11.
-
----
-
-## 0. Ground rules (read before writing any code)
-
-1. **Push early, push often.** Commit and push at the end of every phase at minimum, and after any change you would hate to lose. The last pass almost ended with none of its work on GitHub. Work that isn't pushed is lost.
-2. **Keep a handoff file.** Keep `HANDOFF.md` at the repo root up to date: what's done, what's in progress, the exact next step, known issues, and how to run QA. Update it and push at every phase, and immediately if your context or token budget is getting low. A fresh agent must be able to continue from `HANDOFF.md` alone.
-3. **Look before you claim.** Verify every visual change by rendering QA screenshots (`npm run qa`) and actually looking at them. Never mark a visual task done from code alone. Commit a small curated before/after set per phase to `review/phase-N/` as JPGs of 300 KB or less each. (`qa/pass_*` is gitignored, which is fine.)
-4. **Protect what already works.** None of these may regress:
-   - The Parliament's silhouette, materials and spires.
-   - The pelican: rig, pedalling IK, feathers, basket of baguettes, cherry-red cruiser.
-   - The establishing wide composition with the Parliament reflected in the lagoon.
-   - The deterministic hooks: `window.__WORLD_DIRECTOR__`, `__setFrameTime`, `__WORLD_RENDER_FRAME__`, `__WORLD_RENDER_MOTION_BLUR_FRAME__`, `__WORLD_READY__`, `__WORLD_ERROR__`.
-   - The adapter contract in `src/adapters/index.js`, and the `render4k.mjs` / `render_audio.mjs` pipeline.
-   - The integration guardrails in `discovery/audit_report.md` §4. In particular, nothing may mutate `THREE.ShaderChunk` globally.
-5. **Stay in the world's voice:** sunlit heritage meets solarpunk. No neon, no space, no new outside franchises. Every new element must belong to one of the existing zones or connect them.
-6. **The originals are the reference.** `vendor_sources/` holds the source repos. When fidelity is in question, go back to that hero's original code and renders.
+**Principle:** quality beats scope. Finish fewer things to an exceptional standard rather than touch everything.
 
 ---
 
-## 1. Phase 1: Correctness and performance (nothing else until this is green)
+## 0. What this container can and can't do (measured, not assumed)
 
-An independent review (headless Chrome, SwiftShader WebGL) found:
-
-- **About 250 `GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type` errors per frame**, until Chrome stops reporting them.
-  - **Which draws fail:** Emerald Valley station meshes (`Decks:*`, `RoofFrame:*`, `Plaza:*`, `BridgeAndWalks:*`, `DendriformColumns:*`, `RoofGardenSoil:*`), Roma Aeterna (`RomaAeternaVoxelArchitecture`, `RomaAeternaDetails`, `RomaBrazierFlames`) and every L0 SCMaglev car.
-  - **Where:** in both the lagoon reflection target (`LagoonPlanarReflectionHDR`) and the main `EffectComposer` target.
-  - **What to do:** find the root cause and fix it where it starts, not by silencing it. The usual culprit is a depth, shadow or integer texture bound where the shader expects `sampler2D`, or the reverse. Confirm the fix on a real GPU as well as SwiftShader.
-- **Obsolete shadow setting:** `PCFSoftShadowMap has been removed` in three 0.187. Choose a supported shadow type on purpose (PCF or VSM) and retune bias and softness so contact shadows stay crisp and acne-free.
-- **Slow first load:** about 47 s to the first frame under software rendering.
-  - Profile what runs at startup: procedural CanvasTextures, lofts, voxel meshing, PMREM.
-  - Cache or bake procedural textures, build distant geometry lazily or in a worker, and precompile shaders with `renderer.compileAsync`.
-  - Add a tasteful loading screen with real progress.
-- **Harden `qa/verify.mjs`:** fail the pass on any WebGL error or warning in the console, if `__WORLD_ERROR__` is set, or if any hero handle is missing.
-
-**Exit criteria:**
-- Zero GL errors across a full QA pass.
-- First frame in 8 s or less on a mid-range desktop GPU.
-- 60 fps or more at 1080p on desktop.
-- 30 fps or more on a recent phone with `quality=medium`.
-
----
-
-## 2. Phase 2: One coherent scale
-
-Today every hero has its own `targetScale`:
-
-| Hero | `targetScale` |
+| Fact | Consequence |
 |---|---|
-| Parliament | 0.31 |
-| Station | 0.40 |
-| L0 maglev | 0.40 |
-| Sensō-ji | 0.55 |
-| Colosseum | 0.66 |
-| Sakura | 1.09 |
-| Pelican | 1.35 |
+| 4 CPUs, 15 GB RAM, **no GPU**. WebGL runs on SwiftShader (software rendering). | I can render and inspect every frame, but slowly. |
+| A 1280×720 frame takes **7–14 s** to render; first load takes **~47 s**. | Iterate on low-res keyframes and animatics; save full-quality renders for the end. |
+| The film master (3840×1608, 4 motion-blur subframes, ~110 s at 24 fps = 2,640 frames) would take roughly **190 hours on this machine alone**. | The final render needs parallel workers (§9). Speed-ups in Phase 1 will also cut it. |
+| ffmpeg has libx264, libx265 and ProRes. Chrome and Playwright are installed. | Encoding, QA capture and the export pipeline all work here. |
+| No real GPU, phone or display. | **I can't measure real-device fps or how it feels.** You'll test the live link on your phone or PC at checkpoints. |
+| Long session; my context gets summarized as it grows. | I keep `HANDOFF.md` current and push often, so nothing exists only in my head or in this container. |
 
-The result is that the maglev, about 1.4–1.5 m tall per `world_layout.json`, is **shorter than the pelican on its bicycle** at about 2.4 m. Choose **one** scale rule, write it at the top of `world_layout.json` as `scaleDoctrine`, and make everything obey it.
+---
 
-**Recommended rule:**
+## 1. Working rules for myself
+
+1. **Branch:** all work goes on `ccr-ae8747c7-406ip2`. I commit and push after every phase, and after any change I'd hate to lose.
+2. **Handoff file:** `HANDOFF.md` lists what's done, what's in progress, the exact next step, known issues, and how to run QA. I update it every phase.
+3. **Look before claiming:** every visual change is verified by rendering screenshots and actually looking at them. Before/after JPGs go to `review/phase-N/`, 300 KB or less each.
+4. **Checkpoints with you:** at the end of every phase I send you 3–6 images and a 5-line summary. Anything outward-facing (enabling Pages, a Release, render workers, merging to `main`) waits for your OK.
+5. **Do not regress:**
+   - The Parliament.
+   - The pelican: rig, pedalling, basket.
+   - The opening wide composition.
+   - The deterministic hooks (`__WORLD_DIRECTOR__`, `__setFrameTime`, `__WORLD_RENDER_FRAME__`, `__WORLD_READY__`, `__WORLD_ERROR__`).
+   - The adapter contract.
+   - The `render4k` / `render_audio` pipeline.
+   - The guardrails in `discovery/audit_report.md` §4, in particular no global `ShaderChunk` mutation.
+6. **Stay in the world's voice:** sunlit heritage meets solarpunk. No neon, no space, nothing borrowed from outside franchises.
+7. **Source repos are ground truth.** `vendor_sources/` is gitignored and isn't here, so I re-clone the 7 source repos read-only for reference: `Sakura-`, `Parlament-`, `Tokyo-city`, `Birdy`, `Train-`, `City-`, `High-speed-2-`.
+
+---
+
+## 2. Phase 1: Correctness and speed
+
+Nothing visual changes until this is green.
+
+1. **Fix the GL errors.** Currently about 250 `GL_INVALID_OPERATION … texture format vs sampler type` errors per frame.
+   - **Which draws fail:** the station `Decks/RoofFrame/Plaza/BridgeAndWalks/DendriformColumns/RoofGardenSoil`, Roma `VoxelArchitecture/Details/BrazierFlames`, and every L0 car.
+   - **Where:** both the `LagoonPlanarReflectionHDR` target and the main composer target.
+   - **Method:** bisect by material and texture unit until I find the mis-bound texture, then fix it where it starts.
+   - **Proof:** a per-mesh error dump before and after.
+2. **Shadows:** `PCFSoftShadowMap` was removed in three 0.187. Switch to a supported type and retune bias and softness.
+3. **Speed:**
+   - Profile startup and frame cost, and find what dominates: procedural CanvasTextures, lofts, voxel meshing, PMREM, the reflection pass.
+   - Cache or bake procedural textures, precompile shaders with `compileAsync`, and drop reflection-pass work the water doesn't need.
+   - Add a loading screen with real progress.
+   - **Targets:** first load under 20 s and frame time cut by at least 30% in SwiftShader. These are proxies; real-GPU numbers come from your test.
+4. **Harden QA:** `qa/verify.mjs` fails on any WebGL error or warning, on `__WORLD_ERROR__`, or on a missing hero.
+
+📸 **Checkpoint:** error count before and after, timing table, unchanged-look comparison.
+
+---
+
+## 3. Phase 2: One coherent scale
+
+**The problem:** each hero is scaled by a different amount (Parliament 0.31, station and L0 0.40, Sensō-ji 0.55, Colosseum 0.66, sakura 1.09, pelican 1.35). As a result the maglev, about 1.5 m tall, is shorter than the pelican on its bike, about 2.4 m.
+
+**The fix:** one rule, written into `world_layout.json` as `scaleDoctrine`. Default rule (decision A):
+
 - 1 unit = 1 m.
-- Movable and human-scale things are true size: pelican plus bike about 1.9–2.2 m tall, an L0 car about 3.5 m tall, railings 1.0–1.1 m, lanterns and benches at real size.
-- Architecture may be scaled down uniformly, but only while every doorway stays at least 2.1 m tall, stair risers stay around 0.15–0.20 m, and the whole 4-car L0 consist fits inside the station platforms.
-- Enlarge the terrain, lagoon and mountain ring as needed, and re-author every camera anchor to match.
+- Pelican, bike, train, lanterns and railings at true size.
+- Architecture scaled down uniformly, but only while doors stay at least 2.1 m tall, steps stay at sensible heights, and the 4-car train fits inside the station platforms.
+- Terrain, lagoon and mountain ring grow to fit, and camera anchors are re-authored.
 
-**Add automated scale checks to QA**, measured from live bounding boxes: pelican height, car height, platform length at least the consist length, and door height for each building.
+**Automated checks** from live bounding boxes: pelican height, car height, platform length at least the train length, and door height for each building.
 
-**Exit criteria:** a QA "scale lineup" image showing all heroes side by side on a flat plane, with a 1.8 m human silhouette and a 10 m grid.
-
----
-
-## 3. Phase 3: Layout and composition
-
-- **Nothing intersects by accident.** The Colosseum and the marble temple/aqueduct currently overlap on their round platform. Turn them into a readable ensemble: three distinct pieces with room to breathe, joined by paving. Add a QA check that sub-assembly bounding boxes don't interpenetrate, except for joins on an allowlist.
-- **Sensō-ji precinct plan.** Check the layout with a top-down orthographic QA shot against `vendor_sources/Tokyo-city/src/specs.py`:
-  - Approach path, then Hōzōmon gate, then the Jōkōrō incense burner, then the Hondo main hall.
-  - The pagoda about 50 m west of the Hondo, at the doctrine scale.
-  - The stone approach lined with 28 ishidōrō lanterns.
-  - If the layout was compressed, restore it.
-- **The maglev must visibly connect.** The guideway flows continuously into the station's elevated deck, and the train arrives, dwells at the platform, and departs. The two parallel decks in the current L0 anchor shot read as two unrelated bridges. Make them read as one double-track guideway.
-- **Sight lines.**
-  - From the establishing camera, every hero is legible and none is cropped.
-  - From each hero's anchor shot, at least one other hero is visible in the background. That is what makes it *one* world.
-- **Clean foregrounds.** Remove clutter from anchor shots. For example, the edge of the causeway roundel cuts into the bottom of the Sensō-ji shot.
+📸 **Checkpoint:** a "scale lineup" image with all heroes on a flat plane, a 1.8 m human silhouette and a 10 m grid. Then the new establishing shot.
 
 ---
 
-## 4. Phase 4: Hero fidelity (bring every hero up to the Parliament's level)
+## 4. Phase 3: Layout and composition
 
-For each hero, open the original repo's best renders and code, list its **5 most characteristic details**, and make sure each one reads in the hero's anchor shot. Specific notes:
+- **Separate the Colosseum, temple and aqueduct.** They currently overlap. Make them a breathing ensemble joined by paving, and add an automated no-intersection check with an allowlist for intended joins.
+- **Sensō-ji precinct.** Check a top-down orthographic shot against `Tokyo-city/src/specs.py`: approach, then Hōzōmon, then Jōkōrō, then Hondo; pagoda to the west; 28 ishidōrō lanterns. If it was compressed, restore it.
+- **Connect the maglev.** The guideway runs continuously into the station deck, and the train arrives, dwells and departs. The double track should read as one guideway, not two unrelated bridges.
+- **Sight lines.** Every hero is legible in the establishing shot. Every hero anchor shows at least one other hero in the background. No foreground clutter, such as the roundel edge in the Sensō-ji shot.
 
-- **Sensō-ji.**
-  - The roofs read as thick blocks. Rebuild them as thin, sweeping kawara roofs: visible tile courses (geometry or normal map), deep eaves showing rafter tails, ridge ornaments, the concave sori curve and an upturned corner lift.
-  - The Hōzōmon's giant red chōchin lantern must be clearly visible.
-  - Incense wisps rise from the Jōkōrō.
-  - The pagoda's wind-bells catch the light.
-- **Yūzakura sakura.**
-  - The blossoms currently read as glowing fairy-light dots (emissive plus bloom). They must look like soft pink flower clusters: no emissive, translucency only when backlit by the sun, clumped five-petal flowers along the weeping curtains, with density thinning toward the tips.
-  - Petals drift down and settle on the koi pond, and the koi are visible under the surface.
-  - Keep the red bridge and the lanterns.
-- **Emerald Valley station.**
-  - The green roof patches read as flat carpet. Plant them: meadow or sedum with height variation and soft edges.
-  - The glass gridshell needs believable reflection and a slight tint.
-  - The dendriform tree-columns are the signature, so light them.
-- **Roma Aeterna.**
-  - Lean into the voxel look as an intentional, jewel-like miniature: crisp voxels with ambient occlusion, the arena interior readable from above, the aqueduct carrying visibly flowing water, and braziers that glow at blue hour.
-- **L0 SCMaglev.**
-  - True scale, pearl-white clearcoat with the indigo livery.
-  - Headlamps and cabin windows lit at blue hour, and the levitation gap visible.
-  - Convincing speed: motion blur and a subtle air shimmer.
-- **Pelican.**
-  - Protect it; it becomes the film's protagonist (§6).
-  - Give it a route around the full promenade circuit, a bicycle bell, and subtle feather motion in the wind.
-- **Országház.**
-  - Protect the model.
-  - Window glow that comes on at blue hour, warm uplighting on the façade, and its famous full reflection in still water.
+📸 **Checkpoint:** top-down plan plus the 7 anchor shots.
 
 ---
 
-## 5. Phase 5: Environment and light (the glue)
+## 5. Phase 4: Hero fidelity (everyone up to the Parliament's level)
 
-- **One continuous sun, not per-hero moods.** Today each chapter swaps a mood preset, so the sky jumps between pink, amber and grey-blue. Replace that with a single **time-of-day arc across the film: late golden hour, then sunset, then blue hour.** Hero moods may only nudge exposure and fog, never flip the palette.
-- **Sky:** layered clouds lit by the low sun (cirrus streaks plus a few soft cumulus), a sun disc with atmospheric glow, and the first faint stars at the very end.
-- **Mountains:** the current flat cut-out layers become real ridgelines, with varied silhouettes, erosion detail, forested near slopes and aerial perspective that fades with distance.
-- **Shorelines:** remove the black speckled bands. Build a gradient from grass to soil to wet stone or sand to tinted shallows to deep water, with subtle ripples where water meets stone.
-- **Water:** keep the mirror, and add wind-driven ripple patches (cat's paws) that break the reflection in places, plus fine specular glints at sunset.
-- **Life:**
-  - Egrets or other pelicans crossing the sky at key moments.
-  - Koi in the ponds.
-  - Petals drifting near the sakura.
-  - Fireflies at blue hour.
-  - Low mist in the hollows.
-- **Vegetation:** the generic low-poly trees clash with the detailed heroes. Replace them with higher-quality stylised pines and broadleaf trees under one art direction, plus instanced grass that moves in the wind.
+For each hero: study the source repo's renders and code, list its 5 signature details, and make each one read in the anchor shot.
+
+- **Sensō-ji:**
+  - Thin, sweeping kawara roofs with tile courses, deep eaves with rafter tails, the concave sori curve and corner lift.
+  - A visible red chōchin lantern at Hōzōmon.
+  - Incense wisps rising from the Jōkōrō.
+  - Wind-bells on the pagoda.
+- **Sakura:**
+  - Replace the glowing fairy-light dots with soft pink flower clusters: no emissive, translucency only when backlit.
+  - Weeping curtains that thin toward the tips.
+  - Petals drift down and settle on the koi pond, with koi visible under the surface.
+- **Station:**
+  - Planted roof meadows instead of the flat green carpet.
+  - Believable glass on the gridshell.
+  - The tree-columns lit as the signature.
+- **Roma Aeterna:**
+  - An intentional, jewel-like voxel miniature with crisp ambient occlusion.
+  - Arena interior readable from above.
+  - Flowing aqueduct water.
+  - Braziers lit at blue hour.
+- **L0 maglev:**
+  - True scale, clearcoat with the indigo livery.
+  - Lit headlamps and cabin windows, a visible levitation gap.
+  - Speed that reads: motion blur and air shimmer.
+- **Pelican:** protect the model. Add a full promenade route, a bicycle bell, and feathers moving in the wind.
+- **Parliament:** protect the model. Add window glow and façade uplighting at blue hour.
+
+📸 **Checkpoint per hero:** before and after at the anchor shot.
 
 ---
 
-## 6. Phase 6: The film needs a story
+## 6. Phase 5: Environment and light (the glue)
 
-Re-author the acts in `src/director.js` around one through-line: **"The Pelican's Evening Round."** At the end of the day, the pelican delivers bread around the lagoon. The camera hands off from the pelican to each landmark and back again. Run time 90–120 s, aspect ratio 2.39:1.
+- **One sun, one arc.** Replace the per-chapter mood swaps (sky jumping pink → amber → grey-blue) with a single time-of-day arc: golden hour, then sunset, then blue hour. Hero moods may nudge exposure and fog only.
+- **Sky:** clouds lit by the sun, a sun disc and glow, and the first stars at the end.
+- **Mountains:** real ridgelines with erosion detail and forested near slopes, fading with distance, instead of flat cut-out layers.
+- **Shorelines:** remove the black speckled bands. A gradient from grass to soil to wet stone to tinted shallows to deep water.
+- **Water:** keep the mirror, add wind-ripple patches and sunset glints.
+- **Life:** a flight of birds, koi, drifting petals, fireflies at blue hour, mist in the hollows.
+- **Vegetation:** a consistent set of stylised trees to replace the generic low-poly ones, and grass that moves in the wind.
 
-**Shot spine** (adapt freely, but keep the arc):
+📸 **Checkpoint:** a strip of 6 frames across the time-of-day arc, plus the establishing shot before and after.
 
-1. **Cold open (0–8 s).** Black. A single bicycle bell. Macro shot of the basket, a baguette and the pelican's eye, then rack focus out to the golden-hour lagoon.
-2. **Establishing (8–20 s).** High glide revealing the whole archipelago, sun low on the horizon.
-3. **Országház (20–34 s).** The pelican rides along the quay while the camera skims the water. The Parliament and its reflection fill the frame.
-4. **Maglev (34–50 s).** The L0 sweeps across the viaduct above the pelican, timed so train and pelican share one frame. It glides into Emerald Valley and dwells, and the camera rises through the gridshell.
-5. **Sensō-ji and sakura (50–72 s).** Sunset. The temple bell (bonshō) sounds, incense curls, and petals fall across the koi pond. The pelican passes beneath the weeping branches.
-6. **Roma Aeterna (72–86 s).** Blue hour begins and the braziers ignite. Orbital graze over the arena.
-7. **Finale (86–110 s).** Blue hour.
-   - Paper lanterns drift out across the lagoon (tōrō nagashi).
+---
+
+## 7. Phase 6: The film, "The Pelican's Evening Round"
+
+At the end of the day, the pelican delivers bread around the lagoon. The camera hands off from it to each landmark and back again. 90–120 s, 2.39:1.
+
+1. **Cold open (0–8 s).** Black, then a bicycle bell. Macro of the basket and the pelican's eye, then rack focus out to the golden-hour lagoon.
+2. **Establishing (8–20 s).** High glide over the whole archipelago.
+3. **Országház (20–34 s).** The pelican on the quay; the camera skims the water; the Parliament and its reflection.
+4. **Maglev (34–50 s).** The L0 sweeps over the pelican, both in one frame, and glides into Emerald Valley. The camera rises through the gridshell.
+5. **Sensō-ji and sakura (50–72 s).** Sunset. The temple bell sounds, incense curls, and petals fall across the koi pond as the pelican passes beneath the branches.
+6. **Roma Aeterna (72–86 s).** Blue hour begins and the braziers ignite. Orbit over the arena.
+7. **Finale (86–110 s).**
+   - Paper lanterns float out across the lagoon (tōrō nagashi).
    - The landmarks light up one after another.
    - The pelican stops on the causeway.
-   - The camera pulls back to the whole glowing lagoon and its reflection, and the film fades out on the last bell.
+   - The camera pulls back to the whole glowing lagoon, and the film fades out on the last bell.
 
 **Camera craft:**
-- One motivated move per shot, eased in and out, with no sudden yaw.
-- Realistic lenses, roughly 24–85 mm equivalent.
-- Deterministic depth of field with focus-pull keyframes on close shots.
+- One motivated, eased move per shot.
+- 24–85 mm equivalent lenses.
+- Deterministic depth of field with focus pulls.
 - No stretch longer than 1.5 s without a clear subject.
+
+**How I'll iterate:**
+- A keyframe strip (1 frame per second at 640 px, about 15 min to render).
+- A low-res animatic (480×200, 12 fps, about 1–1.5 h in the background) to judge rhythm.
+
+📸 **Checkpoint:** keyframe strip and animatic MP4 sent to you before any final render.
 
 ---
 
-## 7. Phase 7: Sound
+## 8. Phase 7: Sound
 
 Extend `export/render_audio.mjs`, keeping its sample-accurate sync to the director timings.
 
 - **Cues:**
   - Bicycle bell and freewheel ticks.
-  - Water lapping against stone.
-  - A Doppler whoosh landing on the exact frame of the maglev pass.
-  - The bonshō bell at Sensō-ji.
+  - Water lapping.
+  - A Doppler whoosh on the exact frame of the maglev pass.
+  - The bonshō bell.
   - A koto motif.
   - Wind in the sakura.
   - Crickets at blue hour.
   - A swell for the finale.
-- **Mastering:** -14 LUFS integrated, true peak at -1 dBTP or lower.
-- **Interactive mode:** `src/audio.js` plays the same cues while exploring.
+- **Mastering:** -14 LUFS integrated, true peak at -1 dBTP or lower, measured with ffmpeg `loudnorm`/`ebur128`.
+- **Interactive mode:** `src/audio.js` uses the same cues.
+
+📸 **Checkpoint:** animatic with the final mix.
 
 ---
 
-## 8. Phase 8: Deliverables
+## 9. Phase 8: Final renders and delivery
 
-- **4K master:** `npm run render:4k` at 3840×1608, 24 fps, 4-subframe motion blur, 10-bit H.265. Also a 1080p H.264 web copy.
-- **9:16 vertical cut for Reels:** 1080×1920, 30–45 s, with its own reframed camera moves. Do not just crop the master.
-- **Stills:** 10 hero stills at 3840×2160, plus a titled poster frame.
-- **Live interactive site on GitHub Pages:** loading screen, tour and free-explore modes, works on a phone.
-- **Large files** (videos, big stills) go in a GitHub Release, not the git history.
-- **README:** the poster, links to the live site and the film, controls, and credit to every source repo.
+**Render farm (decision B).** Split the master into frame ranges and render them in parallel, then I stitch and encode.
 
----
+- **Option 1 (recommended):** GitHub Actions on this public repo. Free for public repositories, about 20 jobs in parallel, each renders a frame range with SwiftShader and uploads its frames as an artifact. Needs a workflow file and your OK.
+- **Option 2:** parallel cloud render sessions, like the TON 618 workers: about 10–12 sessions each rendering a range and pushing to its own branch.
+- **Fallback:** if neither is allowed, render here at 2560×1072 with 2 subframes, roughly 1–2 days in the background, and say so plainly.
 
-## 9. Definition of done (every box must be checked, with evidence in `review/`)
+**Deliverables:**
+- 4K master: 3840×1608, 24 fps, 4 subframes, 10-bit H.265.
+- 1080p H.264 web copy.
+- 9:16 Reels cut: 1080×1920, 30–45 s, with its own reframed moves.
+- 10 stills at 4K plus a titled poster.
+- Live site on GitHub Pages: loading screen, tour and free-explore modes. This needs your OK to enable Pages.
+- Big files go in a GitHub Release, not the git history.
+- README with the poster, links, controls, and credit to every source repo.
 
-- [ ] Zero WebGL errors or warnings across a full QA pass, on SwiftShader and on a real GPU.
-- [ ] First frame in 8 s or less (desktop GPU); 60 fps or more at 1080p (desktop); 30 fps or more on a phone (`medium`).
-- [ ] `scaleDoctrine` documented, scale assertions passing, and the scale lineup image committed.
-- [ ] No unintended intersections (automated check passes).
-- [ ] Every hero anchor shot shows all 5 of that hero's characteristic details, plus at least one other hero in the background.
-- [ ] A single continuous time-of-day arc, with no palette jumps between chapters.
-- [ ] No black shoreline bands, and no flat cut-out mountains.
-- [ ] The film follows the pelican through-line; no frame goes without a subject for more than 1.5 s; the maglev and pelican share a frame.
-- [ ] The soundtrack measures -14 LUFS and hits every sync cue on the right frame.
-- [ ] 4K master, web copy, vertical cut, 10 stills, poster and live site all delivered and linked from the README.
-- [ ] `HANDOFF.md` is current, and everything is pushed.
+📸 **Checkpoint:** poster and stills first, then the master, then the Reels cut.
 
 ---
 
-## 10. Reporting after each phase
+## 10. Definition of done
 
-Commit and push. Put 3–6 before/after screenshots in `review/phase-N/`. Write a summary of 5 lines or less covering what changed, what you verified and how, and what's still open. Update `HANDOFF.md`.
+- [ ] Zero WebGL errors in a full QA pass (SwiftShader); you've confirmed it runs smoothly on your own phone or PC.
+- [ ] `scaleDoctrine` is in place, the scale checks pass, and the lineup image is committed.
+- [ ] No unintended intersections.
+- [ ] Each anchor shot shows that hero's 5 signature details plus at least one other hero.
+- [ ] One continuous time-of-day arc, with no palette jumps.
+- [ ] No black shoreline bands; no cut-out mountains.
+- [ ] The film follows the pelican; the maglev and the pelican share a frame; no subject-less stretch longer than 1.5 s.
+- [ ] Audio at -14 LUFS, with every cue on its frame.
+- [ ] Master, web copy, Reels cut, stills, poster and live site all delivered and linked from the README.
+- [ ] `HANDOFF.md` is current and everything is pushed.
 
 ---
 
-## 11. Priority order if time or budget runs short
+## 11. Order, and what ships if time runs short
 
-1. Phase 1: correctness and performance.
-2. Phase 2: one scale.
-3. Phase 5: the time-of-day arc, shorelines and sky.
-4. Phase 6: the story-driven film.
-5. Phase 3: layout and composition.
-6. Phase 4: hero fidelity, in this order: Sensō-ji, sakura, station, Colosseum, maglev.
-7. Phase 7: sound.
-8. Phase 8: deliverables.
+**Order:** 1 → 2 → 5 → 6 → 3 → 4 (Sensō-ji, sakura, station, Colosseum, maglev) → 7 → 8.
 
-Even if everything else slips, ship at least the 4K master and the poster from whatever state is done, pushed, with an honest `HANDOFF.md`.
+**Minimum shippable result:** Phases 1, 2, 5 and 6, plus the poster and a master at whatever resolution the render route allows. Delivered honestly, with what's left listed in `HANDOFF.md`.
+
+---
+
+## 12. Decisions for you (say "go" to accept the defaults)
+
+- **A. Scale.** True-scale people and vehicles, with architecture scaled down within limits. This makes the world bigger. *(default)*
+  *Alternative:* a deliberate tilt-shift miniature, where everything including the pelican shrinks to one diorama scale.
+- **B. Final render.** GitHub Actions parallel render. *(default)*
+  *Alternatives:* parallel cloud sessions, or the slower lower-res render here.
+- **C. Story.** "The Pelican's Evening Round" with the paper-lantern finale. *(default)*
+  *Alternative:* a pure architectural tour.
+- **D. Where work lands.** This branch, with a pull request into `main` at the end. *(default)*
+  *Alternative:* push straight to `main`.
