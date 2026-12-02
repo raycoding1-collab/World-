@@ -1,54 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { WORLD_LAYOUT, WATER_Y, MOOD_PRESETS, getMoodPreset } from './config.js';
+import { createFilm, FILM_ACTS, FILM_CHAPTER_TIMES, filmFade, getShotIndexAt } from './film.js';
 
 export const TOUR_DURATION = 90.0; // Exact 90.0s cinema master (2,160 frames @ 24 fps)
 export const FADE_OUT_START = 87.5; // Silky 2.5s fade-to-black: 87.5s -> 90.0s
 
-export const CINEMA_ACTS = Object.freeze([
-  {
-    id: 'act-a',
-    code: 'ACT I',
-    title: 'High Golden-Hour Establishing Glide',
-    startTime: 0.0,
-    endTime: 14.0
-  },
-  {
-    id: 'act-b',
-    code: 'ACT II',
-    title: 'Low Water-Skimming Sweep Toward Országház',
-    startTime: 14.0,
-    endTime: 29.0
-  },
-  {
-    id: 'act-c',
-    code: 'ACT III',
-    title: 'Timed Viaduct Parallax Pass & Emerald Valley Station',
-    startTime: 29.0,
-    endTime: 45.0
-  },
-  {
-    id: 'act-d',
-    code: 'ACT IV',
-    title: 'Serene Push Past Sensō-ji & Over Weeping Sakura Koi Pond',
-    startTime: 45.0,
-    endTime: 61.0
-  },
-  {
-    id: 'act-e',
-    code: 'ACT V',
-    title: 'Golden-Hour Orbital Graze Past Roma Aeterna Colosseum',
-    startTime: 61.0,
-    endTime: 73.0
-  },
-  {
-    id: 'act-f',
-    code: 'ACT VI',
-    title: 'Pelican Causeway Tracking Shot & Reverent Pullback',
-    startTime: 73.0,
-    endTime: 90.0
-  }
-]);
+// Acts of "The Pelican's Evening Round" (see src/film.js).
+export const CINEMA_ACTS = FILM_ACTS;
 
 // ---------------------------------------------------------------------------
 // Math & Interpolation Helpers
@@ -87,8 +46,9 @@ function lerpAngleDeg(a, b, t) {
 
 // Exact 2.5-second end fade: 0.0 at t <= 87.5s (including t = 0 establishing still), 0 -> 1 over [87.5, 90.0]
 export function computeCinemaFade(t) {
-  if (!Number.isFinite(t) || t <= FADE_OUT_START) return 0.0;
-  return smoothstep(FADE_OUT_START, TOUR_DURATION, t);
+  if (!Number.isFinite(t)) return 0.0;
+  // Fade up from black at the head (cold open) and down to black at the tail.
+  return filmFade(t, FADE_OUT_START, TOUR_DURATION);
 }
 
 // Open 1D Catmull-Rom interpolation matching open 3D spline parameterization
@@ -594,20 +554,20 @@ export function buildChoreography(layout = WORLD_LAYOUT) {
       subtitle: layout.worldSubtitle || 'Basalt & Travertine Mirror Archipelago',
       moodId: 'default',
       mood: parseMood(layout.defaultMood || MOOD_PRESETS.default),
-      startTime: 0.0,
-      focusTime: 4.0,
-      endTime: 14.0,
+      startTime: FILM_CHAPTER_TIMES.overview[0],
+      focusTime: FILM_CHAPTER_TIMES.overview[1],
+      endTime: FILM_CHAPTER_TIMES.overview[2],
       vantagePos: positionCurve.getPoint(4.0 / TOUR_DURATION).clone(),
       vantageTarget: targetCurve.getPoint(4.0 / TOUR_DURATION).clone(),
       vantageFov: sampleOpenCatmullRom1D(fovKnots, 4.0 / TOUR_DURATION)
     },
-    makeHeroChapter(1, 'orszaghaz-parliament', 'ACT II', 'Országház — Sovereign Quay', 14.0, 22.5, 29.0),
-    makeHeroChapter(2, 'l0-scmaglev', 'ACT III', 'L0 Series SCMaglev — Lagoon Viaduct', 29.0, 35.0, 38.0),
-    makeHeroChapter(3, 'emerald-valley-station', 'ACT III', 'Emerald Valley — Maglev Station', 38.0, 42.0, 45.0),
-    makeHeroChapter(4, 'sensoji-temple', 'ACT IV', 'Sensō-ji — Five-Story Pagoda', 45.0, 49.0, 53.0),
-    makeHeroChapter(5, 'yuzakura-sakura', 'ACT IV', 'Yūzakura — Weeping Sakura & Koi Pond', 53.0, 59.5, 61.0),
-    makeHeroChapter(6, 'roma-aeterna-colosseum', 'ACT V', 'Roma Aeterna — Voxel Colosseum', 61.0, 67.5, 73.0),
-    makeHeroChapter(7, 'pelican-cruiser', 'ACT VI', 'Pelican Cruiser — Lagoon Promenade', 73.0, 80.5, 90.0)
+    makeHeroChapter(1, 'orszaghaz-parliament', 'ACT II', 'Országház — Sovereign Quay', ...FILM_CHAPTER_TIMES['orszaghaz-parliament']),
+    makeHeroChapter(2, 'l0-scmaglev', 'ACT III', 'L0 Series SCMaglev — Lagoon Viaduct', ...FILM_CHAPTER_TIMES['l0-scmaglev']),
+    makeHeroChapter(3, 'emerald-valley-station', 'ACT III', 'Emerald Valley — Maglev Station', ...FILM_CHAPTER_TIMES['emerald-valley-station']),
+    makeHeroChapter(4, 'sensoji-temple', 'ACT IV', 'Sensō-ji — Five-Story Pagoda', ...FILM_CHAPTER_TIMES['sensoji-temple']),
+    makeHeroChapter(5, 'yuzakura-sakura', 'ACT IV', 'Yūzakura — Weeping Sakura & Koi Pond', ...FILM_CHAPTER_TIMES['yuzakura-sakura']),
+    makeHeroChapter(6, 'roma-aeterna-colosseum', 'ACT V', 'Roma Aeterna — Voxel Colosseum', ...FILM_CHAPTER_TIMES['roma-aeterna-colosseum']),
+    makeHeroChapter(7, 'pelican-cruiser', 'ACT VI', 'Pelican Cruiser — Lagoon Promenade', ...FILM_CHAPTER_TIMES['pelican-cruiser'])
   ];
 
   // One continuous time-of-day arc across the film (world_layout.json -> timeOfDayArc).
@@ -719,14 +679,14 @@ export function createDirector({
   // Ground & Water Clearance Enforcement
   // -------------------------------------------------------------------------
 
-  function enforceClearance(pos) {
-    const minWaterY = waterY + 2.2;
+  function enforceClearance(pos, minAboveGround = 2.6) {
+    const minWaterY = waterY + Math.min(2.2, minAboveGround + 0.8);
     let minY = minWaterY;
     if (world && typeof world.getGroundHeight === 'function') {
       const gh = world.getGroundHeight(pos.x, pos.z);
       if (Number.isFinite(gh)) {
         // Strictly guarantee >= 2.5m terrain clearance across every Act & mode
-        minY = Math.max(minY, gh + 2.6);
+        minY = Math.max(minY, gh + minAboveGround);
       }
     }
     if (pos.y < minY) {
@@ -831,9 +791,44 @@ export function createDirector({
     return fadeIn * fadeOut;
   }
 
+  // "The Pelican's Evening Round": shot-based film (src/film.js). The legacy single-spline tour
+  // below remains as a fallback when the film is disabled (layout.film === false).
+  const filmEnabled = layout?.film !== false;
+  const _filmPelFwd = new THREE.Vector3();
+  const film = filmEnabled
+    ? createFilm({
+        getPelicanPose(outPos, outFwd) {
+          const a = normalizedAssets.map.get('pelican-cruiser');
+          if (a && typeof a.getPose === 'function') return a.getPose(outPos, outFwd);
+          queryAssetWorldPosition(a, heroById['pelican-cruiser'], outPos);
+          outFwd.set(1, 0, 0);
+          return null;
+        },
+        getPelicanRestPose(outPos, outFwd) {
+          const a = normalizedAssets.map.get('pelican-cruiser');
+          if (a && typeof a.getRestPose === 'function') return a.getRestPose(outPos, outFwd);
+          return this.getPelicanPose(outPos, outFwd);
+        },
+        getL0Position(out) {
+          const a = normalizedAssets.map.get('l0-scmaglev');
+          if (!a || typeof a.getWorldPosition !== 'function') return false;
+          a.getWorldPosition(out);
+          return true;
+        }
+      })
+    : null;
+  let lastShotIndex = -1;
+
   function evaluateSplinePose(t, outPos, outTarget, { includeLiveTracking = true } = {}) {
     const ct = clamp(t, 0, TOUR_DURATION);
     const u = ct / TOUR_DURATION;
+
+    if (film) {
+      const res = film.evaluate(ct, outPos, outTarget);
+      const close = res.shot.kind === 'pelican' || res.shot.kind === 'backdrop';
+      enforceClearance(outPos, close ? 0.9 : 2.6);
+      return res.fov;
+    }
 
     positionCurve.getPoint(u, outPos);
     targetCurve.getPoint(u, outTarget);
@@ -1267,11 +1262,24 @@ export function createDirector({
           }
         }
 
+        // Pose heroes for this time *before* framing them, so rider-relative shots never lag a frame.
+        if (film) {
+          if (world && typeof world.update === 'function') world.update(tourTime, safeDt);
+          for (const asset of normalizedAssets.list) {
+            if (asset && typeof asset.update === 'function') {
+              asset.update(tourTime, safeDt, asset.id ? (proximities[asset.id] ?? 0) : 0);
+            }
+          }
+        }
         const fov = evaluateSplinePose(tourTime, _pos, _target, {
           includeLiveTracking: true
         });
-        // Snap orientation cleanly right after fade-to-black loop restart; smooth slerp otherwise
-        const slerpFactor = wrappedRestart ? 1.0 : 1.0 - Math.exp(-safeDt * 10.5);
+        // Hard cuts: snap orientation when the film changes shot (or loops); smooth slerp otherwise.
+        const shotIndex = film ? getShotIndexAt(tourTime) : 0;
+        const isCut = film && shotIndex !== lastShotIndex;
+        lastShotIndex = shotIndex;
+        // The film is framed exactly (matches the deterministic export); the legacy tour eases.
+        const slerpFactor = wrappedRestart || isCut || film ? 1.0 : 1.0 - Math.exp(-safeDt * 10.5);
         applyCameraLookAt(_pos, _target, fov, { slerpFactor });
         controls.target.copy(_target);
         applyFade(computeCinemaFade(tourTime));
@@ -1280,13 +1288,13 @@ export function createDirector({
         applyBlendedMood(mood, wrappedRestart);
       }
 
-      // Advance world & assets continuously in interactive playback
-      if (world && typeof world.update === 'function') {
+      // Advance world & assets continuously in interactive playback (the film path already did)
+      if (!film && world && typeof world.update === 'function') {
         world.update(tourTime, safeDt);
       }
       const chIdxNow = getChapterIndexAtTime(tourTime);
       computeProximities(camera.position, tourTime, chIdxNow);
-      for (const asset of normalizedAssets.list) {
+      if (!film || glide) for (const asset of normalizedAssets.list) {
         if (asset && typeof asset.update === 'function') {
           const prox = asset.id ? (proximities[asset.id] ?? 0) : 0;
           asset.update(tourTime, safeDt, prox);

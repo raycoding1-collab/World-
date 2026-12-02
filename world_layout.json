@@ -35,7 +35,8 @@
     "guidewayFloorY": 8.72,
     "guidewayWallTopY": 8.96,
     "guidewaySoffitY": 7.76,
-    "platformDeckY": 9.08
+    "platformDeckY": 9.08,
+    "stationStop": { "arriveAt": 46.0, "departAt": 54.0, "brakeSeconds": 6.0, "stopS": -0.4 }
   },
   "timeOfDayArc": {
     "note": "One continuous sun across the film (fractions of the tour). Replaces per-chapter mood swaps; hero moods are used only in free-explore mode.",
@@ -189,6 +190,7 @@
       "targetSize": { "width": 2.5, "height": 2.36, "depth": 0.97 },
       "groundContext": "Curved sunlit travertine stone causeway spanning the central lagoon with low stone parapets and glowing brass bollards",
       "promenadeClosed": true,
+      "rideProfile": { "stopAt": 82.0, "brakeSeconds": 3.0 },
       "promenadePath": [
         [0.0, 1.6, 6.4],
         [10.52, 1.6, 7.99],

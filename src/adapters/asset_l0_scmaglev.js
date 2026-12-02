@@ -791,6 +791,22 @@ export async function init(sharedContext = {}) {
   const _worldPos = new THREE.Vector3();
   let showcaseOverrideS = null;
 
+  // Scheduled station stop for consist A (world_layout.json -> viaductSpec.stationStop).
+  const stationStop = viaduct.stationStop || null;
+  const CRUISE = SPAN / PERIOD_A; // m/s along the guideway
+  function scheduledS(t) {
+    const { arriveAt, departAt } = stationStop;
+    const tau = Math.max(0.5, stationStop.brakeSeconds ?? 6.0);
+    const stopS = stationStop.stopS ?? 0.0;
+    const brakeDist = (CRUISE * tau) / 2;
+    if (t < arriveAt - tau) return stopS - brakeDist - CRUISE * (arriveAt - tau - t);
+    if (t < arriveAt) { const r = arriveAt - t; return stopS - (CRUISE * r * r) / (2 * tau); }
+    if (t <= departAt) return stopS;
+    const d = t - departAt;
+    if (d < tau) return stopS + (CRUISE * d * d) / (2 * tau);
+    return stopS + brakeDist + CRUISE * (d - tau);
+  }
+
   function setShowcasePose(s = SHOWCASE_S) {
     showcaseOverrideS = s;
     consistA.visible = true;
@@ -811,9 +827,10 @@ export async function init(sharedContext = {}) {
       consistA.position.set(showcaseOverrideS, levA, viaduct.southTrackOffsetZ);
       consistA.visible = true;
     } else {
-      // Consist A (South Track, eastbound: S_WEST_END -> S_EAST_START, crossing open lagoon into Emerald Valley Station!)
-      const uA = ((((t - SHOWCASE_T_A) / PERIOD_A) + U_AT_SHOWCASE_A) % 1 + 1) % 1;
-      const sA = S_WEST_END + uA * SPAN;
+      // Consist A (South Track, eastbound). With a station stop it runs one scheduled service:
+      // out of the west tunnel, across the lagoon, braking into the platform, dwelling, then
+      // accelerating away into the east tunnel. Without one it loops at constant speed.
+      const sA = stationStop ? scheduledS(t) : S_WEST_END + (((((t - SHOWCASE_T_A) / PERIOD_A) + U_AT_SHOWCASE_A) % 1 + 1) % 1) * SPAN;
       consistA.position.set(sA, levA, viaduct.southTrackOffsetZ);
       consistA.visible = sA >= viaduct.minS - 16 && sA <= viaduct.maxS + 16;
     }

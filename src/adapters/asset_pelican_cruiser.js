@@ -144,6 +144,18 @@ export async function init(sharedContext = {}) {
 
   let currentT = 0;
 
+  // Ride profile (world_layout.json -> pelican hero `rideProfile`): the rider can brake to a stop
+  // for the film's finale. Distance, wheel spin and pedalling are all driven by this effective
+  // ride time, so they stay consistent (no tyre slip) while braking and freeze when stopped.
+  const ride = slot.rideProfile || null;
+  function rideTime(t) {
+    if (!ride || !(ride.stopAt >= 0)) return t;
+    const B = Math.max(0.1, ride.brakeSeconds ?? 3.0);
+    if (t <= ride.stopAt) return t;
+    const tau = Math.min(t - ride.stopAt, B);
+    return ride.stopAt + tau - (tau * tau) / (2 * B);
+  }
+
   // 100% deterministic pure function of t (wheel spin, pedaling leg IK, wing IK, promenade position)
   function update(t, _dt = 0.016, proximity = 0.0) {
     currentT = t;
@@ -157,14 +169,45 @@ export async function init(sharedContext = {}) {
     promenadeBounceLight.intensity = Math.min(0.6, 0.46 + 0.12 * proximity);
 
     // Loop time cleanly for Birdy's periodic pedaling/blinking/glancing choreography
+    // With a ride profile, bike and bird both follow ride time so the legs never pedal a stopped
+    // bike (the bird holds still once braked; fine for the finale's slow pull-back).
+    const rt = rideTime(t);
     const loopT = ((t % LOOP) + LOOP) % LOOP;
-    const bs = bike.update(loopT);
-    pelican.update(loopT, bs);
+    const rideLoopT = ((rt % LOOP) + LOOP) % LOOP;
+    const bs = bike.update(rideLoopT);
+    pelican.update(ride ? rideLoopT : loopT, bs);
 
     // Advance along the closed Lagoon Promenade loop at matched no-slip speed
-    const dist = t * worldSpeed;
+    const dist = rt * worldSpeed;
     const u = promenadeCurve ? dist / curveLength : 0;
     placeAlongPromenade(u);
+  }
+
+  const _fwd = new THREE.Vector3();
+  // Rider pose for film shots: ground position and unit forward (direction of travel).
+  function getPose(outPos = new THREE.Vector3(), outForward = new THREE.Vector3()) {
+    riderPivot.updateWorldMatrix(true, false);
+    riderPivot.getWorldPosition(outPos);
+    _fwd.set(1, 0, 0).transformDirection(riderPivot.matrixWorld);
+    outForward.set(_fwd.x, 0, _fwd.z).normalize();
+    return { position: outPos, forward: outForward };
+  }
+
+  // Where the rider comes to rest under the ride profile (deterministic; used to anchor the
+  // finale camera so the bird rolls into frame and stops on its mark).
+  function getRestPose(outPos = new THREE.Vector3(), outForward = new THREE.Vector3()) {
+    if (!promenadeCurve || !ride || !(ride.stopAt >= 0)) return getPose(outPos, outForward);
+    const restT = rideTime(ride.stopAt + 1e6);
+    const u = ((((restT * worldSpeed) / curveLength) % 1) + 1) % 1;
+    promenadeCurve.getPointAt(u, outPos);
+    outPos.y = groundY;
+    promenadeCurve.getTangentAt(u, outForward);
+    outForward.y = 0;
+    outForward.normalize();
+    outerGroup.updateWorldMatrix(true, false);
+    outPos.applyMatrix4(outerGroup.matrixWorld);
+    outForward.transformDirection(outerGroup.matrixWorld);
+    return { position: outPos, forward: outForward };
   }
 
   function getWorldPosition(target = new THREE.Vector3()) {
@@ -185,7 +228,9 @@ export async function init(sharedContext = {}) {
     heroCameraAnchor: slot.heroCameraAnchor,
     moodPreset: slot.moodPreset,
     getWorldPosition,
-    getPromenadeProgress: () => (promenadeCurve ? ((currentT * worldSpeed) / curveLength) % 1 : 0),
+    getPose,
+    getRestPose,
+    getPromenadeProgress: () => (promenadeCurve ? ((rideTime(currentT) * worldSpeed) / curveLength) % 1 : 0),
     update,
     dispose
   };
