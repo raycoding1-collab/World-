@@ -12,9 +12,9 @@
 | 2. Diorama scale doctrine | ✅ Done. `scaleDoctrine` is in `world_layout.json`, and `qa/checkDoctrine.mjs` passes on the current tour. |
 | 5. Time-of-day arc and environment | 🟡 Mostly done. Arc, ridged mountains, clouds and shorelines are in. Still open: trees, birds, fireflies, water ripples. |
 | 6. Film re-cut | ✅ Done. `src/film.js`: "The Pelican's Evening Round", 11 shots, 90 s. The doctrine check passes (0 violations over 361 samples). |
-| 3–4. Layout and hero fidelity | 🟡 Partly done. The maglev now stops at the station, and the Roma ensemble is shot from the south, where it separates. Still open: Sensō-ji roofs, station roof gardens. |
+| 3–4. Layout and hero fidelity | ✅ Mostly done. Maglev station stop; Roma shot from the south; Sensō-ji roofs now sweeping and readable at dusk; station roof gardens are now meadows. |
 | 7. Sound | ✅ Done. Story cues are synced to the film, mastered at −14.0 LUFS with −1.5 dBFS true peak. |
-| 8. Renders | 🟡 A low-res animatic exists. The 4K master needs the render farm, which waits for the user's OK. |
+| 8. Renders | 🟡 A low-res animatic is rendering. The 4K master needs the render farm: the workflow is drafted at `render/render-film.workflow.yml` but inactive, waiting for the user's OK. |
 
 ## What changed and why
 
@@ -72,11 +72,12 @@ npx vite build && node qa/verify.mjs --pass N --stills-only --mode preview   # f
 
 - The exporter serves `dist/` when it exists, so run `npx vite build` before rendering.
 - **Animatic:** `node export/render4k.mjs --width 640 --height 268 --fps 12 --subframes 1 --quality medium --codec h264 --crf 22 --out ... --audio ...`
-- **4K master:** the exporter defaults (3840×1608, 24 fps, 4 subframes, 10-bit H.265). That's too slow for one container, so it needs a parallel render farm. Not started; waiting on the user.
+- **4K master:** the exporter defaults (3840×1608, 24 fps, 4 subframes, 10-bit H.265). That's too slow for one container; an estimated 100 s per frame comes to about 60 CPU-hours.
+- **Render farm:** draft workflow at `render/render-film.workflow.yml` (plan → sharded render → lossless concat and score mux). It's inactive on purpose, because starting GitHub Actions jobs needs the owner's OK.
+  - To activate: move it to `.github/workflows/render-film.yml`, then commit `render/request.json` with `duration`, `fps`, `width`, `height`, `subframes`, `quality`, `codec`, `crf` and `shards`.
+  - For the 4K master, use about 24 shards so each finishes well inside GitHub's 6-hour job limit.
 
 ## Known issues / next steps
 
-- The station's roof gardens read as black patches at sunset.
-- Sensō-ji's roofs are thick blocks. They should be thin, sweeping kawara roofs.
 - Generic low-poly trees; no birds, fireflies or water ripples yet.
 - `qa/verify.mjs` hero capture times still use the old tour's times.
