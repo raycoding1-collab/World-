@@ -2,7 +2,7 @@
 
 **Plan:** `MASTERWORK_PROMPT.md`.
 **Branch:** `ccr-ae8747c7-406ip2`, started from `main` @ `f61e3a9`.
-**Last update:** Phases 1–2 done; Phase 5 mostly done (time-of-day arc, mountains, sky, shorelines).
+**Last update:** Phases 1, 2, 6 and 7 done; Phase 5 mostly done; Phase 3 partly done. Final render waits for the user's OK on the render farm.
 
 ## Status
 
@@ -11,9 +11,10 @@
 | 1. Correctness and speed | ✅ Done. 0 GL errors (QA pass 3: 0 errors). Sakura cost cut about 60%. |
 | 2. Diorama scale doctrine | ✅ Done. `scaleDoctrine` is in `world_layout.json`, and `qa/checkDoctrine.mjs` passes on the current tour. |
 | 5. Time-of-day arc and environment | 🟡 Mostly done. Arc, ridged mountains, clouds and shorelines are in. Still open: trees, birds, fireflies, water ripples. |
-| 6. Film re-cut | Pending. |
-| 3–4. Layout and hero fidelity | Pending. |
-| 7–8. Sound and renders | Pending. The render farm needs the user's OK. |
+| 6. Film re-cut | ✅ Done. `src/film.js`: "The Pelican's Evening Round", 11 shots, 90 s. The doctrine check passes (0 violations over 361 samples). |
+| 3–4. Layout and hero fidelity | 🟡 Partly done. The maglev now stops at the station, and the Roma ensemble is shot from the south, where it separates. Still open: Sensō-ji roofs, station roof gardens. |
+| 7. Sound | ✅ Done. Story cues are synced to the film, mastered at −14.0 LUFS with −1.5 dBFS true peak. |
+| 8. Renders | 🟡 A low-res animatic exists. The 4K master needs the render farm, which waits for the user's OK. |
 
 ## What changed and why
 
@@ -50,9 +51,32 @@ npx vite build && node qa/verify.mjs --pass N --stills-only --mode preview   # f
 - **Clouds.** Cloud UVs spanned less than one noise cell, so no clouds ever appeared. The new `uCloudScale` (default 9) fixes it.
 - **Shorelines.** The basalt texture base was near-black, which created the black bands. It's now mid-grey, with the cliff rock lightened and the wet tint softened.
 
+## Phase 6–7 changes
+
+- **Film** (`src/film.js`): a shot list with three kinds of shot.
+  - `world`: camera keys in world space.
+  - `pelican`: offsets in the rider's frame (`anchor: 'rest'` frames the spot where it stops).
+  - `backdrop`: the camera sits on the far side of the pelican from a landmark, on a long lens.
+  - Shots cut on whole seconds, so motion-blur subframes never straddle a cut.
+  - The director evaluates the film when `layout.film !== false`. It updates assets before framing them and snaps orientation on cuts.
+- **Pelican:** `rideProfile` (stop at 82 s, 3 s brake), plus `getPose()` and `getRestPose()`.
+- **Maglev:** `viaductSpec.stationStop` sets the timetable (arrive 46 s, depart 54 s, 6 s brake).
+- **Firefly guard** (`postprocessing.js`): a pass before bloom zeroes NaN and Inf and clamps HDR at 64. A single overflowing sub-pixel sample was being smeared by bloom into a fully white frame.
+- **Floating lanterns** (`src/world/lanterns.js`): tōrō nagashi lanterns launched from 71 s that drift north toward the Parliament.
+- **Score** (`export/render_audio.mjs`):
+  - Chapter focus times follow the film.
+  - `STORY_CUES` adds bells, the maglev Doppler whoosh, the station chime, bonshō strikes and a koto flourish.
+  - Saturation drive 1.6 puts the master at −14.0 LUFS.
+
+## Rendering
+
+- The exporter serves `dist/` when it exists, so run `npx vite build` before rendering.
+- **Animatic:** `node export/render4k.mjs --width 640 --height 268 --fps 12 --subframes 1 --quality medium --codec h264 --crf 22 --out ... --audio ...`
+- **4K master:** the exporter defaults (3840×1608, 24 fps, 4 subframes, 10-bit H.265). That's too slow for one container, so it needs a parallel render farm. Not started; waiting on the user.
+
 ## Known issues / next steps
 
-- The station's roof gardens read as black patches at sunset (Phase 4).
-- Generic low-poly trees; no birds, fireflies or water ripples yet (rest of Phase 5).
-- The maglev loops through the station without stopping; it should arrive, dwell and depart (Phase 3/6).
-- The Colosseum and the temple overlap on their roundel (Phase 3).
+- The station's roof gardens read as black patches at sunset.
+- Sensō-ji's roofs are thick blocks. They should be thin, sweeping kawara roofs.
+- Generic low-poly trees; no birds, fireflies or water ripples yet.
+- `qa/verify.mjs` hero capture times still use the old tour's times.
