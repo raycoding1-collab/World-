@@ -200,17 +200,20 @@ class MeshBatch {
     dRidge,
     height,
     upturn = 0.65,
-    steps = 8,
+    steps = 14,
     ridgeAxis = 'z'
   }) {
     const [cx, cy, cz] = center;
     const rings = [];
+    steps = Math.max(steps, 12); // enough rings for a smooth concave sweep
 
     for (let s = 0; s <= steps; s++) {
       const t = s / steps; // 0 = eave, 1 = ridge top
       const wx = 0.5 * (wEave * (1 - t) + wRidge * t);
       const dz = 0.5 * (dEave * (1 - t) + dRidge * t);
-      const yBase = cy + height * Math.pow(t, 1.45);
+      // Deep concave sori: steep near the ridge, long flat-sweeping eaves (t^1.45 read as a
+      // near-straight pyramid, so the roofs looked like heavy blocks).
+      const yBase = cy + height * Math.pow(t, 2.05);
       const cornerLift = upturn * Math.pow(1 - t, 2.1);
 
       // 8-point perimeter ring ordered CW from above so outward roof normals point UP & OUT
@@ -254,7 +257,8 @@ class MeshBatch {
     this.addQuad(topR[0], topR[6], topR[4], topR[2]);
 
     // Thick eave fascia underside lip so low camera angles see solid roof thickness
-    const thick = Math.max(0.18, height * 0.10);
+    // Thin eave edge: real kawara eaves read as a slim line, not a slab.
+    const thick = Math.max(0.14, height * 0.035);
     const eaveR = rings[0];
     const underR = eaveR.map((p) => [p[0], p[1] - thick, p[2]]);
     for (let i = 0; i < n; i++) {
@@ -327,7 +331,7 @@ function createSensojiTextures() {
 
   // 1. Corrugated Ibushi-Kawara ceramic roof tiles (albedo + bump)
   const kawaraAlbedo = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#2d3238';
+    ctx.fillStyle = '#4a5058';
     ctx.fillRect(0, 0, w, h);
     const cols = 16;
     const rows = 12;
@@ -336,11 +340,11 @@ function createSensojiTextures() {
     for (let c = 0; c < cols; c++) {
       const x = c * cw;
       const g = ctx.createLinearGradient(x, 0, x + cw, 0);
-      g.addColorStop(0.0, '#1e2228');
-      g.addColorStop(0.28, '#383e46');
-      g.addColorStop(0.55, '#464d56');
-      g.addColorStop(0.85, '#272b31');
-      g.addColorStop(1.0, '#181b20');
+      g.addColorStop(0.0, '#363b42');
+      g.addColorStop(0.28, '#575e67');
+      g.addColorStop(0.55, '#6a727c');
+      g.addColorStop(0.85, '#42474e');
+      g.addColorStop(1.0, '#2d3137');
       ctx.fillStyle = g;
       ctx.fillRect(x, 0, cw, h);
     }
@@ -591,13 +595,16 @@ export async function init(sharedContext = {}) {
       roughness: 0.42,
       metalness: 0.06
     }),
+    // Dark-silver glazed ibushi-kawara: a glossy dielectric whose grazing sky reflections trace
+    // the roof curves (the old near-black albedo + metalness rendered as flat black at dusk).
     kawara: new THREE.MeshStandardMaterial({
-      color: 0xbec5ce,
+      color: 0xdde3ea,
       map: tex.kawaraAlbedo,
       bumpMap: tex.kawaraBump,
       bumpScale: 0.14,
-      roughness: 0.52,
-      metalness: 0.18
+      roughness: 0.34,
+      metalness: 0.04,
+      envMapIntensity: 1.4
     }),
     plaster: new THREE.MeshStandardMaterial({
       color: 0xe6e0d4,
