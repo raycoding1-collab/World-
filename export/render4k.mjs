@@ -71,6 +71,9 @@ function parseArgs(argv) {
       opts.crf = Number(next);
       explicitCrf = true;
       i++;
+    } else if (arg === '--no-audio') {
+      // Video-only output (for parallel segment renders; the score is muxed once at the end)
+      opts.noAudio = true;
     } else if (arg === '--preview') {
       opts.preview = true;
     } else if (arg === '--out' && next) {
@@ -102,6 +105,7 @@ Options:
   --codec <name>      Video codec: h265 (10-bit yuv420p10le, default) or h264
   --preset <name>     Encoder preset (default: medium)
   --crf <n>           CRF quality (default: 14 for h265, 16 for h264)
+  --no-audio          Video-only output (parallel segment renders)
   --preview           Quick 2.39:1 preview preset (1280x536 unless --width/--height set)
   --out <path>        Output video path (default: export/world_master_4k.mp4)
   --audio <path>      Output 48kHz/24-bit WAV path (default: export/soundtrack.wav)
@@ -164,9 +168,11 @@ function buildFfmpegArgs(opts) {
         '-x265-params', 'log-level=warning:colorprim=bt709:transfer=bt709:colormatrix=bt709'
       ];
 
-  const audioArgs = isMov
-    ? ['-c:a', 'pcm_s24le', '-ar', '48000']
-    : ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart'];
+  const audioArgs = opts.noAudio
+    ? ['-an']
+    : isMov
+      ? ['-c:a', 'pcm_s24le', '-ar', '48000']
+      : ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart'];
 
   return [
     '-y',
@@ -174,10 +180,10 @@ function buildFfmpegArgs(opts) {
     '-vcodec', 'png',
     '-framerate', String(opts.fps),
     '-i', 'pipe:0',
-    '-i', opts.audio,
+    ...(opts.noAudio ? [] : ['-i', opts.audio]),
     ...videoArgs,
     ...audioArgs,
-    '-shortest',
+    ...(opts.noAudio ? [] : ['-shortest']),
     opts.out
   ];
 }
@@ -260,12 +266,14 @@ async function main() {
   );
 
   // 1. Synthesize deterministic 48kHz / 24-bit stereo WAV master strictly normalized to -1.5 dBFS
-  console.log(`[render4k] Synthesizing 48kHz/24-bit stereo WAV master -> ${opts.audio}`);
-  const audioInfo = generateSoundtrackWav(opts.audio, opts.duration, 48000, opts.start);
-  console.log(
-    `[render4k] Soundtrack ready (${audioInfo.durationSec}s @ ${audioInfo.sampleRate}Hz ` +
-      `${audioInfo.bitDepth}-bit ${audioInfo.codec}, peak ${audioInfo.peakDbfs} dBFS)`
-  );
+  if (!opts.noAudio) {
+    console.log(`[render4k] Synthesizing 48kHz/24-bit stereo WAV master -> ${opts.audio}`);
+    const audioInfo = generateSoundtrackWav(opts.audio, opts.duration, 48000, opts.start);
+    console.log(
+      `[render4k] Soundtrack ready (${audioInfo.durationSec}s @ ${audioInfo.sampleRate}Hz ` +
+        `${audioInfo.bitDepth}-bit ${audioInfo.codec}, peak ${audioInfo.peakDbfs} dBFS)`
+    );
+  }
 
   let serverHandle = null;
   let browser = null;
