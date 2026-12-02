@@ -3,6 +3,18 @@
   "worldSubtitle": "Basalt & Travertine Mirror Archipelago",
   "version": "2.0.0",
   "rendererPath": "PathA_WebGL",
+  "scaleDoctrine": {
+    "style": "Miniatur-Wunderland diorama: deliberate mixed scale, consistent within each zone",
+    "rules": [
+      "Characters are scaled to be seen: the pelican and its bicycle keep their oversized hero scale; nothing shrinks the pelican.",
+      "Architecture is a miniature set: each landmark keeps the targetScale that fits the lagoon, and its own props (lanterns, benches, railings, steps) are sized to that landmark, not to the pelican.",
+      "Each zone is internally consistent: the L0 consist and the Emerald Valley station share one scale and the consist fits inside the station; Sensō-ji's halls, gate and lanterns match; the Colosseum, temple and aqueduct share one voxel scale.",
+      "The bicycle and the bullet train never share a close-up: if either fills closeUpFraction of the frame height, the other must stay under otherReadableFraction (or out of frame). Wide shots may show both."
+    ],
+    "closeUpFraction": 0.15,
+    "otherReadableFraction": 0.04,
+    "sharedScaleGroups": [["emerald-valley-station", "l0-scmaglev"]]
+  },
   "waterLevel": 0.0,
   "activeBasinRadius": 115.0,
   "terrainSize": 440.0,
