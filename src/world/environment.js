@@ -613,7 +613,7 @@ function applyWaterlineWetness(material, wetTopY = 0.62, wetRoughness = 0.22) {
                          cos(vWetWorldPos.x * 3.1 - vWetWorldPos.z * 2.7) * 0.04;
         float wetMask = 1.0 - smoothstep(-0.35, ${wetTopY.toFixed(2)} + wetNoise, vWetWorldPos.y);
         // Darkened damp stone & subtle algae-mineral patina along the lagoon splash zone
-        vec3 wetTint = mix(vec3(0.44, 0.46, 0.44), vec3(0.32, 0.36, 0.33), smoothstep(0.25, -0.35, vWetWorldPos.y));
+        vec3 wetTint = mix(vec3(0.66, 0.68, 0.65), vec3(0.50, 0.55, 0.51), smoothstep(0.25, -0.35, vWetWorldPos.y));
         diffuseColor.rgb *= mix(vec3(1.0), wetTint, wetMask);`
       )
       .replace(
@@ -2967,7 +2967,8 @@ export function createEnvironment(scene, options = {}) {
   // Procedural tactile PBR textures
   const travTex = makeAshlarStoneTextures('#cbb99b', '#7c6e59', 8, 4, 1);
   const limeTex = makeAshlarStoneTextures('#bfb5a3', '#6e685e', 10, 5, 17);
-  const basTex = makeAshlarStoneTextures('#32373e', '#1a1d22', 6, 4, 33);
+  // Mid-grey basalt ashlar (the old #32373e base times a dark material colour rendered near-black).
+  const basTex = makeAshlarStoneTextures('#85827b', '#4a4743', 6, 4, 33);
   const cobTex = makeAshlarStoneTextures('#cbbba0', '#756958', 2, 2, 51);
   const granTex = makeAshlarStoneTextures('#aba498', '#5c5b52', 10, 9, 77);
   const ishiTex = makeAshlarStoneTextures('#73726a', '#31372c', 9, 3, 91);
@@ -3004,7 +3005,9 @@ export function createEnvironment(scene, options = {}) {
     basaltMat: applyWaterlineWetness(
       new THREE.MeshStandardMaterial({
         name: 'VolcanicBasaltMasonryMat',
-        color: '#3b414b',
+        // Weathered warm grey: still reads darker than the limestone above, but no longer
+        // renders as a black void once texture and waterline wetness multiply in.
+        color: '#a39d94',
         map: basTex.colorMap,
         bumpMap: basTex.bumpMap,
         bumpScale: 0.18,
@@ -3017,7 +3020,7 @@ export function createEnvironment(scene, options = {}) {
     cliffBasaltMat: applyWaterlineWetness(
       new THREE.MeshStandardMaterial({
         name: 'VolcanicCliffRockMat',
-        color: '#353a3e',
+        color: '#5f5c57',
         normalMap: terrainDetailTextures.normalMap,
         normalScale: new THREE.Vector2(1.1, 1.1),
         roughnessMap: terrainDetailTextures.roughnessMap,
