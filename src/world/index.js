@@ -4,6 +4,7 @@ import { createEnvironment, getGroundHeight } from './environment.js';
 import { createWaterReflection } from './waterReflection.js';
 import { createPostProcessing } from './postprocessing.js';
 import { createFloatingLanterns } from './lanterns.js';
+import { createLagoonBirds, createBlueHourFireflies } from './wildlife.js';
 import { WATER_Y } from '../config.js';
 
 export { getGroundHeight };
@@ -55,6 +56,12 @@ export function createWorld(renderer, scene, camera, options = {}) {
   const lanterns = createFloatingLanterns({ waterY: WATER_Y, getGroundHeight });
   scene.add(lanterns.group);
 
+  // 2c. Living world: soaring lagoon bird flock (Layer 0) & blue-hour fireflies (Layer 1)
+  const birds = createLagoonBirds({ count: 16, waterY: WATER_Y });
+  scene.add(birds.mesh);
+  const fireflies = createBlueHourFireflies({ count: 112, getGroundHeight });
+  scene.add(fireflies.points);
+
   // 3. Half-resolution (0.5x) linear-HDR planar reflection manager for the mirror lagoon
   const waterReflection = createWaterReflection(
     renderer,
@@ -82,7 +89,10 @@ export function createWorld(renderer, scene, camera, options = {}) {
   function update(t, dt = 0.016) {
     lighting.update(t, dt);
     environment.update(t, dt);
-    lanterns.update(t, lighting.getSharedLightingState().twilightFactor);
+    const ls = lighting.getSharedLightingState();
+    lanterns.update(t, ls.twilightFactor);
+    birds.update(t, ls);
+    fireflies.update(t, ls.twilightFactor, renderer.getPixelRatio ? renderer.getPixelRatio() : 1.0);
     post.update(t);
   }
 
@@ -100,6 +110,8 @@ export function createWorld(renderer, scene, camera, options = {}) {
     waterReflection.dispose();
     environment.dispose();
     lanterns.dispose();
+    birds.dispose();
+    fireflies.dispose();
     lighting.dispose();
   }
 

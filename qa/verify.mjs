@@ -19,13 +19,13 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 const HERO_CAPTURE_TIMES = {
-  'orszaghaz-parliament': 22.0,
-  'yuzakura-sakura': 55.0,
-  'pelican-cruiser': 0.0,
-  'sensoji-temple': 48.0,
-  'emerald-valley-station': 40.0,
-  'roma-aeterna-colosseum': 66.0,
-  'l0-scmaglev': 35.5,
+  'orszaghaz-parliament': 28.0,
+  'yuzakura-sakura': 72.0,
+  'pelican-cruiser': 20.0,
+  'sensoji-temple': 64.5,
+  'emerald-valley-station': 49.0,
+  'roma-aeterna-colosseum': 79.0,
+  'l0-scmaglev': 39.0,
 };
 
 const CLIP_SPECS = {
@@ -33,7 +33,7 @@ const CLIP_SPECS = {
     id: 1,
     name: 'clip_viaduct_crossing.mp4',
     prefix: 'clip_viaduct',
-    startT: 34.0,
+    startT: 36.0,
     durationS: 4.0,
     fps: 24,
   },
@@ -41,7 +41,7 @@ const CLIP_SPECS = {
     id: 2,
     name: 'clip_pelican_tracking.mp4',
     prefix: 'clip_pelican',
-    startT: 76.0,
+    startT: 18.0,
     durationS: 4.0,
     fps: 24,
   },
@@ -49,7 +49,7 @@ const CLIP_SPECS = {
     id: 3,
     name: 'clip_parliament_sweep.mp4',
     prefix: 'clip_parliament',
-    startT: 19.0,
+    startT: 26.0,
     durationS: 3.0,
     fps: 24,
   },

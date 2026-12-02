@@ -332,8 +332,9 @@ function createL0LiveryTexture(kind, carLen) {
       const ey = si === 0 ? H * 0.245 : H * 0.755;
       ctx.save();
       ctx.translate(ex, ey);
-      // Note: Canvas Y increases with v. On v=0.25 side (+v goes down), on v=0.75 side (+v goes up)
-      if (si === 1) ctx.scale(-1, -1);
+      // Canvas flipY=true maps si=0 (v=0.25) to +Z flank (u goes right->left) and si=1 (v=0.75) to -Z flank (u goes left->right, y inverted)
+      if (si === 0) ctx.scale(-1, 1);
+      else ctx.scale(1, -1);
       ctx.strokeStyle = '#c5a44e';
       ctx.lineWidth = 4;
       ctx.beginPath();

@@ -2165,7 +2165,8 @@ function mergeColoredGeometries(geometries) {
   return merged;
 }
 
-// Sculpted irregular organic foliage bough pad (lobed asymmetrical cluster with vertex-AO shading)
+// Sculpted painterly niwaki / cedar foliage cloud pad: flat-underside dome with upturned scalloped rim,
+// warm sunlit upper crown and cool cedar-indigo underside AO (lean Icosahedron detail=1 for SwiftShader speed!)
 function createOrganicBoughPad({
   rx,
   ry,
@@ -2173,45 +2174,46 @@ function createOrganicBoughPad({
   cx,
   cy,
   cz,
-  droop = 0.16,
+  droop = 0.08,
+  upturn = 0.14,
   lobeFreq = 5.0,
   seed = 1.0,
   baseBrightness = 1.0
 }) {
-  const geo = new THREE.IcosahedronGeometry(1.0, 2);
+  const geo = new THREE.IcosahedronGeometry(1.0, 1);
   const pos = geo.attributes.position;
   const cols = new Float32Array(pos.count * 3);
 
   for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
 
     const ang = Math.atan2(z, x);
     const horizR = Math.hypot(x, z);
 
-    // Uneven organic frond notches & jagged bough silhouette lobes
+    // Painterly scalloped cloud-pruned lobes with natural asymmetrical silhouette
     const lobe =
-      0.82 +
-      0.24 * Math.sin(ang * lobeFreq + seed * 3.1) +
-      0.16 * Math.cos(ang * (lobeFreq + 2.0) - seed * 2.3 + y * 2.1);
-    const micro = 0.88 + 0.24 * fbm2D(x * 2.8 + seed, z * 2.8 + y * 2.2 - seed, 3);
+      0.86 +
+      0.20 * Math.sin(ang * lobeFreq + seed * 3.1) +
+      0.13 * Math.cos(ang * (lobeFreq + 2.0) - seed * 2.3 + y * 1.7);
+    const micro = 0.92 + 0.16 * fbm2D(x * 2.4 + seed, z * 2.4 + y * 1.8 - seed, 2);
 
-    let px = x * rx * lobe * micro;
-    let pz = z * rz * lobe * micro;
-    // Gently flattened underside, fuller organic crown, drooping outer bough fringe tips
-    let py = (y < 0 ? y * 0.62 : y * 1.05) * ry * micro - droop * horizR * horizR;
+    const px = x * rx * lobe * micro;
+    const pz = z * rz * lobe * micro;
+    // Crisp flat-pruned niwaki underside + domed crown + subtle upturned Japanese cedar tip flare
+    const flatY = y < 0 ? y * 0.34 : Math.pow(y, 0.82) * 1.08;
+    const py = flatY * ry * micro + (upturn - droop) * horizR * horizR;
 
     pos.setXYZ(i, px + cx, py + cy, pz + cz);
 
-    // Baked organic vertex-AO: rich dark pine underside & core -> luminous sunlit olive tips
-    const upShade = smoothstep(-0.85, 0.85, y);
-    const tipShade = smoothstep(0.18, 0.96, horizR);
-    const ao = clamp((0.36 + 0.56 * upShade + 0.18 * tipShade) * baseBrightness, 0.26, 1.15);
-    // Slight warm-olive shift on sunlit upper tips, cool deep pine in shaded undersides
-    cols[i * 3] = clamp(ao * (0.92 + 0.16 * upShade), 0, 1);
+    // Painterly studio diorama shading: cool deep spruce underside -> warm sunlit olive-sage crown
+    const upShade = smoothstep(-0.65, 0.78, y);
+    const tipShade = smoothstep(0.25, 0.98, horizR);
+    const ao = clamp((0.40 + 0.56 * upShade + 0.16 * tipShade) * baseBrightness, 0.32, 1.18);
+    cols[i * 3] = clamp(ao * (0.90 + 0.20 * upShade), 0, 1);
     cols[i * 3 + 1] = clamp(ao * (0.98 + 0.08 * upShade), 0, 1);
-    cols[i * 3 + 2] = clamp(ao * (0.86 - 0.06 * upShade), 0, 1);
+    cols[i * 3 + 2] = clamp(ao * (0.86 - 0.12 * upShade), 0, 1);
   }
 
   geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
@@ -2220,7 +2222,7 @@ function createOrganicBoughPad({
 }
 
 // Curved, gnarled tapered bark trunk segment with root flare & vertex-color bark darkening
-function createCurvedLimbGeo(points, radii, radialSegs = 7) {
+function createCurvedLimbGeo(points, radii, radialSegs = 6) {
   const rings = points.length;
   const positions = [];
   const colors = [];
@@ -2249,7 +2251,7 @@ function createCurvedLimbGeo(points, radii, radialSegs = 7) {
 
     for (let s = 0; s <= radialSegs; s++) {
       const a = (s / radialSegs) * Math.PI * 2.0;
-      const barkRib = 1.0 + 0.09 * Math.sin(a * 5.0 + r * 1.4);
+      const barkRib = 1.0 + 0.08 * Math.sin(a * 5.0 + r * 1.4);
       const ca = Math.cos(a) * rad * barkRib;
       const sa = Math.sin(a) * rad * barkRib;
       positions.push(
@@ -2280,54 +2282,61 @@ function createCurvedLimbGeo(points, radii, radialSegs = 7) {
   return geo;
 }
 
-// Type A: Multi-Tiered Coastal Pine / Cypress (6-7 overlapping asymmetrical frond tiers + gnarled trunk)
+// Type A: Stylized Japanese Mountain Cedar (Sugi / Hinoki) — graceful lean, exposed architectural limbs & airy offset cloud sprays
 function buildTieredCoastalCypressGeometries() {
-  // Gnarled tapered trunk with slight natural coastal lean
   const trunkParts = [
     createCurvedLimbGeo(
       [
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0.06, 1.1, -0.04),
-        new THREE.Vector3(-0.04, 2.5, 0.05),
-        new THREE.Vector3(0.05, 4.2, -0.03),
-        new THREE.Vector3(0.02, 5.8, 0.02)
+        new THREE.Vector3(0.08, 1.4, -0.05),
+        new THREE.Vector3(-0.04, 3.0, 0.06),
+        new THREE.Vector3(0.06, 4.9, -0.04),
+        new THREE.Vector3(0.02, 6.7, 0.02)
       ],
-      [0.32, 0.21, 0.16, 0.11, 0.05],
-      7
+      [0.30, 0.20, 0.145, 0.095, 0.04],
+      6
     ),
-    // Subtle lower branch stub
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.02, 2.1, 0.02),
-        new THREE.Vector3(0.45, 2.45, 0.28),
-        new THREE.Vector3(0.82, 2.65, 0.45)
+        new THREE.Vector3(0.02, 2.35, 0.02),
+        new THREE.Vector3(0.58, 2.55, 0.34),
+        new THREE.Vector3(1.12, 2.82, 0.56)
       ],
-      [0.09, 0.06, 0.03],
+      [0.085, 0.055, 0.025],
       5
     ),
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(-0.02, 3.1, 0.03),
-        new THREE.Vector3(-0.48, 3.45, -0.22),
-        new THREE.Vector3(-0.78, 3.65, -0.38)
+        new THREE.Vector3(-0.02, 3.45, 0.04),
+        new THREE.Vector3(-0.56, 3.72, -0.26),
+        new THREE.Vector3(-1.02, 4.00, -0.46)
       ],
-      [0.08, 0.05, 0.025],
+      [0.075, 0.048, 0.022],
+      5
+    ),
+    createCurvedLimbGeo(
+      [
+        new THREE.Vector3(0.04, 4.55, -0.03),
+        new THREE.Vector3(0.46, 4.82, -0.44),
+        new THREE.Vector3(0.84, 5.06, -0.74)
+      ],
+      [0.065, 0.04, 0.02],
       5
     )
   ];
 
-  // 7 overlapping asymmetrical sculpted frond/bough tiers (organic tapered conifer silhouette, zero cone!)
-  const tiers = [
-    { cx: 0.16, cy: 2.25, cz: 0.10, rx: 1.58, ry: 0.68, rz: 1.46, droop: 0.34, lobe: 5, s: 1.2, br: 0.78 },
-    { cx: -0.18, cy: 3.05, cz: -0.12, rx: 1.44, ry: 0.66, rz: 1.52, droop: 0.30, lobe: 6, s: 3.7, br: 0.85 },
-    { cx: 0.14, cy: 3.88, cz: -0.14, rx: 1.28, ry: 0.64, rz: 1.22, droop: 0.26, lobe: 5, s: 6.1, br: 0.92 },
-    { cx: -0.12, cy: 4.68, cz: 0.12, rx: 1.12, ry: 0.60, rz: 1.16, droop: 0.22, lobe: 6, s: 8.9, br: 0.98 },
-    { cx: 0.10, cy: 5.45, cz: 0.06, rx: 0.94, ry: 0.58, rz: 0.88, droop: 0.18, lobe: 5, s: 11.4, br: 1.04 },
-    { cx: -0.06, cy: 6.18, cz: -0.06, rx: 0.72, ry: 0.56, rz: 0.74, droop: 0.14, lobe: 5, s: 14.2, br: 1.08 },
-    { cx: 0.04, cy: 6.82, cz: 0.03, rx: 0.48, ry: 0.58, rz: 0.46, droop: 0.08, lobe: 4, s: 17.5, br: 1.12 }
+  // Airy asymmetrical offset cedar bough clouds (distinct breathing space between tiers, zero stacked-cone look!)
+  const sprays = [
+    { cx: 1.05, cy: 2.95, cz: 0.54, rx: 1.38, ry: 0.44, rz: 1.14, upturn: 0.20, droop: 0.06, lobe: 5, s: 1.4, br: 0.84 },
+    { cx: -0.96, cy: 4.10, cz: -0.42, rx: 1.34, ry: 0.44, rz: 1.18, upturn: 0.19, droop: 0.06, lobe: 6, s: 3.8, br: 0.90 },
+    { cx: 0.18, cy: 3.65, cz: -0.72, rx: 1.18, ry: 0.42, rz: 1.06, upturn: 0.18, droop: 0.05, lobe: 5, s: 6.2, br: 0.88 },
+    { cx: 0.78, cy: 5.14, cz: -0.68, rx: 1.12, ry: 0.42, rz: 1.04, upturn: 0.18, droop: 0.04, lobe: 5, s: 8.7, br: 0.98 },
+    { cx: -0.52, cy: 5.62, cz: 0.56, rx: 1.02, ry: 0.40, rz: 0.96, upturn: 0.17, droop: 0.04, lobe: 6, s: 11.3, br: 1.03 },
+    { cx: 0.24, cy: 6.38, cz: 0.18, rx: 0.86, ry: 0.42, rz: 0.82, upturn: 0.15, droop: 0.02, lobe: 5, s: 14.5, br: 1.08 },
+    { cx: -0.08, cy: 7.08, cz: -0.05, rx: 0.62, ry: 0.46, rz: 0.60, upturn: 0.12, droop: 0.00, lobe: 4, s: 17.9, br: 1.14 }
   ];
 
-  const canopyParts = tiers.map((t) =>
+  const canopyParts = sprays.map((t) =>
     createOrganicBoughPad({
       rx: t.rx,
       ry: t.ry,
@@ -2336,6 +2345,7 @@ function buildTieredCoastalCypressGeometries() {
       cy: t.cy,
       cz: t.cz,
       droop: t.droop,
+      upturn: t.upturn,
       lobeFreq: t.lobe,
       seed: t.s,
       baseBrightness: t.br
@@ -2348,72 +2358,73 @@ function buildTieredCoastalCypressGeometries() {
   };
 }
 
-// Type B: Wind-Sculpted Broad-Canopy Coastal Pine / Mediterranean Olive (forked trunk + 8 asymmetric bough clouds)
+// Type B: Stylized Cloud-Pruned Japanese Coastal Black Pine (Kuromatsu / Niwaki) — sculptural curved limbs + layered flat-bottomed clouds
 function buildBroadCanopyCoastalTreeGeometries() {
   const trunkParts = [
-    // Main gnarled leaning trunk
+    // Expressive windswept S-curve trunk
     createCurvedLimbGeo(
       [
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0.14, 0.9, -0.08),
-        new THREE.Vector3(0.28, 1.9, -0.12),
-        new THREE.Vector3(0.16, 2.8, 0.04)
+        new THREE.Vector3(0.22, 0.85, -0.10),
+        new THREE.Vector3(0.46, 1.85, -0.16),
+        new THREE.Vector3(0.24, 2.85, 0.06),
+        new THREE.Vector3(0.08, 3.65, 0.12)
       ],
-      [0.36, 0.25, 0.20, 0.14],
-      7
-    ),
-    // Spreading eastern limb
-    createCurvedLimbGeo(
-      [
-        new THREE.Vector3(0.22, 2.1, -0.08),
-        new THREE.Vector3(0.95, 2.75, 0.35),
-        new THREE.Vector3(1.65, 3.25, 0.65)
-      ],
-      [0.14, 0.09, 0.045],
+      [0.34, 0.24, 0.19, 0.135, 0.075],
       6
     ),
-    // Spreading western limb
+    // Sweeping horizontal eastern bough
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.18, 2.25, 0.0),
-        new THREE.Vector3(-0.78, 2.95, -0.38),
-        new THREE.Vector3(-1.45, 3.45, -0.68)
+        new THREE.Vector3(0.36, 2.10, -0.10),
+        new THREE.Vector3(1.18, 2.48, 0.42),
+        new THREE.Vector3(2.05, 2.82, 0.78)
       ],
       [0.13, 0.085, 0.04],
-      6
+      5
     ),
-    // Northward upper crown limb
+    // Counter-balancing western bough
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.16, 2.55, 0.04),
-        new THREE.Vector3(-0.22, 3.45, 0.68),
-        new THREE.Vector3(-0.48, 4.15, 1.15)
+        new THREE.Vector3(0.28, 2.40, 0.02),
+        new THREE.Vector3(-0.78, 2.86, -0.44),
+        new THREE.Vector3(-1.68, 3.24, -0.82)
       ],
-      [0.12, 0.075, 0.04],
-      6
+      [0.12, 0.08, 0.038],
+      5
     ),
-    // South-east wind-swept bough
+    // Upper crown northward arch
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.20, 2.4, -0.04),
-        new THREE.Vector3(0.68, 3.1, -0.82),
-        new THREE.Vector3(1.18, 3.55, -1.32)
+        new THREE.Vector3(0.16, 2.95, 0.08),
+        new THREE.Vector3(-0.26, 3.62, 0.78),
+        new THREE.Vector3(-0.56, 4.18, 1.32)
       ],
-      [0.11, 0.07, 0.035],
+      [0.105, 0.068, 0.035],
+      5
+    ),
+    // South-east reaching limb
+    createCurvedLimbGeo(
+      [
+        new THREE.Vector3(0.24, 2.65, -0.05),
+        new THREE.Vector3(0.86, 3.12, -0.92),
+        new THREE.Vector3(1.42, 3.48, -1.46)
+      ],
+      [0.10, 0.062, 0.032],
       5
     )
   ];
 
-  // 8 overlapping irregular sculpted foliage puff-clusters forming wind-swept asymmetrical coastal canopy
+  // Sculpted flat-bottomed niwaki pine clouds perched cleanly on the spreading boughs
   const clouds = [
-    { cx: 1.62, cy: 3.45, cz: 0.65, rx: 1.48, ry: 0.72, rz: 1.32, droop: 0.24, lobe: 5, s: 2.1, br: 0.94 },
-    { cx: -1.42, cy: 3.68, cz: -0.68, rx: 1.52, ry: 0.74, rz: 1.38, droop: 0.24, lobe: 6, s: 4.5, br: 0.96 },
-    { cx: -0.42, cy: 4.35, cz: 1.12, rx: 1.42, ry: 0.78, rz: 1.35, droop: 0.20, lobe: 5, s: 7.3, br: 1.04 },
-    { cx: 1.15, cy: 3.72, cz: -1.25, rx: 1.36, ry: 0.68, rz: 1.24, droop: 0.22, lobe: 5, s: 9.8, br: 0.92 },
-    { cx: 0.18, cy: 4.62, cz: -0.08, rx: 1.65, ry: 0.84, rz: 1.55, droop: 0.18, lobe: 6, s: 12.6, br: 1.10 },
-    { cx: -0.95, cy: 4.25, cz: 0.35, rx: 1.18, ry: 0.66, rz: 1.15, droop: 0.18, lobe: 5, s: 15.1, br: 1.02 },
-    { cx: 0.92, cy: 4.28, cz: -0.25, rx: 1.22, ry: 0.68, rz: 1.12, droop: 0.16, lobe: 5, s: 18.4, br: 1.05 },
-    { cx: -0.15, cy: 5.05, cz: -0.22, rx: 1.12, ry: 0.62, rz: 1.06, droop: 0.12, lobe: 4, s: 21.7, br: 1.14 }
+    { cx: 2.02, cy: 3.04, cz: 0.78, rx: 1.56, ry: 0.50, rz: 1.32, upturn: 0.16, droop: 0.04, lobe: 5, s: 2.1, br: 0.94 },
+    { cx: -1.66, cy: 3.48, cz: -0.82, rx: 1.58, ry: 0.52, rz: 1.38, upturn: 0.15, droop: 0.04, lobe: 6, s: 4.5, br: 0.97 },
+    { cx: -0.52, cy: 4.42, cz: 1.30, rx: 1.44, ry: 0.54, rz: 1.30, upturn: 0.14, droop: 0.04, lobe: 5, s: 7.3, br: 1.05 },
+    { cx: 1.40, cy: 3.70, cz: -1.44, rx: 1.38, ry: 0.48, rz: 1.24, upturn: 0.15, droop: 0.04, lobe: 5, s: 9.8, br: 0.93 },
+    { cx: 0.14, cy: 4.68, cz: -0.06, rx: 1.72, ry: 0.58, rz: 1.54, upturn: 0.12, droop: 0.02, lobe: 6, s: 12.6, br: 1.12 },
+    { cx: -0.86, cy: 4.30, cz: 0.28, rx: 1.22, ry: 0.48, rz: 1.14, upturn: 0.13, droop: 0.02, lobe: 5, s: 15.1, br: 1.03 },
+    { cx: 0.92, cy: 4.28, cz: -0.22, rx: 1.24, ry: 0.48, rz: 1.12, upturn: 0.13, droop: 0.02, lobe: 5, s: 18.4, br: 1.06 },
+    { cx: -0.06, cy: 5.18, cz: -0.14, rx: 1.14, ry: 0.46, rz: 1.04, upturn: 0.10, droop: 0.00, lobe: 4, s: 21.7, br: 1.16 }
   ];
 
   const canopyParts = clouds.map((c) =>
@@ -2425,6 +2436,7 @@ function buildBroadCanopyCoastalTreeGeometries() {
       cy: c.cy,
       cz: c.cz,
       droop: c.droop,
+      upturn: c.upturn,
       lobeFreq: c.lobe,
       seed: c.s,
       baseBrightness: c.br

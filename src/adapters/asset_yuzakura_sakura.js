@@ -551,21 +551,21 @@ function createBasinWaterMaterial() {
       vec3 v = normalize(cameraPosition - vWorld);
       vec3 l = uSunDir;
 
-      // Restrained Schlick Fresnel capped <= 0.44 so grazing views NEVER wash out to white/pale gray!
+      // Restrained Schlick Fresnel capped <= 0.34 so grazing dusk views read as deep reflective jade, never pale beige!
       float ndv = saturate(dot(n, v));
-      float fr = clamp(0.04 + 0.40 * pow(1.0 - ndv, 3.4), 0.04, 0.44);
+      float fr = clamp(0.03 + 0.31 * pow(1.0 - ndv, 3.6), 0.03, 0.34);
 
-      // Deep dark-teal/obsidian water body with wet-basalt edge shadowing
-      float edgeMask = smoothstep(0.68, 1.0, vPondUv.x);
-      vec3 deepWater = mix(vec3(0.008, 0.028, 0.034), vec3(0.004, 0.014, 0.017), edgeMask);
+      // Deep dark-jade/obsidian water body with wet-basalt edge shadowing
+      float edgeMask = smoothstep(0.65, 1.0, vPondUv.x);
+      vec3 deepWater = mix(vec3(0.005, 0.022, 0.026), vec3(0.002, 0.009, 0.012), edgeMask);
 
-      // Clamped dark sky + soft sakura-blossom pink mirror tint (darkened for authentic deep koi pond)
+      // Deeply tinted sky + soft sakura-blossom pink mirror tint (darkened for authentic deep koi pond)
       vec3 reflDir = reflect(-v, n);
-      vec3 skyRefl = mix(uSkyZenith * 0.42, uSkyHorizon * 0.24, smoothstep(0.0, 0.55, 1.0 - saturate(reflDir.y)));
+      vec3 skyRefl = mix(uSkyZenith * 0.24, uSkyHorizon * 0.11, smoothstep(0.0, 0.55, 1.0 - saturate(reflDir.y)));
       // Subtle reflected weeping cherry blossom pink canopy tint over the north-east pond lobes
       float blossomHint = smoothstep(12.2, 7.6, p.y) * smoothstep(-5.8, -0.5, p.x);
-      vec3 blossomTint = vec3(0.28, 0.14, 0.17) * blossomHint * (0.45 + 0.55 * n.x);
-      vec3 reflCol = clamp(skyRefl + blossomTint, vec3(0.0), vec3(0.26, 0.22, 0.24));
+      vec3 blossomTint = vec3(0.18, 0.08, 0.12) * blossomHint * (0.45 + 0.55 * n.x);
+      vec3 reflCol = clamp(skyRefl + blossomTint, vec3(0.0), vec3(0.14, 0.12, 0.15));
 
       vec3 col = mix(deepWater, reflCol, fr);
 
@@ -576,19 +576,19 @@ function createBasinWaterMaterial() {
         float dist2 = dot(toL, toL) + 0.35;
         vec3 ld = normalize(toL);
         vec3 lh = normalize(ld + vec3(0.0, 0.55, 0.0));
-        float lSpec = pow(saturate(dot(n, lh)), 28.0);
-        float att = 1.0 / (1.0 + dist2 * 0.24);
-        col += uLightColor[i].rgb * (lSpec * 0.58 + 0.09) * att * uPondGlow;
+        float lSpec = pow(saturate(dot(n, lh)), 32.0);
+        float att = 1.0 / (1.0 + dist2 * 0.28);
+        col += uLightColor[i].rgb * (lSpec * 0.52 + 0.06) * att * uPondGlow;
       }
 
       // Subtle warm sun glint on ripple crests (clamped so never blows out to white)
       vec3 h = normalize(l + v);
-      float spec = pow(saturate(dot(n, h)), 160.0);
-      col += uSunColor * min(spec * 0.65, 0.45);
+      float spec = pow(saturate(dot(n, h)), 180.0);
+      col += uSunColor * min(spec * 0.45, 0.32);
 
       col = applyFog(col, vWorld);
-      // Translucent enough to see bright Nishikigoi swimming inside, opaque enough to mirror lanterns & sky
-      float alpha = mix(0.60, 0.85, fr) * (1.0 - edgeMask * 0.12);
+      // Translucent enough to see bright Nishikigoi swimming inside, dark enough to ground the vermilion bridge
+      float alpha = mix(0.68, 0.90, fr) * (1.0 - edgeMask * 0.10);
       gl_FragColor = vec4(col, alpha);
     }
   `;

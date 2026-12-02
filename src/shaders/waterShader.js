@@ -72,26 +72,43 @@ const WATER_FRAGMENT = /* glsl */ `
     );
   }
 
-  // Multi-octave calm lagoon capillary ripple field (deterministic in t)
-  float waveHeight(vec2 p, float t) {
+  // Low-frequency drifting wind cat's-paw patches sweeping across the lagoon (deterministic in t)
+  float windPatchMask(vec2 p, float t) {
+    vec2 wp = p * 0.026 + vec2(-t * 0.055, t * 0.032);
+    float g1 = vnoise(wp);
+    float g2 = vnoise(wp * 2.15 + vec2(t * 0.045, -t * 0.038));
+    return smoothstep(0.42, 0.80, g1 * 0.65 + g2 * 0.35);
+  }
+
+  // Multi-octave calm lagoon capillary ripple field + wind-gust cat's-paw ruffles (deterministic in t)
+  float waveHeight(vec2 p, float t, float windPatch) {
     float w = 0.0;
-    w += sin(dot(p, vec2(0.42, 0.27)) + t * 0.85) * 0.028;
-    w += sin(dot(p, vec2(-0.31, 0.51)) + t * 0.72) * 0.022;
-    w += sin(dot(p, vec2(0.68, -0.44)) - t * 1.08) * 0.013;
+    w += sin(dot(p, vec2(0.42, 0.27)) + t * 0.85) * 0.026;
+    w += sin(dot(p, vec2(-0.31, 0.51)) + t * 0.72) * 0.020;
+    w += sin(dot(p, vec2(0.68, -0.44)) - t * 1.08) * 0.012;
 
     vec2 q = p * 0.48 + vec2(t * 0.14, -t * 0.10);
-    w += (vnoise(q) - 0.5) * 0.036;
-    w += (vnoise(q * 2.15 + vec2(-t * 0.22, t * 0.18)) - 0.5) * 0.019;
-    w += (vnoise(q * 4.4 + vec2(t * 0.30, t * 0.25)) - 0.5) * 0.009;
+    w += (vnoise(q) - 0.5) * 0.032;
+    w += (vnoise(q * 2.15 + vec2(-t * 0.22, t * 0.18)) - 0.5) * 0.017;
+    w += (vnoise(q * 4.4 + vec2(t * 0.30, t * 0.25)) - 0.5) * 0.008;
+
+    // Fine directional wind ripples that wake up strictly inside drifting cat's-paw gust patches
+    if (windPatch > 0.005) {
+      vec2 wr = p * 1.65 + vec2(-t * 0.95, t * 0.58);
+      float cap = sin(dot(p, vec2(1.95, -1.15)) - t * 2.6) * 0.012
+                + (vnoise(wr * 1.8) - 0.5) * 0.026
+                + (vnoise(wr * 3.7 + vec2(t * 0.55, -t * 0.42)) - 0.5) * 0.015;
+      w += cap * windPatch;
+    }
     return w;
   }
 
-  vec3 computeWaveNormal(vec2 p, float t, float calmMask) {
-    float eps = 0.18;
-    float hC = waveHeight(p, t);
-    float hX = waveHeight(p + vec2(eps, 0.0), t);
-    float hZ = waveHeight(p + vec2(0.0, eps), t);
-    float amp = mix(0.32, 0.72, calmMask);
+  vec3 computeWaveNormal(vec2 p, float t, float calmMask, float windPatch) {
+    float eps = 0.16;
+    float hC = waveHeight(p, t, windPatch);
+    float hX = waveHeight(p + vec2(eps, 0.0), t, windPatch);
+    float hZ = waveHeight(p + vec2(0.0, eps), t, windPatch);
+    float amp = mix(0.28, 0.68, calmMask) + 0.48 * windPatch;
     return normalize(vec3((hC - hX) * amp / eps, 1.0, (hC - hZ) * amp / eps));
   }
 
@@ -126,10 +143,11 @@ const WATER_FRAGMENT = /* glsl */ `
     float bedY = mix(-4.6, mix(uTerrainMinY, uTerrainMaxY, encodedH), inBounds);
     float waterDepth = max(0.0, uWaterLevel - bedY);
 
-    // Serene mirror inner basin, gently livelier outer lagoon, calm right against shorelines
+    // Serene mirror inner basin with organic drifting cat's-paw wind patches (calm right against shorelines)
     float distCalm = smoothstep(20.0, 145.0, length(vWorldPos.xz));
-    float shoreCalm = smoothstep(0.0, 3.2, waterDepth);
-    vec3 N = computeWaveNormal(vWorldPos.xz, uTime, distCalm * shoreCalm);
+    float shoreCalm = smoothstep(0.0, 3.0, waterDepth);
+    float windPatch = windPatchMask(vWorldPos.xz, uTime) * shoreCalm * (0.35 + 0.65 * smoothstep(8.0, 58.0, length(vWorldPos.xz)));
+    vec3 N = computeWaveNormal(vWorldPos.xz, uTime, distCalm * shoreCalm, windPatch);
 
     // Distance normal attenuation to eliminate far specular aliasing
     float normalFade = 1.0 - smoothstep(130.0, 360.0, dist);
@@ -139,8 +157,8 @@ const WATER_FRAGMENT = /* glsl */ `
     float NoV = max(dot(N, V), 0.0);
     float F0 = 0.025;
     float fresnel = F0 + (1.0 - F0) * pow(1.0 - NoV, 4.4);
-    // Keep subtle crisp architectural mirror readability even at mid-elevated establishing angles
-    fresnel = clamp(fresnel * 1.14 + 0.08 * (1.0 - NoV), 0.04, 0.94);
+    // Keep crisp architectural mirror readability while letting wind-ruffled patches read slightly cooler/textured
+    fresnel = clamp(fresnel * mix(1.14, 1.02, windPatch) + 0.08 * (1.0 - NoV), 0.04, 0.94);
 
     // Deep teal-obsidian water body absorption
     vec3 shallowColor = vec3(0.030, 0.092, 0.095);
@@ -170,7 +188,8 @@ const WATER_FRAGMENT = /* glsl */ `
       );
       float edgeDamp = smoothstep(0.0, 0.06, edgeMargin);
       float distDistort = 1.0 / (1.0 + dist * 0.012);
-      vec2 rippleOffset = vec2(N.x, N.z) * (0.042 * shoreDamp * edgeDamp * (0.45 + 0.55 * distDistort));
+      float patchBoost = 1.0 + 0.65 * windPatch;
+      vec2 rippleOffset = vec2(N.x, N.z) * (0.040 * patchBoost * shoreDamp * edgeDamp * (0.45 + 0.55 * distDistort));
 
       vec2 sampleUV = clamp(baseReflUV + rippleOffset, vec2(0.003), vec2(0.997));
       vec3 planarSample = texture2D(uReflectionMap, sampleUV).rgb;
@@ -180,14 +199,15 @@ const WATER_FRAGMENT = /* glsl */ `
       reflCol = mix(fallbackRefl, planarSample, validMask);
     }
 
-    // Crisp sun specular shimmer across mirror ripples (GGX-like dual lobe)
+    // Crisp sun specular shimmer + wind-caught sunset glints (clamped safely below firefly range)
     vec3 L = normalize(uSunDir);
     vec3 H = normalize(L + V);
     float NoH = max(dot(N, H), 0.0);
-    float specBroad = pow(NoH, 120.0) * 0.34;
-    float specTight = pow(NoH, 760.0) * 1.85;
-    float sunAbove = smoothstep(-0.02, 0.08, L.y);
-    vec3 sunSpec = uSunColor * (specBroad + specTight) * uSunIntensity * 0.32 * sunAbove;
+    float specBroad = pow(NoH, 110.0) * (0.32 + 0.24 * windPatch);
+    float specTight = pow(NoH, 680.0) * (1.75 + 0.85 * windPatch);
+    float glintSparkle = pow(NoH, 240.0) * windPatch * smoothstep(0.52, 0.92, vnoise(vWorldPos.xz * 2.8 + vec2(uTime * 1.1, -uTime * 0.85))) * 1.35;
+    float sunAbove = smoothstep(-0.04, 0.07, L.y);
+    vec3 sunSpec = min(uSunColor * (specBroad + specTight + glintSparkle) * uSunIntensity * 0.30 * sunAbove, vec3(2.8));
 
     // Combine deep teal-obsidian water body + crisp planar mirror reflection + sun sparkle
     vec3 waterCol = mix(bodyCol, reflCol, fresnel) + sunSpec * smoothstep(0.05, 0.55, waterDepth);

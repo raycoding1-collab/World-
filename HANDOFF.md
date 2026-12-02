@@ -8,13 +8,13 @@
 
 | Phase | State |
 |---|---|
-| 1. Correctness and speed | ✅ Done. 0 GL errors (QA pass 3: 0 errors). Sakura cost cut about 60%. |
-| 2. Diorama scale doctrine | ✅ Done. `scaleDoctrine` is in `world_layout.json`, and `qa/checkDoctrine.mjs` passes on the current tour. |
-| 5. Time-of-day arc and environment | 🟡 Mostly done. Arc, ridged mountains, clouds and shorelines are in. Still open: trees, birds, fireflies, water ripples. |
-| 6. Film re-cut | ✅ Done. `src/film.js`: "The Pelican's Evening Round", 11 shots, 90 s. The doctrine check passes (0 violations over 361 samples). |
-| 3–4. Layout and hero fidelity | ✅ Mostly done. Maglev station stop; Roma shot from the south; Sensō-ji roofs now sweeping and readable at dusk; station roof gardens are now meadows. |
-| 7. Sound | ✅ Done. Story cues are synced to the film, mastered at −14.0 LUFS with −1.5 dBFS true peak. |
-| 8. Renders | 🟡 A low-res animatic is rendering. The 4K master needs the render farm: the workflow is drafted at `render/render-film.workflow.yml` but inactive, waiting for the user's OK. |
+| 1. Correctness and speed | ✅ Done. 0 GL errors (QA pass 3 + post-polish verification: 0 errors). Sakura cost cut ~60%; deterministic quantized PMREM cache guard skips redundant cubemap bakes across 4-subframe motion blur and doctrine scans. |
+| 2. Diorama scale doctrine | ✅ Done. `scaleDoctrine` is in `world_layout.json`, and `qa/checkDoctrine.mjs` passes on the current tour (0 violations over 361 samples). |
+| 5. Time-of-day arc and environment | ✅ Done. Continuous golden-to-blue-hour arc, ridged eroded mountains, sunset clouds, clean shorelines, consistent stylized *Sugi* cedar & *niwaki* *Kuromatsu* coastal pine set, soaring 16-bird lagoon flock, 112 blue-hour fireflies (Layer 1), drifting cat's-paw water wind-ripples & sunset glints, and handcrafted rice-paper candle-core *tōrō nagashi* lanterns. |
+| 6. Film re-cut | ✅ Done. `src/film.js`: "The Pelican's Evening Round", 11 shots, 90 s (refined Shot 1 cold-open head+basket framing, Shot 4 Parliament lagoon reflection, Shot 8 Sensō-ji *sōrin* spire headroom). Doctrine check passes (0 violations over 361 samples). |
+| 3–4. Layout and hero fidelity | ✅ Done. Maglev station stop + upright `"L0"` nose emblem on both flanks; Roma shot from the south; Sensō-ji roofs sweeping & readable at dusk; Emerald Valley roof meadows; Parliament golden-to-blue-hour floodlight twilight ramp; deepened Sakura dark-jade koi pond. |
+| 7. Sound | ✅ Done. Story cues synced to the film, mastered at −14.0 LUFS with −1.5 dBFS true peak. |
+| 8. Renders | 🟡 Ready for owner's OK to activate the GitHub Actions 4K render farm (`render/render-film.workflow.yml` -> `.github/workflows/render-film.yml` + `render/request.json`), then Reels 9:16 cut, 4K stills/poster, README, and GitHub Pages. |
 
 ## What changed and why
 
@@ -79,5 +79,8 @@ npx vite build && node qa/verify.mjs --pass N --stills-only --mode preview   # f
 
 ## Known issues / next steps
 
-- Generic low-poly trees; no birds, fireflies or water ripples yet.
-- `qa/verify.mjs` hero capture times still use the old tour's times.
+- Phase 5 environment polish (stylized *Sugi* & *Kuromatsu* trees, 16-bird soaring flock, 112 blue-hour fireflies, cat's-paw water wind ripples, rice-paper candle-core lantern gradient), `qa/verify.mjs` film timings, L0 `"L0"` flank emblem fix, Parliament twilight floodlight ramp, Sakura koi pond depth, Shot 1/4/8 framing, and deterministic quantized PMREM caching are all complete and verified (`0` WebGL errors, `0` doctrine violations).
+- **Waiting for owner approval:**
+  1. Activate the 24-shard GitHub Actions 4K master render (`render/render-film.workflow.yml` → `.github/workflows/render-film.yml` + `render/request.json`).
+  2. Follow with the reframed 9:16 Reels cut, 4K stills + poster, README with source repo credits, Release assets, and GitHub Pages live site.
+  3. Merge `ccr-ae8747c7-406ip2` into `main` (or open a PR).

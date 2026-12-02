@@ -36,12 +36,44 @@ export function createFloatingLanterns({
   baseGeo.translate(0, 0.045, 0);
   const woodGeo = mergeBoxes([capGeo, baseGeo]);
 
+  // Handcrafted rice-paper candle-core texture: warm molten-amber flame heart fading softly near wood rims
+  let paperMap = null;
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 0, 64);
+    bg.addColorStop(0.0, '#784624');
+    bg.addColorStop(0.16, '#c87532');
+    bg.addColorStop(0.54, '#ffd996');
+    bg.addColorStop(0.84, '#d97a2c');
+    bg.addColorStop(1.0, '#6e3d1e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 64, 64);
+    // Warm radial candle heart in lower-center of each lantern face
+    const rg = ctx.createRadialGradient(32, 38, 3, 32, 36, 28);
+    rg.addColorStop(0.0, 'rgba(255, 246, 212, 0.92)');
+    rg.addColorStop(0.45, 'rgba(255, 178, 86, 0.45)');
+    rg.addColorStop(1.0, 'rgba(120, 58, 22, 0.0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, 64, 64);
+    // Subtle dark cedar corner ribs along left/right edges
+    ctx.fillStyle = 'rgba(54, 34, 20, 0.72)';
+    ctx.fillRect(0, 0, 3, 64);
+    ctx.fillRect(61, 0, 3, 64);
+    paperMap = new THREE.CanvasTexture(c);
+    paperMap.colorSpace = THREE.SRGBColorSpace;
+  }
+
   const paperMat = new THREE.MeshStandardMaterial({
     name: 'ToroPaperMat',
-    color: '#ffc98a',
-    emissive: new THREE.Color('#ff7a1e'),
+    color: '#ffe0b2',
+    map: paperMap,
+    emissive: new THREE.Color('#ff8426'),
+    emissiveMap: paperMap,
     emissiveIntensity: 0.0,
-    roughness: 0.9,
+    roughness: 0.88,
     metalness: 0.0
   });
   const woodMat = new THREE.MeshStandardMaterial({ name: 'ToroWoodMat', color: '#3a2a1e', roughness: 0.8 });
@@ -128,6 +160,7 @@ export function createFloatingLanterns({
     capGeo.dispose();
     baseGeo.dispose();
     woodGeo.dispose();
+    if (paperMap) paperMap.dispose();
     paperMat.dispose();
     woodMat.dispose();
   }

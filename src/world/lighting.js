@@ -67,6 +67,7 @@ export function createLightingRig(renderer, scene, options = {}) {
   let envMap = null;
   let pmremDirty = true;
   let lastPmremBakeTime = -1e9;
+  let lastBakedKey = '';
 
   function computeTwilightFactor() {
     return THREE.MathUtils.clamp(
@@ -76,7 +77,37 @@ export function createLightingRig(renderer, scene, options = {}) {
     );
   }
 
-  function rebuildEnvMap() {
+  function quantizedSkyKey() {
+    // Deterministic quantized sky bucket (~0.35° sun step, ~1.5% color step) so
+    // any random seek to time `t` yields bit-identical PMREM lighting while avoiding
+    // redundant cubemap bakes across 4-subframe motion blur and doctrine scans.
+    const q = (v, step) => Math.round(v / step);
+    const z = sky.uniforms.uZenithColor.value;
+    const h = sky.uniforms.uHorizonColor.value;
+    const g = sky.uniforms.uGlowColor.value;
+    return [
+      q(current.sunElevationDeg, 0.35),
+      q(current.sunAzimuthDeg, 0.7),
+      q(sky.uniforms.uSunIntensity.value, 0.12),
+      q(z.r, 0.018), q(z.g, 0.018), q(z.b, 0.018),
+      q(h.r, 0.018), q(h.g, 0.018), q(h.b, 0.018),
+      q(g.r, 0.02), q(g.g, 0.02), q(g.b, 0.02),
+      q(sky.uniforms.uCloudScale.value, 0.5)
+    ].join('|');
+  }
+
+  function rebuildEnvMap(force = false) {
+    const twilightFactor = computeTwilightFactor();
+    // Physically rich terrestrial IBL intensity (0.96 - 1.12 across sunlit & golden-hour moods)
+    scene.environmentIntensity = THREE.MathUtils.lerp(1.12, 0.96, twilightFactor);
+
+    const key = quantizedSkyKey();
+    if (!force && pmremRT && key === lastBakedKey) {
+      pmremDirty = false;
+      return;
+    }
+    lastBakedKey = key;
+
     pmremSky.uniforms.uSunDir.value.copy(sky.uniforms.uSunDir.value);
     pmremSky.uniforms.uZenithColor.value.copy(sky.uniforms.uZenithColor.value);
     pmremSky.uniforms.uHorizonColor.value.copy(sky.uniforms.uHorizonColor.value);
@@ -91,10 +122,6 @@ export function createLightingRig(renderer, scene, options = {}) {
     pmremRT = nextRT;
     envMap = pmremRT.texture;
     scene.environment = envMap;
-
-    const twilightFactor = computeTwilightFactor();
-    // Physically rich terrestrial IBL intensity (0.96 - 1.12 across sunlit & golden-hour moods)
-    scene.environmentIntensity = THREE.MathUtils.lerp(1.12, 0.96, twilightFactor);
     pmremDirty = false;
   }
 

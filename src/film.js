@@ -38,12 +38,12 @@ export const FADE_IN_SECONDS = 1.6;
 
 export const SHOTS = [
   {
-    // 1. Cold open: out of black onto the basket of baguettes and the pelican's eye.
+    // 1. Cold open: out of black onto the basket of baguettes and the pelican's head, eye & amber bill.
     name: 'Cold open: the bread basket',
     start: 0, end: 6, kind: 'pelican',
     keys: [
-      { cam: [1.75, 1.55, 1.25], aim: [0.42, 1.38, 0.0], fov: 26 },
-      { cam: [1.35, 1.62, 1.05], aim: [0.30, 1.55, 0.0], fov: 24 }
+      { cam: [2.45, 1.82, 1.72], aim: [0.28, 1.76, 0.0], fov: 32.0 },
+      { cam: [2.05, 1.88, 1.48], aim: [0.22, 1.86, 0.0], fov: 30.0 }
     ]
   },
   {
@@ -64,13 +64,13 @@ export const SHOTS = [
     dist: [9.5, 8.0], height: [1.9, 2.1], side: [-1.2, 1.4], aimBlend: 0.035, fov: [22, 21]
   },
   {
-    // 4. Low water-skim toward the golden Parliament and its reflection.
+    // 4. Low water-skim toward the golden Parliament with full planar mirror reflection across the lagoon.
     name: 'Országház across the mirror',
     start: 24, end: 33, kind: 'world',
     keys: [
-      { pos: [-22.0, 9.4, 12.0], target: [-46.0, 12.6, -52.0], fov: 38 },
-      { pos: [-15.5, 6.2, -4.5], target: [-49.0, 13.0, -54.5], fov: 35.5 },
-      { pos: [-8.8, 5.0, -18.5], target: [-46.0, 13.0, -56.0], fov: 34 }
+      { pos: [-16.0, 8.4, 16.0], target: [-48.0, 9.2, -53.0], fov: 39 },
+      { pos: [-10.0, 5.8, 2.5], target: [-49.5, 9.6, -54.5], fov: 37 },
+      { pos: [-5.5, 4.6, -9.5], target: [-48.0, 9.8, -56.0], fov: 35.5 }
     ]
   },
   {
@@ -104,12 +104,12 @@ export const SHOTS = [
     dist: [8.0, 7.0], height: [1.8, 2.1], side: [4.6, 3.6], aimBlend: 0.05, fov: [24, 23]
   },
   {
-    // 8. Afterglow: push toward Sensō-ji as its lanterns come on.
+    // 8. Afterglow: push toward Sensō-ji as its lanterns come on (clean sky headroom above pagoda sōrin).
     name: 'Sensō-ji lantern light',
     start: 61, end: 68, kind: 'world',
     keys: [
-      { pos: [24.0, 12.6, 12.0], target: [60.0, 11.6, 38.0], fov: 36 },
-      { pos: [30.0, 10.8, 18.5], target: [60.0, 12.4, 41.0], fov: 33.5 }
+      { pos: [20.5, 12.8, 9.5], target: [60.0, 14.4, 38.5], fov: 39.5 },
+      { pos: [27.0, 11.4, 16.0], target: [60.0, 15.2, 41.0], fov: 37.5 }
     ]
   },
   {
