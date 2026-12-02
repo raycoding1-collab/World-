@@ -97,7 +97,7 @@ export function createLightingRig(renderer, scene, options = {}) {
     pmremDirty = false;
   }
 
-  // 2. Primary Directional Sun Key Light with texel-snapped PCFSoftShadowMap frustum
+  // 2. Primary Directional Sun Key Light with texel-snapped PCF shadow frustum
   const sunDir = sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg);
   const sunLight = new THREE.DirectionalLight(current.sunColor, current.sunIntensity);
   sunLight.name = 'ContinuumSunKeyLight';

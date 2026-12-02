@@ -13,7 +13,16 @@ import * as V from '../core/vec.js';
 import { Noise } from '../core/noise.js';
 import { RNG } from '../core/rng.js';
 
-function radialCount(r, depth, kind, hiRes) {
+// `lod` < 1 trades limb/twig tessellation for speed when the tree is one hero among many
+// (World Continuum). The trunk keeps most of its sculpted detail; thin wood loses rings first.
+function radialCount(r, depth, kind, hiRes, lod = 1) {
+  const n = radialCountFull(r, depth, kind, hiRes);
+  if (lod >= 1 || kind === 'weep') return n;
+  const keep = depth === 0 ? Math.max(lod, 0.75) : lod;
+  return Math.max(kind === 'root' ? 8 : 3, Math.round(n * keep));
+}
+
+function radialCountFull(r, depth, kind, hiRes) {
   if (kind === 'root') return r > 0.2 ? 30 : r > 0.12 ? 22 : 14;
   if (kind === 'weep') return 3;
   if (depth === 0) return hiRes ? 144 : 72;
@@ -49,6 +58,7 @@ export function buildBarkMesh(skel, opts = {}) {
   const rng = new RNG((skel.seed || 1) * 131 + 7);
   const groundAt = opts.groundAt ?? (() => 0);
   const hiRes = opts.hiRes ?? true;
+  const lod = Math.min(1, Math.max(0.25, opts.lod ?? 1));
   const ancient = opts.ancient ?? false;
 
   // Character of the ancient trunk.
@@ -79,7 +89,7 @@ export function buildBarkMesh(skel, opts = {}) {
     const isWeep = b.kind === 'weep';
     const depth = b.depth;
     const r0 = b.r[0];
-    const sides = radialCount(r0, depth, b.kind, hiRes);
+    const sides = radialCount(r0, depth, b.kind, hiRes, lod);
     const parent = b.parent;
     const rp = parent ? parent.radiusAt(b.attachS) : r0;
     const seed = (Math.sin(b.id * 12.9898 + 78.233) * 43758.5453) % 1 * 0.5 + 0.5;
@@ -113,6 +123,7 @@ export function buildBarkMesh(skel, opts = {}) {
       // Hanging shoots are nearly straight: sparse rings except in the arc.
       if (isWeep) step = s < 0.6 ? 0.08 : 0.2;
       if (isStub) step = 0.03;
+      if (lod < 1) step /= depth === 0 && !isRoot ? Math.max(lod, 0.6) : lod;
       ringS.push(Math.min(L, s + step));
       if (L - ringS[ringS.length - 1] < step * 0.35) {
         ringS[ringS.length - 1] = L;

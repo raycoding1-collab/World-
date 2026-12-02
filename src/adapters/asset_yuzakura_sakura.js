@@ -673,7 +673,11 @@ export async function init(sharedContext = {}) {
 
   // 1. Build ancient weeping cherry (shidare-zakura) skeleton, lenticel bark, and blossoms
   const skel = generateSkeleton(7, { species: WEEPING_CHERRY, groundAt });
-  const barkData = buildBarkMesh(skel, { groundAt, hiRes: false, ancient: true });
+  // Dev-only overrides for look/perf experiments: window.__WORLD_TUNE__ = { sakura: {...} }
+  const tune = (typeof window !== 'undefined' && window.__WORLD_TUNE__?.sakura) || {};
+  const isCinema = sharedContext?.quality === 'cinema4k';
+  const barkLod = tune.barkLod ?? (isCinema ? 0.75 : 0.6);
+  const barkData = buildBarkMesh(skel, { groundAt, hiRes: false, ancient: true, lod: barkLod });
   clampBufferMinY(barkData.position, 0.0);
 
   const barkGeo = createBarkGeometry(barkData);
@@ -683,7 +687,9 @@ export async function init(sharedContext = {}) {
   barkMesh.castShadow = true;
   barkMesh.receiveShadow = true;
 
-  const density = sharedContext?.quality === 'cinema4k' ? 0.56 : 0.44;
+  // Fewer, larger blossoms: at world-viewing distance 180k tiny 4 cm flowers aliased into
+  // sparkly "fairy light" dots and cost ~60% of the frame. Larger flowers read as soft clusters.
+  const density = tune.density ?? (isCinema ? 0.22 : 0.18);
   const { flowers } = placeBlossoms(skel, { density });
 
   const sunLocal = initLight.sunDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -(slot.yaw ?? 0));
@@ -715,7 +721,7 @@ export async function init(sharedContext = {}) {
   const packed = packFlowers(flowers, flowerLight);
   const blossomGeo = createBlossomGeometry(flowerCardMesh(), packed);
   const blossomMats = createBlossomMaterials();
-  blossomMats.uniforms.uFlowerScale.value = 1.24;
+  blossomMats.uniforms.uFlowerScale.value = tune.flowerScale ?? (isCinema ? 1.8 : 1.9);
   const blossomMesh = new THREE.Mesh(blossomGeo, blossomMats.color);
   blossomMesh.name = 'YuzakuraBlossomCanopy';
   blossomMesh.frustumCulled = false;
