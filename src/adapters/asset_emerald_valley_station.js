@@ -110,7 +110,30 @@ function makeProceduralTextures() {
     }
   }
 
+  // Living-roof meadow: mottled grass greens with tiny wildflower specks, so the roof
+  // gardens read as planted even when the light drops (the old dark-olive soil went black).
+  function meadow(ctx, s) {
+    ctx.fillStyle = '#7d9a45';
+    ctx.fillRect(0, 0, s, s);
+    const tufts = ['#5f7f34', '#93ad52', '#6c8a3a', '#a4b85e', '#4f6c2c'];
+    for (let i = 0; i < 2600; i++) {
+      ctx.fillStyle = tufts[i % tufts.length];
+      ctx.globalAlpha = 0.25 + rnd() * 0.35;
+      ctx.beginPath();
+      ctx.ellipse(rnd() * s, rnd() * s, 1 + rnd() * 5, 1 + rnd() * 3, rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const flowers = ['#f4f1e6', '#f2d24b', '#e9a3c0', '#c9b6ee'];
+    ctx.globalAlpha = 0.9;
+    for (let i = 0; i < 520; i++) {
+      ctx.fillStyle = flowers[i % flowers.length];
+      ctx.fillRect(rnd() * s, rnd() * s, 1.5, 1.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   return {
+    meadow: canvasTex(256, meadow),
     noise: canvasTex(256, (ctx, s) => speckle(ctx, s, '#d8d8d8', 0.35, 2200, 3)),
     terrazzo: canvasTex(256, (ctx, s) => speckle(ctx, s, '#cfcdc8', 0.55, 1600, 1.6)),
     paving: canvasTex(256, (ctx, s) => {
@@ -334,7 +357,7 @@ export async function init(sharedContext = {}) {
     Terrazzo: std({ color: 0xb4b0a9, roughness: 0.30, map: tex.terrazzo, envMapIntensity: 0.98 }),
     Granite: std({ color: 0x262a2e, roughness: 0.28, envMapIntensity: 0.92 }),
     StoneLight: std({ color: 0xd2cdc3, roughness: 0.50, envMapIntensity: 0.96 }),
-    Soil: std({ color: 0x455622, roughness: 0.94, map: tex.noise, envMapIntensity: 0.85 }),
+    Soil: std({ color: 0xffffff, roughness: 0.9, map: tex.meadow, envMapIntensity: 0.9 }),
     Tactile: std({ color: 0xd4ac18, roughness: 0.50, envMapIntensity: 0.92 }),
     Rubber: std({ color: 0x1e2024, roughness: 0.65, envMapIntensity: 0.85 }),
     SteelMesh: std({
