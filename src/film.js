@@ -86,13 +86,14 @@ export const SHOTS = [
     track: { l0: 0.55 }
   },
   {
-    // 6. Into Emerald Valley: the train glides in and dwells; the camera cranes up the gridshell.
+    // 6. Into Emerald Valley: the train glides in and dwells; the camera dollies along the
+    //    platform beside it, under the gridshell.
     name: 'Emerald Valley arrival',
     start: 45, end: 53, kind: 'world',
     keys: [
-      { pos: viaduct(-40.0, 24.0, 11.5), target: viaduct(8.0, 9.3, 10.6), fov: 36 },
-      { pos: viaduct(-26.0, 27.0, 18.0), target: viaduct(4.0, 9.3, 10.2), fov: 38 },
-      { pos: viaduct(-8.0, 36.0, 31.0), target: viaduct(2.0, 6.0, 9.6), fov: 40 }
+      { pos: viaduct(-36.0, 14.5, 10.6), target: viaduct(6.0, 9.4, 10.0), fov: 40 },
+      { pos: viaduct(-24.0, 14.8, 10.9), target: viaduct(12.0, 9.3, 10.1), fov: 39 },
+      { pos: viaduct(-12.0, 15.2, 11.4), target: viaduct(20.0, 9.2, 10.2), fov: 38 }
     ]
   },
   {
@@ -100,7 +101,7 @@ export const SHOTS = [
     name: 'Pelican before Sensō-ji',
     start: 53, end: 61, kind: 'backdrop',
     landmark: LANDMARK.pagoda,
-    dist: [9.0, 8.0], height: [1.8, 2.2], side: [1.4, -1.0], aimBlend: 0.04, fov: [23, 22]
+    dist: [8.0, 7.0], height: [1.8, 2.1], side: [4.6, 3.6], aimBlend: 0.05, fov: [24, 23]
   },
   {
     // 8. Afterglow: push toward Sensō-ji as its lanterns come on.
@@ -135,8 +136,8 @@ export const SHOTS = [
     start: 82, end: 90, kind: 'pelican',
     keys: [
       { cam: [-3.0, 1.9, 4.4], aim: [0.4, 1.3, 0.0], fov: 34 },
-      { cam: [-7.0, 4.6, 9.0], aim: [-1.0, 2.6, -4.0], fov: 38 },
-      { cam: [-14.0, 13.0, 24.0], aim: [-8.0, 6.0, -30.0], fov: 44 }
+      { cam: [-6.0, 4.5, 9.0], aim: [-12.0, 3.2, -8.0], fov: 38 },
+      { cam: [-10.0, 12.0, 26.0], aim: [-38.0, 7.0, -40.0], fov: 44 }
     ],
     anchor: 'rest'
   }

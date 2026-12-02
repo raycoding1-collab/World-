@@ -3,6 +3,8 @@ import { createLightingRig } from './lighting.js';
 import { createEnvironment, getGroundHeight } from './environment.js';
 import { createWaterReflection } from './waterReflection.js';
 import { createPostProcessing } from './postprocessing.js';
+import { createFloatingLanterns } from './lanterns.js';
+import { WATER_Y } from '../config.js';
 
 export { getGroundHeight };
 
@@ -49,6 +51,10 @@ export function createWorld(renderer, scene, camera, options = {}) {
   lighting.linkMistUniforms(environment.mistUniforms);
   lighting.linkSunUniforms(environment.foliageUniforms);
 
+  // 2b. Tōrō nagashi: paper lanterns set afloat for the film's blue-hour finale
+  const lanterns = createFloatingLanterns({ waterY: WATER_Y, getGroundHeight });
+  scene.add(lanterns.group);
+
   // 3. Half-resolution (0.5x) linear-HDR planar reflection manager for the mirror lagoon
   const waterReflection = createWaterReflection(
     renderer,
@@ -76,6 +82,7 @@ export function createWorld(renderer, scene, camera, options = {}) {
   function update(t, dt = 0.016) {
     lighting.update(t, dt);
     environment.update(t, dt);
+    lanterns.update(t, lighting.getSharedLightingState().twilightFactor);
     post.update(t);
   }
 
@@ -92,6 +99,7 @@ export function createWorld(renderer, scene, camera, options = {}) {
     post.dispose();
     waterReflection.dispose();
     environment.dispose();
+    lanterns.dispose();
     lighting.dispose();
   }
 

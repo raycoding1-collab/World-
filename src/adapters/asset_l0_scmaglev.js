@@ -792,7 +792,7 @@ export async function init(sharedContext = {}) {
   let showcaseOverrideS = null;
 
   // Scheduled station stop for consist A (world_layout.json -> viaductSpec.stationStop).
-  const stationStop = viaduct.stationStop || null;
+  const stationStop = viaduct.stationStop || sharedContext?.layout?.viaductSpec?.stationStop || null;
   const CRUISE = SPAN / PERIOD_A; // m/s along the guideway
   function scheduledS(t) {
     const { arriveAt, departAt } = stationStop;
