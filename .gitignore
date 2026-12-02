@@ -1,0 +1,9 @@
+node_modules/
+dist/
+vendor_sources/
+qa/pass_*/
+export/*.mp4
+export/*.wav
+export/frames/
+.DS_Store
+*.log

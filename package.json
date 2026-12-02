@@ -1,0 +1,21 @@
+{
+  "name": "world-continuum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Shared 3D Continuum — Unified cinema-grade 3D world fusing curated non-space Three.js models from GitHub.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "qa": "node qa/verify.mjs",
+    "render:4k": "node export/render4k.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.52.0",
+    "vite": "^6.3.5"
+  }
+}

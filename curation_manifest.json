@@ -1,0 +1,326 @@
+{
+  "generatedAt": "2026-12-01T21:18:00Z",
+  "githubOwner": "raycoding1-collab",
+  "excludedRepos": [
+    { "repo": "World-", "reason": "Current target repository (empty workspace)" },
+    { "repo": "Universe", "reason": "Space/cosmic subject and empty repository" },
+    { "repo": "Space-", "reason": "Space/cosmic subject (strictly excluded)" },
+    { "repo": "Black-hole", "reason": "Space/cosmic subject (strictly excluded)" },
+    { "repo": "Globe", "reason": "Planetary/cosmic subject (strictly excluded)" },
+    { "repo": "Setup-", "reason": "Shell environment setup utility (non-3D)" },
+    { "repo": "git-analytics-oss", "reason": "Git analytics utility (non-3D)" },
+    { "repo": "ai-race-reckoning", "reason": "Interactive essay/article (non-3D)" },
+    { "repo": "deepseek-engineering", "reason": "Technical architecture article (non-3D)" },
+    { "repo": "Video-practice-", "reason": "Video practice utility (non-3D)" },
+    { "repo": "New-system-", "reason": "Claude Code web design skills repo (non-3D)" },
+    { "repo": "Claude-", "reason": "2D 384x160 pixel-art HTML5 canvas film (Kindling, non-3D)" },
+    { "repo": "Montage-", "reason": "Static screenshot lightbox gallery of prior renders (not a 3D model)" },
+    { "repo": "Japan", "reason": "2D HTML5 Canvas (getContext('2d')) cardboard papercut film (not 3D WebGL)" },
+    { "repo": "China-", "reason": "2D HTML5 Canvas (getContext('2d')) cardboard papercut film (not 3D WebGL)" },
+    { "repo": "Europe2", "reason": "Empty repository (HTTP 409)" },
+    { "repo": "Europe-", "reason": "Empty repository (HTTP 409)" },
+    { "repo": "Train", "reason": "Empty repository (HTTP 409)" },
+    { "repo": "Practice-train-", "reason": "Empty repository (HTTP 409)" },
+    { "repo": "New-temple-", "reason": "Empty repository (HTTP 409)" },
+    { "repo": "dark-factory-line", "reason": "Empty repository (HTTP 409)" },
+    { "repo": "High-speed-", "reason": "Blender Python script superseded by High-speed-2- (L0-950 SCMaglev)" },
+    { "repo": "Robot-", "reason": "Blender Python script + .blend only (no WebGL/Three.js/GLB export)" },
+    { "repo": "Robot2-", "reason": "Blender Python script only (no WebGL/Three.js/GLB export)" },
+    { "repo": "Factory-", "reason": "Blender Python script only (no WebGL/Three.js/GLB export)" },
+    { "repo": "Factory2", "reason": "Blender Python script only (no WebGL/Three.js/GLB export)" },
+    { "repo": "Model", "reason": "Blender Python script only (no WebGL/Three.js/GLB export)" },
+    { "repo": "Cyberpunk-", "reason": "Blender Python script only; cyberpunk aesthetic excluded" },
+    { "repo": "Cyberpunk-city-", "reason": "Removed per updated user curation direction — neon cyberpunk aesthetic does not fit the cohesive sunlit heritage-and-future world aesthetic (replaced by Sensō-ji Temple Complex and JR Central L0 SCMaglev)" },
+    { "repo": "Bird-", "reason": "Superseded by newer, higher-craft Birdy iteration" },
+    { "repo": "Voxel", "reason": "Redundant voxel medium vs City- (Roma Aeterna); requires long sim growth instead of iconic landmark silhouette" },
+    { "repo": "Voxel2", "reason": "Older iteration superseded by Voxel and outperformed by City-" },
+    { "repo": "Voxel3", "reason": "Early 32KB single-file prototype superseded by Voxel and City-" },
+    { "repo": "Airport", "reason": "Stylistically redundant solar gridshell transit hub vs Train-; massive 2.6km baked airfield GLB (9.16MB Meshopt) harder to integrate than Train-'s compact 3.4MB station + animated maglev" }
+  ],
+  "rendererStrategy": {
+    "selectedPath": "PathA_WebGL",
+    "reason": "5 of the 7 selected Hero Creations depend heavily on custom raw GLSL (ShaderMaterial, RawShaderMaterial, and/or onBeforeCompile hooks — including 22 ShaderMaterials in Sakura-, 9 onBeforeCompile weathering shaders in Parlament-, custom translucency/rim shaders in Birdy, baked-AO/glazing shaders in Train-, and custom voxel/water GLSL in City-), while the 2 newly ported Blender-Python heroes (Sensō-ji Temple Complex from Tokyo-city and JR Central L0-950 SCMaglev from High-speed-2-) build cleanly as native Three.js procedural PBR meshes with emissive bloom lanterns/headlamps. WebGLRenderer + EffectComposer (UnrealBloomPass + OutputPass/SMAA) preserves 100% of original shader craft natively without rewriting ~45+ GLSL shaders/hooks to TSL."
+  },
+  "heroes": [
+    {
+      "id": "yuzakura-sakura",
+      "name": "Yūzakura — Ancient Weeping Cherry & Koi Sanctuary",
+      "repo": "raycoding1-collab/Sakura-",
+      "vendorPath": "vendor_sources/Sakura-",
+      "entryFiles": [
+        "src/tree/species.js",
+        "src/tree/skeleton.js",
+        "src/tree/barkMesh.js",
+        "src/tree/barkMaterial.js",
+        "src/tree/blossoms.js",
+        "src/tree/blossomMaterial.js",
+        "src/garden/garden.js",
+        "src/garden/structures.js",
+        "src/garden/koi.js",
+        "src/world/petals.js",
+        "src/render/glsl.js",
+        "src/render/uniforms.js"
+      ],
+      "genre": "organic",
+      "threeVersion": "0.170.0",
+      "usesRawGLSL": true,
+      "glslDetails": "22 custom THREE.ShaderMaterial instances built from shared GLSL chunks (COMMON, WIND, ATMOS, CANOPY, SHADOW in src/render/glsl.js): vertex-cupped SDF-cut cherry blossom petals with backlit subsurface translucency and wind flutter, procedural lenticel cherry bark in cylinder space, undulating vertex-animated koi bodies/fins, drifting translucent ground & falling petals, and stone/wood garden prop shaders.",
+      "nativeDimensions": {
+        "width": 22.0,
+        "height": 12.2,
+        "depth": 22.0,
+        "minY": -0.3
+      },
+      "pivotNotes": "Ancient weeping cherry trunk stands directly at local origin (0, 0, 0) on a slight mound (crown center [0, 6.2, 0], radii rx=9.4, rz=9.0, rising to ~12.2m). Optional surrounding garden features (arched vermilion bridge at [-1.9..-2.25, z: 10.55..15.25], Kasuga stone lantern at [1.75, y, 7.2], koi pond at WATER_Y=-0.3) extend out to ~16m radius; keep tree + lantern + vermilion bridge + koi basin tightly composed around origin.",
+      "dominantPalette": [
+        "#f7bfd0",
+        "#e689a8",
+        "#5a382c",
+        "#c83b2b",
+        "#3e5c3a",
+        "#f5a642"
+      ],
+      "animationHooks": [
+        "uTime / wind uniforms (continuous canopy & blossom curtain sway)",
+        "koi.update(dt, time) (swimming loops & vertex body undulation)",
+        "fallingPetals.update(dt, time) (drifting blossom petals in wind)",
+        "lantern point lights & warm golden-hour rim glow"
+      ],
+      "craftHighlights": "Pipe-model recursive shidare-zakura skeleton with pendulous blossom curtains, SDF-cut notched petals with crimson heart and backlit translucency, procedural age-graded mahogany-to-plated bark, traditional timber crutch supports, shimenawa rope, Kasuga/Yukimi stone lanterns, arched vermilion bridge, and lofted swimming koi.",
+      "extractionNotes": "Extract tree pipeline (generateSkeleton + barkMesh + blossoms + barkMaterial + blossomMaterial), selected garden structures (buildTreeSupports, buildShimenawa, buildKasuga, buildYukimi, buildBridge, buildBonbori), koi (Koi), and FallingPetals. Feed the shared world's sunDir, sunColor, skyColor, fog, and wind time into src/render/uniforms.js lightingUniforms every frame so custom ShaderMaterials harmonize with global lighting. Keep quality preset tunable (medium/low flower counts ~0.35-0.5) for smooth 60fps alongside 5 other heroes."
+    },
+    {
+      "id": "orszaghaz-parliament",
+      "name": "Országház — Hungarian Parliament Building",
+      "repo": "raycoding1-collab/Parlament-",
+      "vendorPath": "vendor_sources/Parlament-",
+      "entryFiles": [
+        "src/arch/building2.js",
+        "src/arch/dome2.js",
+        "src/arch/towers2.js",
+        "src/arch/bays.js",
+        "src/arch/entrance2.js",
+        "src/arch/lion.js",
+        "src/arch/modules.js",
+        "src/arch/ornament.js",
+        "src/arch/roofs.js",
+        "src/geo/kit.js",
+        "src/materials/materials.js",
+        "src/materials/textures.js",
+        "src/materials/realism.js"
+      ],
+      "genre": "architectural",
+      "threeVersion": "^0.187.0",
+      "usesRawGLSL": true,
+      "glslDetails": "5 ShaderMaterials (in sky/water env) and 9 material.onBeforeCompile hooks (in src/materials/materials.js and realism.js weather()) applying world-space limestone tint variation, vertical rain streaks, under-overhang soot, ledge dirt, and base splash-zone darkening.",
+      "nativeDimensions": {
+        "width": 264.0,
+        "height": 96.0,
+        "depth": 118.0,
+        "minY": 0.0
+      },
+      "pivotNotes": "Built in surveyed 1:1 metres from OSM relation 3199085 centered on the main riverfront axis: X along the riverfront ([-132, +132]), Z perpendicular (west Danube façade +Z, east Kossuth tér entrance porch to Z=-73), Y up from terrace level (minY=0, dome spire tip at Y=96.0m). Scale down (e.g. 0.25x-0.38x depending on world layout) for harmonious sightlines with the other landmarks.",
+      "dominantPalette": [
+        "#d9d1c2",
+        "#6b2f35",
+        "#3b3537",
+        "#6b9c88",
+        "#d9a54a",
+        "#fff4e0"
+      ],
+      "animationHooks": [
+        "U.uNight / warm interior window glow transitions for twilight/golden-hour lighting",
+        "optional slow decorative flag/lantern warm flicker"
+      ],
+      "craftHighlights": "Surveyed Neo-Gothic masterpiece built 100% procedurally in JS (no 44MB GLB download needed): 16-sided drum with tracery windows & quatrefoil oculi, maroon-slate shell with 16 dark ribs & 96m spire, 2x13 arched Danube arcade bays, crocketed front towers & chamber turrets, oxidized copper flat-top roofs, and Kossuth tér grand porch guarded by Béla Markup's sculpted lions.",
+      "extractionNotes": "Cleanest possible procedural extraction: instantiate createMaterials(), new Kit(), and call buildBuilding2(kit), completely skipping buildSite2() (Budapest terrain/Danube). CRITICAL: Do NOT call installHaze() from src/materials/realism.js because it globally overrides THREE.ShaderChunk.fog_pars_vertex; use only the per-material weather() onBeforeCompile helper."
+    },
+    {
+      "id": "sensoji-temple",
+      "name": "Sensō-ji Temple Complex — Hondo, 5-Story Pagoda & Hōzōmon Gate",
+      "repo": "raycoding1-collab/Tokyo-city",
+      "vendorPath": "vendor_sources/Tokyo-city",
+      "entryFiles": [
+        "src/assets_tokyo.py",
+        "src/tokyo_landmarks_extra.py",
+        "src/specs.py",
+        "src/materials.py"
+      ],
+      "genre": "architectural",
+      "threeVersion": "Blender Python -> Three.js procedural port",
+      "usesRawGLSL": false,
+      "glslDetails": "Authored in Blender Python (bmesh + procedural node shaders: weathered Edo vermilion cedar lacquer, corrugated sinusoidal ibushi-kawara ceramic roof tiles, shikkui lime plaster, gilded bronze, granite paving, and warm/crimson emissive paper lanterns). Port cleanly to Three.js MeshPhysicalMaterial / MeshStandardMaterial with procedural CanvasTexture PBR maps and optional lightweight smoke/incense wisps above the Bronze Jōkōrō cauldron.",
+      "nativeDimensions": {
+        "width": 84.0,
+        "height": 53.3,
+        "depth": 77.4,
+        "minY": 0.0
+      },
+      "pivotNotes": "Natively built in Blender Z-up metric coordinates at SENSOJI_GROUND_Z = 4.2m: Hondo Main Hall (34.5x32.7x29.5m) at (-82, -210, 4.2), 5-Story Gojū-no-tō Pagoda (10.6m base, 53.3m total height to sōrin spire tip) at (-132, -225, 4.2), 2-story Hōzōmon Gate (22.7m tall, 24.8x14.5m upper eaves) at (-96, -258, 4.2), Bronze Jōkōrō incense cauldron at (-90, -236.5, 4.2), and 28 Ishidōrō stone lanterns (12 ringing the Pagoda at r=10.5m plus approach pairs). Map Blender (bx, by, bz) -> Three.js Y-up (bx - cx, bz - 4.2, -(by - cy)) centered at precinct centroid (-101.5, -227.3) so Hōzōmon Gate faces +Z, Hondo rises behind the courtyard, Pagoda anchors the west (-X) silhouette, and minY = 0.",
+      "dominantPalette": [
+        "#c43424",
+        "#2d3238",
+        "#e8e3d9",
+        "#d9a441",
+        "#3b2f28",
+        "#ffae42"
+      ],
+      "animationHooks": [
+        "Subtle warm candle/paper-lantern flicker on Hōzōmon giant red chōchin lantern, flanking amber lanterns, Hondo sanctuary glow, and 28 Ishidōrō stone lanterns",
+        "Gentle curling incense smoke wisps rising from the Bronze Jōkōrō cauldron",
+        "Subtle wind sway on the 20 hanging brass fūtaku wind-bells at the Pagoda's upturned eave corners"
+      ],
+      "craftHighlights": "Iconic traditional Edo temple ensemble built to real-world metric specifications: monumental Hondo Main Hall (34.5x32.7x29.5m) with 8-step granite terrace and sweeping double-scale curved irimoya kawara roof; soaring 53.3m 5-story Gojū-no-tō Pagoda with white shikkui plaster core, 12 vermilion columns and 3-tier dougong brackets per story, radiating taruki rafter tails, diagonal kudari-mune hip ridges, 20 brass fūtaku wind-bells, and 13m 9-ring gilded bronze sōrin spire; 22.7m 2-story Hōzōmon Gate with giant crimson chōchin lantern; octagonal-dais Bronze Jōkōrō incense cauldron; and 28 carved granite Ishidōrō temple lanterns.",
+      "extractionNotes": "Port build_sensoji_complex() (Hondo + 5-Story Pagoda + granite plaza, skipping Kaminarimon street/asphalt/Nakamise sprawl unless desired) and build_sensoji_inner_landmarks() (Hōzōmon Gate + giant red lantern + Bronze Jōkōrō cauldron + 28 Ishidōrō stone lanterns) from Blender bmesh into a self-contained Three.js ES module. Replicate _add_curved_japanese_roof() directly in BufferGeometry (8-point perimeter loft, t^1.45 concave sori profile, upturn*(1-t)^2.1 corner lift, thick underside fascia, and ōmune ridge beam), merge static meshes by material (7 draw calls: vermilion lacquer, corrugated kawara tile, shikkui plaster, dark timber rafters, gilded bronze, weathered granite, and emissive lantern paper), and pair harmoniously beside yuzakura-sakura's weeping cherry & koi sanctuary."
+    },
+    {
+      "id": "pelican-cruiser",
+      "name": "Pelican Riding a Cherry-Red Cruiser Bicycle",
+      "repo": "raycoding1-collab/Birdy",
+      "vendorPath": "vendor_sources/Birdy",
+      "entryFiles": [
+        "src/pelican.js",
+        "src/bicycle.js",
+        "src/basket.js",
+        "src/foliage.js",
+        "src/textures.js",
+        "src/texcore.js",
+        "src/materials.js",
+        "src/util.js"
+      ],
+      "genre": "mechanical",
+      "threeVersion": "0.187.0",
+      "usesRawGLSL": true,
+      "glslDetails": "Uses custom onBeforeCompile patching (patch() in src/materials.js) for hero warm rim lighting and thin-surface translucency on the pelican's gular pouch, bill, and wing feathers, plus 100% procedural CanvasTexture/DataTexture PBR maps (wicker weave, feather barbs, painted enamel, chrome, crusted bread) generated via texcore.js.",
+      "nativeDimensions": {
+        "width": 1.85,
+        "height": 1.75,
+        "depth": 0.72,
+        "minY": 0.0
+      },
+      "pivotNotes": "Local frame: +X forward (direction of travel), +Y up, +Z rider's right. Tires rest cleanly on ground at Y=0 (WHEEL_R ≈ 0.337m; rear axle X=-0.56m, front axle X=+0.56m; pelican crest top Y≈1.74m). Pivot is centered between the wheels at ground contact (0, 0, 0), making path-following animation along any curved promenade effortless.",
+      "dominantPalette": [
+        "#f7f4ec",
+        "#c81e2b",
+        "#f0a830",
+        "#c4955a",
+        "#d8d4cc",
+        "#3d6b35"
+      ],
+      "animationHooks": [
+        "const bs = bike.update(t) (wheel spin, crank rotation, handlebar micro-steer, frame lean, cobble bounce, basket baguettes jostle, bell striker)",
+        "pelican.update(t, bs) (real-time continuous loft body/neck deformation, head stabilization, 2-bone IK legs & webbed feet tracking pedals, IK wing balancing, blinking eyes, bill/pouch motion)"
+      ],
+      "craftHighlights": "Film-grade procedural character animation: one continuous lofted pelican surface (tail-torso-S-neck-head) rebuilt smoothly every frame, layered sculpted feathers on IK wing bones, webbed feet locked to rotating pedals via 2-bone IK, translucent amber bill & gular pouch, blinking eyes, cherry-red vintage step-through cruiser with spoked wheels/chainring/fenders, and a woven front wicker basket holding two crusty baguettes, herbs, leek, and apples.",
+      "extractionNotes": "Cleanly decoupled from buildStreet(): generate procedural textures via makeAllTextures() (synchronous or worker), build bike = buildBicycle(T) and pelican = buildPelican(T, bike), and parent pelican.root under bike.root (or shared rider group). CRITICAL: Do NOT call installChunks() from src/materials.js because it globally overrides Three.js shadow ShaderChunks; instead provide a local, self-contained patch(mat, opts) onBeforeCompile hook for rim lighting and bill/feather translucency. Can be scaled ~1.5x-2.0x and animated along a scenic promenade loop in the unified world."
+    },
+    {
+      "id": "emerald-valley-station",
+      "name": "Emerald Valley Maglev Station (翠谷站)",
+      "repo": "raycoding1-collab/Train-",
+      "vendorPath": "vendor_sources/Train-",
+      "entryFiles": [
+        "web/index.html",
+        "web/station.json",
+        "web/station.bin"
+      ],
+      "genre": "mechanical",
+      "threeVersion": "0.186.1",
+      "usesRawGLSL": true,
+      "glslDetails": "8 ShaderMaterials and 7 onBeforeCompile hooks in web/index.html: vertex-color baked ambient occlusion via withAO(), reflective plaza pool water shader, translucent solar glazing with warm roof node lights, procedural CanvasTextures for timber/terrazzo/tactile paving, and clearcoat emerald-accented maglev train livery.",
+      "nativeDimensions": {
+        "width": 224.6,
+        "height": 40.8,
+        "depth": 112.4,
+        "minY": -0.78
+      },
+      "pivotNotes": "Pavilion is centered around X=0, Z=0: undulating gridshell roof spans X=[-108.4, +108.4], Z=[-56.2, +56.2], Y=[20.6, 40.0]; dendriform columns root at Y=-0.78..0.0; elevated maglev platforms sit at Y≈13.9m; optional north plaza/reflecting pool extends to Z=-118. Sleek maglev train (160.5m x 3.8m x 3.4m) glides along the X axis at platform level.",
+      "dominantPalette": [
+        "#c89a66",
+        "#eef1f1",
+        "#0b5a3a",
+        "#3c7a99",
+        "#9c4b2c",
+        "#ffe29a"
+      ],
+      "animationHooks": [
+        "Maglev train smooth glide/arrival-departure cycle along the elevated station viaducts (dual-track X translation with easing)",
+        "Glowing roof node lights, LED strips, and backlit station signage pulses",
+        "Reflecting plaza pool water ripples"
+      ],
+      "craftHighlights": "Breathtaking solarpunk bio-architecture: undulating glulam timber and white-steel gridshell canopy supported on branching dendriform tree-columns, solar glazing skylight bays with warm glowing node lights, corten planters, elevated skybridges, glass balustrades, reflecting pool plaza, and a sleek white-and-emerald clearcoat high-speed maglev train gliding silently through the hall.",
+      "extractionNotes": "Copy or load web/station.json (52.8KB) and web/station.bin (3.4MB) only — skip site.bin (5.1MB valley terrain) and plants.bin (6.1MB). Decode quantized u16 vertex positions (`posMin + (u16 / 65535) * posScale`), normals, vertex-color AO, UVs, and u16/u32 indices with a lightweight ~40-line binary reader ported from web/index.html geometry(rec). Exclude or clip X > ±125m vertices on Decks:ConcreteDark and Decks:Concrete (which natively stretch to ±1100m), and shift Y by +0.78m so column bases sit flush at minY=0."
+    },
+    {
+      "id": "roma-aeterna-colosseum",
+      "name": "Roma Aeterna — Voxel Colosseum, Temple & Aqueduct",
+      "repo": "raycoding1-collab/City-",
+      "vendorPath": "vendor_sources/City-",
+      "entryFiles": [
+        "index.html"
+      ],
+      "genre": "sculptural",
+      "threeVersion": "0.170.0 (bundled inline)",
+      "usesRawGLSL": true,
+      "glslDetails": "10 ShaderMaterials, 1 RawShaderMaterial, and 4 onBeforeCompile hooks in index.html: custom face-culled greedy/per-face voxel meshing with baked 4-neighbor vertex AO, animated GLSL aqueduct/river water shader with scrolling foam & fresnel, volumetric sun-shaft shader, and warm Mediterranean atmospheric shading.",
+      "nativeDimensions": {
+        "width": 64.0,
+        "height": 18.0,
+        "depth": 50.0,
+        "minY": 0.0
+      },
+      "pivotNotes": "Voxel grid coordinates (1 unit = 1 voxel): Colosseum centered at (cx=-2, cz=-2, y0=1) with outer radii rxOut=17.5, rzOut=13.8 and stepped ruined rim rising to Y=18; Corinthian Marble Temple at x0=21, z0=-7 (10x12 footprint, baseY=3); Roman Aqueduct arches rising to topY=14. Extract Colosseum + Marble Temple + Aqueduct arc as a unified sculptural acropolis and center its bounding box at (0, 0, 0) with minY=0.",
+      "dominantPalette": [
+        "#e0c79e",
+        "#b6976c",
+        "#fcfaf4",
+        "#c9512e",
+        "#e8b23b",
+        "#4d7d4b"
+      ],
+      "animationHooks": [
+        "waterUniforms.uTime (flowing sparkling aqueduct water trough & cascade)",
+        "floating warm dust/pollen motes & subtle cypress breeze"
+      ],
+      "craftHighlights": "Iconic, lovingly hand-coded sculptural voxel craft: 24-bay arched travertine Colosseum with historically inspired asymmetric stepped ruined wall, hypogeum arena floor, golden trim, neighboring fluted Corinthian marble temple, double-tiered arched Roman aqueduct carrying shimmering GLSL water, and Mediterranean cypress accents — all rendered via crisp face-culled vertex-AO voxel geometry.",
+      "extractionNotes": "Extract the pure voxel grid helper (`setVoxel`, `PAL`, `buildFaceCulledChunk`) together with `buildColosseum()`, `buildMarbleTemple()`, `buildAqueduct()`, `buildAqueductWater()`, and Mediterranean cypress clusters from vendor_sources/City-/index.html into a clean ES module. Strip the standalone film timeline, bundled Three.js runtime, floating island underside cliff, and custom post-processing composer so it mounts cleanly onto the unified world's sunlit terrace."
+    },
+    {
+      "id": "l0-scmaglev",
+      "name": "JR Central L0 Series (950-Series) SCMaglev & U-Shaped Guideway",
+      "repo": "raycoding1-collab/High-speed-2-",
+      "vendorPath": "vendor_sources/High-speed-2-",
+      "entryFiles": [
+        "src/assets/train_l0.py",
+        "src/specs.py",
+        "src/assets/guideway.py"
+      ],
+      "genre": "mechanical",
+      "threeVersion": "Blender Python -> Three.js procedural port",
+      "usesRawGLSL": false,
+      "glslDetails": "Authored in Blender Python with exact parametric lofting and procedural 4096x2048 livery/roughness/bump textures (pearl-white aerospace clearcoat, JR Central indigo-blue converging nose stripes & side wave, high-mounted camera visor, panel seams, and lower aerodynamic grime) plus U-guideway figure-8 ground coil panel textures. Port directly to Three.js MeshPhysicalMaterial (clearcoat=0.95, clearcoatRoughness=0.04) with procedural CanvasTexture maps and bloom-ready emissive LED headlamps/taillamps.",
+      "nativeDimensions": {
+        "width": 299.0,
+        "height": 3.52,
+        "depth": 2.9,
+        "minY": 0.1
+      },
+      "pivotNotes": "Natively built in Blender Z-up metric coordinates with front nose tip at (0, 0, 0) on guideway trough floor datum (Z=0), train extending along -X (travel direction +X), width 2.90m, body bottom at Z=0.42m, roof crown at Z=3.52m, and articulated Jacobs SCM bogies hovering cleanly at LEVITATION_GAP = 0.10m above the trough floor. Full 12-car consist (2x28.0m end cars + 10x24.3m intermediate cars) = 299.0m; instantiate a compact 4-car (104.7m) or 5-car (129.0m) consist in Three.js Y-up (mapping Blender (x, y, z) -> Three.js (x, z, -y)) to glide effortlessly along an elevated U-shaped concrete guideway (3.40m inner trough, 1.68m coil-lined sidewalls, 2.60m box girder, 38m pier spans) aligned seamlessly with emerald-valley-station's Y≈13.9m elevated maglev platforms.",
+      "dominantPalette": [
+        "#eceff3",
+        "#0d2f70",
+        "#0a0d13",
+        "#fff8eb",
+        "#f2140d",
+        "#94928c"
+      ],
+      "animationHooks": [
+        "Continuous high-speed levitating glide along the elevated U-shaped SCMaglev guideway corridor through emerald-valley-station (smooth deceleration into station platform, brief dwell, and 500 km/h-inspired acceleration loop)",
+        "Micro-levitation air-gap shimmer & bloom-enabled twin cool-white LED nose headlamps + ruby-red rear tail lamps",
+        "Subtle warm interior cabin LED strip glow visible through flush rounded-rectangle porthole windows"
+      ],
+      "craftHighlights": "Aerospace-grade procedural high-speed rail engineering: exact 15.0m Aero-Long-Nose ('duckbill') parametric loft transitioning from rounded bullnose tip and upswept splitter through a low fore-deck and sinuous S-curve canopy ramp into a superellipse cabin cross-section; crisp pearl-white & indigo-blue JR Central livery with converging roof spearhead stripes, sweeping nose-cheek wave, and gold-and-blue L0 emblem; flush high-mounted dark optical camera visor with twin LED headlamps and ruby tail lamps; airplane-style rounded-rectangle cabin porthole windows with recessed bezels and optional 2+2 turquoise interior seating; articulated Jacobs superconducting magnet bogies with 10cm visible levitation gap; paired with an authentic U-shaped concrete guideway lined with repeating figure-8 FRP propulsion/levitation coil panels.",
+      "extractionNotes": "Port l0_nose_envelope(s) and sample_cross_section(s, n_ring) directly from vendor_sources/High-speed-2-/src/assets/train_l0.py into a Three.js BufferGeometry loft builder (dense station sampling along the 15.0m nose, constant-section instanced intermediate cars, Jacobs SCM bogies, flush gangway rings, and mirrored rear end car with ruby tail lamps). Synthesize the end-car and mid-car livery (converging indigo nose stripes, sweeping side wave, double cabin bands, L0 emblem, camera visor, seams) onto procedural CanvasTextures and generate the repeating figure-8 ground-coil CanvasTexture from src/assets/guideway.py for the extruded elevated U-shaped concrete guideway that connects seamlessly into emerald-valley-station."
+    }
+  ]
+}
