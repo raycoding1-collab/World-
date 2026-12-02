@@ -23,6 +23,7 @@ const SKY_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uSunIntensity;
   uniform float uCloudOpacity;
+  uniform float uCloudScale;
 
   float hash21(vec2 p) {
     p = fract(p * vec2(127.1, 311.7));
@@ -110,7 +111,9 @@ const SKY_FRAGMENT = /* glsl */ `
     if (dir.y > 0.035 && uCloudOpacity > 0.001) {
       // Exact ray-sphere projection onto curved atmospheric cloud shell for natural perspective foreshortening
       float shellT = -dir.y + sqrt(dir.y * dir.y + 0.24);
-      vec2 cloudUV = dir.xz * shellT * 1.12;
+      // uCloudScale sets how many noise cells span the sky (at 1.12 the whole dome sampled a
+      // single, nearly constant cell, so clouds never appeared).
+      vec2 cloudUV = dir.xz * shellT * uCloudScale;
       vec2 wind = vec2(uTime * 0.0042, -uTime * 0.0024);
 
       float density = sampleCloudField(cloudUV, wind);
@@ -185,7 +188,8 @@ export function createSkyDome(initialMood = {}) {
     uFogColor: { value: new THREE.Color(initialMood.fogColor || '#c9ad96') },
     uTime: { value: 0 },
     uSunIntensity: { value: initialMood.sunIntensity ?? 3.6 },
-    uCloudOpacity: { value: 0.86 }
+    uCloudOpacity: { value: 0.86 },
+    uCloudScale: { value: (typeof window !== 'undefined' && window.__WORLD_TUNE__?.cloudScale) || 9.0 }
   };
 
   const material = new THREE.ShaderMaterial({

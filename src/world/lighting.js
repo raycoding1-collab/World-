@@ -84,6 +84,7 @@ export function createLightingRig(renderer, scene, options = {}) {
     pmremSky.uniforms.uFogColor.value.copy(sky.uniforms.uFogColor.value);
     pmremSky.uniforms.uSunIntensity.value = sky.uniforms.uSunIntensity.value;
     pmremSky.uniforms.uCloudOpacity.value = 0.48;
+    pmremSky.uniforms.uCloudScale.value = sky.uniforms.uCloudScale.value;
 
     const nextRT = pmremGenerator.fromScene(pmremScene, 0.035);
     if (pmremRT) pmremRT.dispose();
