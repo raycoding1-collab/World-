@@ -98,7 +98,9 @@ export function createLightingRig(renderer, scene, options = {}) {
   }
 
   // 2. Primary Directional Sun Key Light with texel-snapped PCF shadow frustum
-  const sunDir = sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg);
+  const MIN_LIGHT_ELEVATION_DEG = 2.5;
+  const sunDir = sunAnglesToDir(Math.max(current.sunElevationDeg, MIN_LIGHT_ELEVATION_DEG), current.sunAzimuthDeg);
+  const trueSunDir = sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg);
   const sunLight = new THREE.DirectionalLight(current.sunColor, current.sunIntensity);
   sunLight.name = 'ContinuumSunKeyLight';
   sunLight.castShadow = true;
@@ -174,7 +176,11 @@ export function createLightingRig(renderer, scene, options = {}) {
   let onBloomChange = null;
 
   function syncSceneFromCurrent() {
-    sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg, sunDir);
+    // The sky, water glints and stars use the true sun position (it may sink below the
+    // horizon at blue hour). The key light and shadows use a direction clamped a little above
+    // the horizon, so a set sun never lights the world from underneath.
+    sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg, trueSunDir);
+    sunAnglesToDir(Math.max(current.sunElevationDeg, MIN_LIGHT_ELEVATION_DEG), current.sunAzimuthDeg, sunDir);
 
     snapSunShadowToTexelGrid(sunDir);
     sunLight.color.copy(current.sunColor);
@@ -193,7 +199,7 @@ export function createLightingRig(renderer, scene, options = {}) {
     renderer.toneMappingExposure = current.exposure;
 
     // Sky uniforms
-    sky.uniforms.uSunDir.value.copy(sunDir);
+    sky.uniforms.uSunDir.value.copy(trueSunDir);
     sky.uniforms.uZenithColor.value.copy(current.skyZenith);
     sky.uniforms.uHorizonColor.value.copy(current.skyHorizon);
     sky.uniforms.uGlowColor.value.copy(current.skyGlowColor);
@@ -206,7 +212,7 @@ export function createLightingRig(renderer, scene, options = {}) {
     scene.environmentIntensity = THREE.MathUtils.lerp(1.12, 0.96, twilightFactor);
 
     for (const wu of linkedWaterUniforms) {
-      wu.uSunDir.value.copy(sunDir);
+      wu.uSunDir.value.copy(trueSunDir);
       wu.uSunColor.value.copy(current.sunColor);
       wu.uSunIntensity.value = current.sunIntensity;
       wu.uZenithColor.value.copy(current.skyZenith);

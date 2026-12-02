@@ -610,11 +610,15 @@ export function buildChoreography(layout = WORLD_LAYOUT) {
     makeHeroChapter(7, 'pelican-cruiser', 'ACT VI', 'Pelican Cruiser — Lagoon Promenade', 73.0, 80.5, 90.0)
   ];
 
-  // Mood keyframe timeline (including warm Golden Hour restoration during final pullback 85..90s)
-  const moodKeyframes = [
-    ...chapters.map((ch) => ({ time: ch.focusTime, mood: ch.mood })),
-    { time: 88.0, mood: parseMood(layout.defaultMood || MOOD_PRESETS.default) }
-  ];
+  // One continuous time-of-day arc across the film (world_layout.json -> timeOfDayArc).
+  // Per-chapter hero moods are kept only for free-explore mode, so the sky never jumps palettes.
+  const arcKeys = layout.timeOfDayArc?.keys;
+  const moodKeyframes = Array.isArray(arcKeys) && arcKeys.length >= 2
+    ? arcKeys.map((k) => ({ time: k.u * TOUR_DURATION, mood: parseMood(k.mood) }))
+    : [
+        ...chapters.map((ch) => ({ time: ch.focusTime, mood: ch.mood })),
+        { time: 88.0, mood: parseMood(layout.defaultMood || MOOD_PRESETS.default) }
+      ];
 
   return { knots, positionCurve, targetCurve, fovKnots, chapters, moodKeyframes, heroById };
 }
