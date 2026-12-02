@@ -125,9 +125,12 @@ export const SHOTS = [
     // 10. Blue hour: orbit over Roma Aeterna as the braziers burn.
     name: 'Roma Aeterna braziers',
     start: 76, end: 82, kind: 'world',
+    // From the south the ensemble separates: the Colosseum's broken ruin face (left) and the
+    // marble temple (right), with the lagoon and the lit Parliament beyond.
     keys: [
-      { pos: [-18.0, 14.0, 34.0], target: [-6.0, 8.4, 62.0], fov: 35 },
-      { pos: [-6.0, 15.5, 31.0], target: [-4.0, 8.0, 62.0], fov: 34 }
+      { pos: [-18.0, 15.0, 98.0], target: [-4.0, 8.5, 60.0], fov: 38 },
+      { pos: [-4.0, 14.0, 99.0], target: [-2.0, 8.5, 59.0], fov: 37 },
+      { pos: [8.0, 13.0, 96.0], target: [0.0, 8.5, 58.0], fov: 36 }
     ]
   },
   {
