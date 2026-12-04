@@ -1,6 +1,6 @@
 {
   "mode": "PREVIEW",
-  "timestamp": "2026-12-04T21:05:05.707Z",
+  "timestamp": "2026-12-04T21:13:02.569Z",
   "config": {
     "width": 1280,
     "height": 536,
@@ -17,8 +17,8 @@
     "audioSource": "existing_master_wav"
   },
   "timing": {
-    "elapsedSec": 114.08,
-    "avgRenderFps": 0.53
+    "elapsedSec": 116.95,
+    "avgRenderFps": 0.51
   },
   "errors": {
     "pageErrorCount": 0,
