@@ -1,24 +1,24 @@
 {
   "mode": "PREVIEW",
-  "timestamp": "2026-12-02T18:45:09.354Z",
+  "timestamp": "2026-12-04T21:05:05.707Z",
   "config": {
     "width": 1280,
     "height": 536,
     "fps": 24,
     "startSec": 20.5,
-    "durationSec": 0.5,
-    "totalFrames": 12,
+    "durationSec": 2.5,
+    "totalFrames": 60,
     "subframes": 1,
-    "workers": 1,
+    "workers": 2,
     "quality": "high",
     "dualMaster": false,
     "noAudio": false,
-    "audioPath": "/home/antigravity/raycoding1-collab/World-/audio/master_soundtrack.wav",
+    "audioPath": "/home/user/World-/audio/master_soundtrack.wav",
     "audioSource": "existing_master_wav"
   },
   "timing": {
-    "elapsedSec": 420.89,
-    "avgRenderFps": 0.03
+    "elapsedSec": 114.08,
+    "avgRenderFps": 0.53
   },
   "errors": {
     "pageErrorCount": 0,
@@ -33,9 +33,9 @@
   "outputs": [
     {
       "label": "h264",
-      "file": "/home/antigravity/raycoding1-collab/World-/qa/preflight/_speed_test.mp4",
-      "sizeBytes": 933745,
-      "sizeMb": 0.89,
+      "file": "/home/user/World-/qa/preflight/preview_act2_pelican.mp4",
+      "sizeBytes": 4397194,
+      "sizeMb": 4.19,
       "width": 1280,
       "height": 536,
       "codec": "h264",
@@ -47,13 +47,13 @@
       "rFrameRate": "24/1",
       "avgFps": 24,
       "rFps": 24,
-      "nbFrames": 12,
-      "expectedFrames": 12,
+      "nbFrames": 60,
+      "expectedFrames": 60,
       "droppedFrames": 0,
-      "durationSec": 0.5,
+      "durationSec": 2.5,
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "audioDurationSec": 0.5,
+      "audioDurationSec": 2.5,
       "avSyncDeltaSec": 0,
       "verified": true
     }
