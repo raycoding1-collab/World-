@@ -157,7 +157,7 @@ export const ONE_TAKE_KNOTS = Object.freeze([
   // (deck soffit y=11.0) at k=18 and rise back over the tie-beams (top y=8.65) toward the east end.
   // Measured clearance to every station mesh and both trains >= 1.5m (min 1.55m, at a tie-beam).
   { pos: viaductPoint(-46.5, 15.0, 12.3), target: [83.0, 11.0, -19.0], fov: 38.4 }, // k=15 (37.5s) west mouth, above the south platform
-  { pos: viaductPoint(-30.0, 12.3, 12.5), target: [101.0, 11.4, -22.3], fov: 39.2 }, // k=16 (40.0s) alongside the L0, tree-column 7 m off-axis
+  { pos: viaductPoint(-30.0, 11.2, 12.5), target: [101.0, 11.4, -22.3], fov: 39.2 }, // k=16 (40.0s) alongside the L0, tree-columns >= 2.3 m clear and off-axis
   { pos: viaductPoint(-16.5, -0.6, 11.0), target: [115.7, 11.6, -13.9], fov: 39.8 }, // k=17 (42.5s) crossed over the L0 roof into the centre aisle
   { pos: viaductPoint(-0.4, 2.6, 9.1), target: [126.7, 11.6, -0.2], fov: 40.0 }, // k=18 (45.0s) under the footbridge deck
   { pos: viaductPoint(17.0, 5.8, 11.1), target: [123.4, 11.8, 14.6], fov: 39.8 }, // k=19 (47.5s) past the docked L0 nose
