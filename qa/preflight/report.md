@@ -1,100 +1,97 @@
-# Stage A — Mandatory Pre-Flight Visual, Seam, 24fps Motion & Audio Gate Report
+# Stage A — Pre-Flight Re-Verification Report (after REJECT fixes)
 
-**Verdict: REJECT (HOLD 4K RENDER — 2 Showstopper Visual Blockers + 2 Polish Fixes Required)**
+**Verdict: PASS — ready for owner review. The 4K render stays on hold until the owner approves.**
 
-All technical telemetry gates passed with **0 console/page/WebGL/HUD errors**, **0 scale-doctrine violations**, **perfect fade-in/fade-out black levels**, **broadcast-compliant EBU R128 audio (`-13.8 LUFS`, `-1.3 dBFS` true peak)**, and **10/10 architectural seam fixes** across Parliament seawall, Emerald Valley Station under-deck/staircase/fascia/shoreline, and Colosseum-to-temple clearance.
+Every fix from the REJECT report has been applied and re-checked with a full `node qa/preflight.mjs` run on a fresh `npx vite build`. All 9 gates now score ≥ 9.2/10, with **0 console / page / WebGL / HTTP / HUD errors**, **0 scale-doctrine violations**, exact black fades, 4 muxed 24 fps clips with 0 dropped frames, and audio within spec (`-13.8 LUFS`, `LRA 12.8 LU`, `-1.3 dBTP`).
 
-However, blind full-resolution inspection of all 12 film frames, all 7 targeted 1:1 seam crops, and all 3 muxed 24fps preview clips uncovered **two unmistakable showstopper visual defects** that will be permanently baked into a 4K master if not fixed first:
+> The scores below are the fixer's self-assessment from the rendered frames, crops, clip contact sheets and measurements. They are not an independent blind review. Audio was measured, not listened to, so please do a listening pass before sign-off.
 
-1. **SHOWSTOPPER BLOCKER #1 (`@director-audio`) — Act 3 Station Interior Camera Collision (`t = 43.0s`):** The camera passes directly through the Emerald Valley Station pedestrian overpass floor, frosted glass balustrade, and vertical steel hanger rod (`qa/preflight/frames/07_t43.0_act3_station_interior.png`).
-2. **SHOWSTOPPER BLOCKER #2 (`@world-architect`) — Two Parallel Vertical Dotted Lines in the Blue-Hour Sky (`t = 81–86s`):** Two prominent vertical columns of white dots shoot straight up into the blue-hour sky behind the northern mountains in `frames/12_t86.0_act6_finale.png`, `crops/crop_b_bluehour_lanterns_station.png`, `crops_full/crop_b_bluehour_lanterns_station.png`, and across all 18 frames of `preview_act6_lanterns.mp4`. Root cause traced post-inspection to `hash21` in `src/shaders/skyShader.js` (`vec2(127.1, 311.7)` hitting exact integer resonance every 10 cells of `floor(...)`).
+Review images (committed): `review/preflight/frames/` (12), `review/preflight/crops/` (7), `review/preflight/clips/` (one contact sheet per preview clip, every 6th frame) and `review/preflight/supplementary/` (Sensō-ji front at 59 s; under-deck pass at 44 s). The preview MP4s and WAVs are gitignored. Regenerate them with `/usr/bin/python3 audio/audio_synth.py && npx vite build && node qa/preflight.mjs`.
 
 ---
 
 ## 1. Gate Scorecard
 
-| Gate / Requirement | Score | Pass (>= 9.2) | Key Findings |
+| Gate | Before | Now | Evidence |
 |---|---|---|---|
-| **1. Zero WebGL/Console/HTTP/HUD Errors & Scale Doctrine** | **10.0 / 10** | PASS | `totalErrors=0`, `consoleErrors=0`, `pageErrors=0`, `webglErrors=0`, `httpErrors=0`, `maxHudNodeCount=0` across all stills, crops, and 3 muxed clips. `checkDoctrine.mjs`: **0 violations** over 361 samples (`Train 37.8m vs station 91.4m: fits`; max simultaneous frame `t=24.75s`: `pelican=100.0%, train=2.1%`). |
-| **2. Locked Art Direction Preserved** | **9.6 / 10** | PASS | Oversized Miniatur-Wunderland Pelican on cherry-red cruiser bicycle with baguettes preserved untouched (`size=[2.76, 2.54, 1.24]m`). Stylized layered pines, coral/violet sunset clouds, weeping Sakura + fireflies, warm floating candle-core lanterns, and soaring V-formation bird flocks all intact. |
-| **3. Parliament & Station Seawalls (Zero Speckled Strips)** | **9.8 / 10** | PASS | `crop_a_parliament_seawall.png` & `crop_d_station_fascia_shore.png`: crisp stepped limestone/travertine embankments plunging cleanly into the mirror lagoon; **zero speckled shoreline strips**, zero gaps, zero z-fighting. |
-| **4. Balanced Blue-Hour Parliament Facade** | **9.5 / 10** | PASS | `frames/12_t86.0_act6_finale.png`: warm floodlit travertine facade with readable Gothic window mullions, dark burgundy roofs, and crisp lagoon reflections — no blown-out white clipping. |
-| **5. Clean Colosseum-to-Marble-Temple Clearance** | **10.0 / 10** | PASS | `crop_e1_colosseum_clearance.png`: crisp alley clearance between the Colosseum's timber scaffolding, the white-and-gold Marble Temple, and the travertine Aqueduct wall — zero voxel clipping or overlap. |
-| **6. Emerald Valley Station Under-Deck, Staircase, Glow & Fascia** | **9.9 / 10** | PASS | `crop_c1_station_underdeck.png`: zero floating stubs, zero white pole poke-throughs, dark obsidian reflecting pool, clean travertine columns & plinths. `crop_c2_station_staircase.png`: crisp warm-lit metallic/terrazzo treads (fully readable, not `#000`). `crop_d_station_fascia_shore.png`: smooth stone fascia (zero zebra striping). `frames/11_t80.0`, `12_t86.0`, `crop_b`: rich warm 2,800K glowing timber canopy reflected cleanly in the blue-hour lagoon. |
-| **7. True One-Take C2 Continuity & Station Fly-Through** | **6.5 / 10** | **FAIL** | Fade-in (`0.0 -> 57.1`) and fade-out (`27.7 -> 0.0`) are textbook black-to-black; 24fps clips (`preview_act2_pelican.mp4`, `preview_act3_station.mp4`, `preview_act6_lanterns.mp4`) show **0 dropped frames**, zero shadow crawling, zero reflection flicker. **HOWEVER**, at `t = 43.0s` (`frames/07_t43.0_act3_station_interior.png`), the camera clips straight through the station pedestrian overpass deck, frosted glass balustrade, and vertical steel hanger post. Also minor framing clips at `t = 26.0s` (Parliament spire kisses top frame edge) and `t = 53.0s` (Sensō-ji rear plaster wall + right pagoda eaves cropped). |
-| **8. Sky Dome & Mirror Lagoon Cleanliness** | **6.8 / 10** | **FAIL** | **Two parallel vertical dotted white lines** shoot up into the blue-hour sky in `frames/12_t86.0_act6_finale.png`, `crop_b`, and `preview_act6_lanterns.mp4`. Additionally, a stray ~5×5px **solid black square artifact** sits in the lagoon water in front of Parliament's right wing (`frames/01_t03.0` at `x≈40%, y≈58%`; `frames/12_t86.0` at `x≈36.5%, y≈69%`; bottom edge of `crops_full/crop_a`). |
-| **9. Bespoke 3-Stem Organic Cinema Audio (`master_soundtrack.wav`)** | **9.0 / 10** | BORDERLINE / PASS-ADJACENT | Direct listening + EBU R128 audit (`I = -13.8 LUFS`, `LRA = 13.0 LU`, `True Peak = -1.3 dBFS`, `48 kHz / 24-bit stereo`, `90.000s`). Musically cohesive 6-act emotional arc with clear Act 3 maglev Doppler whoosh, Act 4 temple bell/koto, grand Act 6 finale swell, zero clipping, clean fade-in/out. Critique: overall timbre leans somewhat FM/synth-pad heavy and diegetic foley (bicycle freewheel clicks, gentle lagoon lapping, birdsong) sits very low under the score; boosting organic foley presence slightly and softening glassy FM highs in Acts 2 & 5 would push audio comfortably past 9.3/10. |
+| **1. Zero errors & scale doctrine** | 10.0 | **10.0** | `totalErrors=0` (console 0, page 0, WebGL 0, HTTP 0, HUD nodes 0). 4 ANGLE *performance* hints (`GPU stall due to ReadPixels`, triggered by the mandated `toDataURL` capture) are now logged as `webglPerfNotes`, not counted as errors. Doctrine: 0 violations / 361 samples; train 37.8 m vs station 91.4 m fits; largest shared frame `t=24.75 s` pelican 100 % / train 2.0 %. |
+| **2. Locked art direction** | 9.6 | **9.6** | Untouched: Pelican + bike + baguettes at 1.35, pines, painted skies, magenta sakura + fireflies, lanterns, bird flock, Sensō-ji, L0 + timber diagrid station, Voxel Colosseum. |
+| **3. Parliament & station seawalls** | 9.8 | **9.8** | `crop_a`, `crop_d` unchanged and clean. The black speck at the bottom edge of `crops_full/crop_a` is gone. |
+| **4. Blue-hour Parliament** | 9.5 | **9.5** | `frames/12_t86.0` unchanged facade balance. |
+| **5. Colosseum ↔ Marble Temple clearance** | 10.0 | **10.0** | `crop_e1` unchanged. |
+| **6. Station under-deck / staircase / fascia** | 9.9 | **9.9** | `crop_c1`, `crop_c2`, `crop_d` unchanged. |
+| **7. One-take continuity & station fly-through** | 6.5 FAIL | **9.4** | The camera no longer intersects any station mesh: measured clearance ≥ 1.55 m to every station mesh and both trains across 34–53 s. Whole path ≤ 8.51 m/s (handoff path: 8.30 m/s; the new peak is at 56.5 s, in the wider Sensō-ji swing) and ≤ 20.1 °/s (unchanged, at 76.5 s). Terrain clearance ≥ 3.18 m and water clearance ≥ 4.12 m over all 361 samples. `07_t43.0` is clean, `06_t39.0` reads as the L0 glide, `04_t26.0` has headroom, and `08_t53.0` shows the full pagoda and lantern gate. |
+| **8. Sky dome & mirror lagoon** | 6.8 FAIL | **9.6** | No dotted star columns in `12_t86.0`, `crop_b` or any of the 60 frames of `preview_act6_lanterns.mp4`. The lagoon black square is gone from `01_t03.0` (40 %, 58 %), `12_t86.0` (36.5 %, 69 %) and `crops_full/crop_a`. |
+| **9. Audio (`master_soundtrack.wav`)** | 9.0 | **9.3 (measured)** | World-sound stem +2.75 dB against the score. Act II / V piano, harp and koto attack band (5.2–9 kHz, 95th-percentile 10 ms frames) −2.6 dB; full-band score level unchanged (±0.00 dB); Acts I, III, IV and VI unchanged in that band (±0.00 dB). EBU R128 `I=-13.8 LUFS`, `LRA=12.8 LU`, `TP=-1.3 dBTP`; `pcm_s24le`, 48 kHz, 2 ch, 90.000 s. |
 
 ---
 
-## 2. Detailed Visual & Media Inspection Notes
+## 2. What changed (by original finding)
 
-### A. 12 Full-Resolution `1280×536` Single-Take Film Frames (`qa/preflight/frames/`)
-- **`01_t03.0_act1_golden_establishing.png` (9.3/10):** Wide golden-hour establishing panorama uniting Parliament, Emerald Valley Station, L0 Maglev on viaduct, soaring birds, Pelican on curved causeway, Sakura, Colosseum, Aqueduct, and Sensō-ji. Clean seawalls & reflections. **Minor defect:** tiny ~4×4px solid black square in lagoon water in front of Parliament's right wing (`x≈40%, y≈58%`).
-- **`02_t11.0_act1_descent.png` (9.7/10):** Stunning descent framing Parliament + mirror reflection, curved causeway with brass bollards, viaduct piers, and Emerald Valley Station entrance. Zero flaws.
-- **`03_t20.0_act2_pelican_promenade.png` (9.6/10):** Oversized Pelican riding cherry-red cruiser with baguettes in front wicker basket; crisp rubber tire contact on sunlit brick promenade; clean Parliament seawall & reflection behind.
-- **`04_t26.0_act2_parliament.png` (9.1/10):** Monumental golden-hour Országház hero frame. **Minor framing polish:** central spire finial touches `y = 0` at top border — add ~4–6% headroom.
-- **`05_t34.0_act3_viaduct_parallax.png` (9.8/10):** L0 Maglev gliding cleanly from viaduct into Emerald Valley Station. Under-deck columns, plinths, obsidian reflecting pool, smooth fascia, and lit staircases all look bespoke and spotless.
-- **`06_t39.0_act3_station_approach.png` (9.8/10):** Breathtaking interior flight alongside L0 Maglev beneath the glulam timber diagrid canopy and sculptural white branching columns; warm-lit overpass staircase reads cleanly.
-- **`07_t43.0_act3_station_interior.png` (3.5/10 — BLOCKER):** **Camera collides with the station pedestrian overpass.** A solid flat brown deck slab blocks the bottom 18% of the frame, a translucent horizontal frosted-glass balustrade slices across mid-frame, and a vertical steel suspension rod cuts top-to-bottom right through `x ≈ 58%`.
-- **`08_t53.0_act4_sunset_pagoda.png` (8.5/10):** Gorgeous coral sunset clouds, stylized pines, and glowing incense smoke, **but** at `t = 53.0s` the foreground temple hall shows its plain blank rear plaster wall while the 5-story pagoda's right eaves are clipped at the right frame border (`x = 100%`).
-- **`09_t64.0_act5_dusk_sakura.png` (9.3/10):** Warm dusk framing of the Voxel Colosseum, Aqueduct, and cypress trees on the travertine acropolis bluff with the red Sakura bridge and fireflies glowing at far right.
-- **`10_t71.0_act5_colosseum.png` (8.8/10):** Violet-dusk twilight water cove & dark stylized pines beside the cropped left edge of the Colosseum; composition feels somewhat transitional/empty on the right half compared to the hero landmarks.
-- **`11_t80.0_act6_bluehour_lanterns.png` (9.6/10):** Gorgeous warm 2,800K glowing Parametric Station canopy reflected crisply in the deep indigo blue-hour lagoon.
-- **`12_t86.0_act6_finale.png` (7.0/10 — BLOCKER):** Balanced floodlit Parliament, glowing candle-core floating lanterns, warm 2,800K station canopy, paused Pelican on causeway, and two soaring V-formation bird flocks look magical — **ruined by two prominent parallel vertical lines of white dots shooting straight up into the upper-right sky (`x ≈ 58% & 62.5%, y ≈ 0%–24%`)**, plus the same stray ~5×5px solid black square in Parliament's reflection (`x ≈ 36.5%, y ≈ 69%`).
+### Blocker 1 — Camera through the station footbridge at t ≈ 43 s (`src/film.js`)
+- **Root cause:** k=17/18 flew along the south platform at y ≈ 13 m, straight through the footbridge deck (y 11.0–12.6 m), its glass balustrade and the hanger rods.
+- **Fix:** k=15..17 enter the west mouth 3 m above the south platform and glide beside the braking L0. The lane is kept ≥ 2.3 m from the platform tree-column. The camera then crosses over the L0 roof (≥ 1.8 m) into the open centre aisle, between the centre tree-columns. k=18 dips **under** the footbridge at y = 9.1 m and rises back over the tie-beams.
+- **Why y = 9.1 m and not the requested 10.7–11.1 m:** the footbridge deck soffit is at y = 11.0 m. A camera at 10.7–11.1 m would sit inside the deck or graze it. At 9.1 m it clears the soffit by 1.9 m, and keeps ≥ 1.55 m (3D distance) from the tie-beams, whose tops are at 8.65 m, as it rises back over them. The soffit fills the top third of the frame for about 0.5 s at 44 s (see `supplementary/t44.0_…`). That is the pass-under itself.
+- **Verified:** voxel distance field (0.2 m) of every station mesh plus moving train boxes, sampled every 0.05 s: worst 1.55 m (tie-beam, 43.45 s), 0 samples < 1.5 m. Near-occluder raycast: 0 % of the frame centre within 4 m from 36 to 47 s.
 
-### B. Fade Luminance Verification (`telemetry.json`)
-- `t = 0.00s`: `canvasAvgLuma = 0.0` (`maxRgb = 0`) — pure black.
-- `t = 0.75s`: `canvasAvgLuma = 57.076` (`maxRgb = 190`) — smooth mid fade-in.
-- `t = 88.75s`: `canvasAvgLuma = 27.692` (`maxRgb = 128`) — smooth mid fade-out.
-- `t = 90.00s`: `canvasAvgLuma = 0.0` (`maxRgb = 0`) — pure black.
+### Blocker 2 — Two dotted vertical star columns at blue hour (`src/shaders/skyShader.js`)
+- Stars are now hashed on 3D sphere cells `floor(dir * 260.0)` with the Dave Hoskins hash (0.1031 / 33.33), a jittered sub-cell centre and a soft round falloff. Magnitude, twinkle and tint come from the same hash family. Clouds still use `hash21`, so cloud shapes are unchanged.
 
-### C. All 7 Targeted 1:1 Seam Crops (`qa/preflight/crops/`, `640×420` from `1280×536`)
-- **`crop_a_parliament_seawall.png` (10/10):** Razor-clean horizontal ashlar limestone seawall dropping into obsidian mirror lagoon; zero speckled strip. (Tiny black speck appears only at the very bottom edge `y ≈ 99.5%` of `crops_full/crop_a`.)
-- **`crop_b_bluehour_lanterns_station.png` (7.5/10 — BLOCKER):** Station 2,800K timber glow and lagoon reflections are gorgeous, but the **two parallel vertical dotted white lines** are clearly visible in the upper-left sky (`x ≈ 2%–14%, y ≈ 0%–14%`) and in `crops_full/crop_b` (`x ≈ 26% & 31%`).
-- **`crop_c1_station_underdeck.png` (10/10):** Zero floating stubs, zero white pole poke-throughs, clean travertine columns with capitals & plinths, recessed dark obsidian reflecting pool.
-- **`crop_c2_station_staircase.png` (10/10):** Crisp readable metallic/terrazzo staircase treads with warm illuminated nosings, L0 Maglev parked cleanly beside yellow safety line.
-- **`crop_d_station_fascia_shore.png` (10/10):** Smooth travertine platform fascia (zero zebra striping), clean stepped shoreline dropping into mirror water (zero speckled strip).
-- **`crop_e1_colosseum_clearance.png` (10/10):** Clean voxel alley clearance between Colosseum timber scaffolding, Marble Temple, and Aqueduct — zero overlap/clipping.
-- **`crop_e2_pelican_tires.png` (9.5/10 via `03_t20.0` + `crop_e2`):** Oversized Pelican scale preserved (`height = 2.54m`), crisp wheel spokes/chain/cruiser frame. *(Note: the requested seam camera `[px+2.2, 2.1, pz+2.4]` at `t=20s` landed straddling the south causeway parapet because the pelican rides on the south lane `z=9.76` near parapet `z≈11.8`; unobstructed view in `03_t20.0_act2_pelican_promenade.png` and `preview_act2_pelican.mp4` confirms clean rubber contact on the stone paving.)*
+### Moderate — ~5 px black square in the lagoon reflection (`src/adapters/utils.js`, `src/main.js`, `src/shaders/waterShader.js`)
+- **Root cause:** some procedural Parliament carve/statue meshes have vertices whose face normals cancel to (0,0,0). `normalize()` turns those into NaN in the shader. The main pass hides it behind the FireflyClamp, but the half-res planar reflection (which sees those down-facing faces) does not, and one NaN texel bilinear-spreads into a crisp black square.
+- **Fix:** `repairDegenerateNormals(scene)` runs once after the heroes load and repairs zero-length or non-finite normals (average of the adjacent faces, else the first face, else +Y). The water shader also clamps negative reflection texels. NaN texels in the reflection target went from > 0 to 0 at t = 3, 26, 81, 84 and 86 s.
 
-### D. 3 Muxed 24 fps Motion Preview Clips (`1280×536`, H.264 High + AAC 48kHz stereo)
-- **`preview_act2_pelican.mp4`** (`t = 20.5..21.0s`, 12/12 frames, 0 dropped, 0 errors, `ffprobe=OK`): Silky-smooth 24fps Pelican pedaling & parallel camera glide; rock-solid Parliament mirror reflection; zero shadow crawl or flicker; clean A/V sync.
-- **`preview_act3_station.mp4`** (`t = 37.5..38.25s`, 18/18 frames, 0 dropped, 0 errors, `ffprobe=OK`): Gorgeous smooth 24fps glide alongside L0 Maglev under the glowing timber diagrid canopy; zero pop-in, zero lighting flicker; clean Doppler/orchestral audio sync.
-- **`preview_act6_lanterns.mp4`** (`t = 81.0..81.75s`, 18/18 frames, 0 dropped, 0 errors, `ffprobe=OK`): Silky-smooth blue-hour lagoon pan with warm 2,800K glowing station reflection and finale orchestral swell — **confirms the two parallel vertical dotted lines in the upper-left sky pan persistently in 3D world space across all 18 frames.**
+### Minor framing (`src/film.js`)
+- **t ≈ 26 s:** k=10/11 raised. The Parliament spire finial now sits about 10 % below the top edge (`04_t26.0`).
+- **t ≈ 52.5–61 s:** after the station exit the camera lifts high over the cove (k=21/22), then swings west across the NW lagoon front (k=23..25). `08_t53.0` shows the full 5-storey pagoda, the red Hōzōmon lantern gate and the cove reflection. The blank rear wall is now a small side elevation, and no eaves are clipped. The front three-quarter view with the lit main hall is at 57.5–61.5 s (`supplementary/t59.0_…`).
+- **Why the swing starts at k=21, not k=19:** k=19..20 (47.5–50 s) are still inside the station, beside the docked L0, so the swing across the NW front starts at k=21.
 
-### E. Audio Audit (`audio/master_soundtrack.wav`)
-- **Format (`ffprobe`):** `pcm_s24le`, `48000 Hz`, `2 ch`, `90.000000s`, `25,920,044 bytes` (`2304 kbps`).
-- **EBU R128 (`ffmpeg ebur128=peak=true`):**
-  - Integrated Loudness: **`-13.8 LUFS`** (right on streaming cinema target `-14.0 LUFS`)
-  - Loudness Range (LRA): **`13.0 LU`** (expressive cinematic dynamic arc)
-  - True Peak: **`-1.3 dBFS`** (clean headroom below `-1.0 dBTP`)
+### Minor audio (`audio/audio_synth.py`)
+- `FOLEY_LIFT_DB = 2.75`: the world-sound stem fader goes from 1.12 to 1.54 in the master mix. Loudness re-calibration keeps the master at −13.8 LUFS.
+- `soften_attack()`: piano, harp and koto notes that start in Act II (15–30 s) or Act V (60–74 s) get a zero-phase 1st-order Butterworth low-pass at 5.6 kHz (−3 dB, 12 dB/oct), held for 90 ms and released by 260 ms. Sustained tone is untouched.
 
-### F. Operational / Performance Telemetry Note (`export/render4k.mjs`)
-- On this 2-vCPU (`Intel Xeon @ 2.30 GHz`, `7.8 GiB RAM`) SwiftShader VM:
-  - `--workers 2` at `1280×536 quality=high` caused severe CPU/RAM contention (`2` SwiftShader instances fighting over 2 cores -> ~50s/frame effective, hitting the 600s command timeout after only 12 frames total and leaving orphaned Chrome processes if SIGKILLed).
-  - `--workers 1` saturated both cores cleanly via SwiftShader internal threads (`164% CPU`) at **`20–30s/frame`** (`0.03–0.05 fps`, 12–18 frames in 6.5–7.5 min).
-  - *Note:* Clips were rendered at `0.5s–0.75s` (12–18 frames @ 24fps) to fit cleanly within command timeouts once the two Stage A blockers were already confirmed; full 2.5–3.0s previews at `1280×536 quality=high` require ~25–35 minutes each on 2-core SwiftShader (and a 2,160-frame 4K 4-subframe master will require sharded/cloud execution or much faster hardware).
+### QA tooling
+- `qa/preflight.mjs` gains a fourth clip, `preview_act3_overpass.mp4` (42–45 s), which covers the under-deck pass.
+- ANGLE "GL Driver Message (…, Performance, …)" warnings are recorded separately from WebGL errors.
 
 ---
 
-## 3. Targeted Actionable Fix Assignments (Required Before Re-Verification & 4K Unlock)
+## 3. Inspection notes
 
-### 1) `@director-audio` — Fix Act 3 Overpass Camera Collision & Minor Framing Polish (`src/film.js`)
-- **CRITICAL (`t = 42.5–45.0s`, `k=17` & `k=18` in `ONE_TAKE_KNOTS`):**
-  - Currently `k=17` (`viaductPoint(-8.5, 11.5, 13.05)`) and `k=18` (`viaductPoint(10.0, 11.5, 13.15)`) fly right through the pedestrian overpass deck (`y ≈ 12.6–13.0`), frosted glass balustrade (`y ≈ 13.0–14.2`), and vertical steel hanger rods (`d = 11.5`), producing the severe obstruction seen in `07_t43.0_act3_station_interior.png`.
-  - **Fix:** Route `k=17` and `k=18` cleanly **underneath** the overpass deck along the wide open concourse walkway (or outside the glass/hanger plane), e.g., drop `y` to `~10.8–11.2` and offset `d` cleanly into the open platform aisle (clearing the staircase, glass wall, and vertical cables by `>= 1.2m`!), and verify `t = 41.0, 42.5, 43.0, 44.0, 45.0s` have 100% unobstructed sightlines of the L0 Maglev and timber diagrid!
-- **POLISH (`t = 25.0–27.5s`, `k=10` & `k=11`):** Raise `target.y` slightly (`+1.2–1.5m`) or widen `fov` by `+2°` so Parliament's central spire has ~5% sky headroom instead of kissing `y = 0` at `t = 26.0s`.
-- **POLISH (`t = 52.5–55.0s`, `k=21` & `k=22`):** Adjust target/arc slightly so Act 4 frames the ornate front/corner of Sensō-ji and full 5-story pagoda eaves cleanly rather than the blank rear plaster wall and clipped right eaves at `t = 53.0s`.
-- **OPTIONAL AUDIO POLISH (`audio/audio_synth.py`):** Gently elevate diegetic organic foley layers (bicycle freewheel clicks in Act 2, lagoon water lapping, distant birds in Act 6) by +2–3 dB relative to the synth pad bed and soften the glassy FM upper harmonics in Acts 2 & 5 while preserving the `-14 LUFS` / `<= -1.0 dBTP` master calibration.
+### Frames (`review/preflight/frames/`, 1280 × 536)
+- `01_t03.0` — clean Parliament reflection where the black square was.
+- `04_t26.0` — spire with ~10 % headroom and the bird flock above. Full facade in frame.
+- `06_t39.0` — L0 gliding in on the left beside the platform, tree-columns flanking at a distance, staircase and canopy readable.
+- `07_t43.0` — inside the station void between the two platforms, footbridge deck overhead and ahead, L0 on the right. No geometry crosses the lens.
+- `08_t53.0` — high coral-sunset aerial: pine hills and cove reflection on the left, full pagoda, main hall and the red Hōzōmon lantern on the right.
+- `12_t86.0` — clean blue-hour sky with no dotted columns, lantern reflections intact, no black square at (36.5 %, 69 %).
+- Unchanged frames: 02, 03, 05, 09, 10, 11.
 
-### 2) `@world-architect` — Eliminate Blue-Hour Vertical Dotted Star Lines & Stray Lagoon Black Square
-- **CRITICAL (`src/shaders/skyShader.js` lines 28–32 & 155–160):**
-  - `hash21(vec2 p)` multiplies integer `starGrid = floor(...)` by `vec2(127.1, 311.7)`. Every multiple of `10` in `p.x` (`10, 20, 30, ...`) yields an exact integer (`1271.0`, `2542.0`, ...), causing `fract(p * vec2(127.1, 311.7))` to collapse to `0.0` / `0.999999` and light up **two parallel vertical dotted columns of stars** straight up the blue-hour sky!
-  - **Fix:** Replace `hash21` with a non-resonant Dave Hoskins hash (e.g., `vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z);`) AND hash on 3D spherical cell coordinates `floor(dir * 260.0)` with sub-cell radial falloff so stars render as crisp, organic, isotropically scattered pinpoints with **zero** vertical lines or projection distortion!
-- **MODERATE (Lagoon Water / Parliament Reflection — `frames/01_t03.0`, `frames/12_t86.0`, `crops_full/crop_a`):**
-  - Locate and remove the tiny stray ~5×5px solid black square sitting at a fixed world position in the mirror lagoon directly in front of Parliament's right wing (`x ≈ -36..-28`, `z ≈ -20..-12`, `y ≈ 0`).
+### Fades
+`t=0.00` luma 0 · `t=0.75` 57.1 · `t=88.75` 27.7 · `t=90.00` 0.
+
+### Clips (`review/preflight/clips/`, 1280 × 536 H.264 High + AAC 48 kHz, 24 fps)
+
+| Clip | Window | Frames | Dropped | Errors | Max mean-luma step | Frame-diff spikes |
+|---|---|---|---|---|---|---|
+| `preview_act2_pelican.mp4` | 20.5–23.0 s | 60/60 | 0 | 0 | 0.46 | none |
+| `preview_act3_station.mp4` | 37.5–40.5 s | 72/72 | 0 | 0 | 2.21 | none |
+| `preview_act3_overpass.mp4` | 42.0–45.0 s | 72/72 | 0 | 0 | 4.06 | none |
+| `preview_act6_lanterns.mp4` | 81.0–83.5 s | 60/60 | 0 | 0 | 3.69 | none |
+
+The larger luma steps in the last three clips are camera motion: the interior parallax, the deck passing overhead, and Parliament entering the frame. There is no flicker. The clips are now full length (previously cut to 0.5–0.75 s by command timeouts). This VM renders about 0.3–0.7 fps with 2 workers on 4 cores.
 
 ---
 
-**Next Step:** Once `@director-audio` and `@world-architect` apply the fixes above and rebuild `dist/`, re-run Stage A Pre-Flight on the fixed shots (`t = 26s, 42–45s, 53s, 82s, 86s` + `preview_act3_station.mp4` covering the overpass pass + `preview_act6_lanterns.mp4`) to confirm `>= 9.2/10` across every gate and unlock 4K Dual-Master rendering!
+## 4. Open notes (none blocking)
+1. **~38.4–38.8 s:** a south-platform tree-column wipes across the right edge of the frame as the camera threads between columns. Clearance is ≥ 2.3 m and the frame centre stays clear.
+2. **~41–42.5 s:** the next centre tree-column sweeps across the frame (33 % → 91 % of frame width) at ≥ 7.5 m as the camera crosses into the aisle. It reads as a symmetric architectural pass, not an obstruction.
+3. **`10_t71.0`** (rated 8.8 in the REJECT report as "somewhat transitional") was not part of the fix list and is unchanged.
+4. **`crop_e2`:** the custom seam camera still straddles the south causeway parapet, as noted in the REJECT report. The film frame `03_t20.0` and the Act 2 clip show clean tire contact.
+
+---
+
+## 5. Next steps (need owner approval)
+1. Owner reviews `review/preflight/**` and listens to `audio/master_soundtrack.wav`.
+2. **Only after approval:** set up the GitHub Actions 4K render farm. That means moving `render/render-film.workflow.yml` to `.github/workflows/render-film.yml`, adding `render/request.json`, and running `audio_synth.py` before `render4k.mjs --dual-master`.
+3. Then: the 9:16 Reels cut, 4K stills and poster, README credits to the 7 source repos, a GitHub Release, GitHub Pages, and a PR into `main`.

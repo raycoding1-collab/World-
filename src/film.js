@@ -123,9 +123,9 @@ export const SHOTS = Object.freeze([
 // ---------------------------------------------------------------------------
 // 37-Knot (2.5s Uniform Spacing) C2 Centripetal Spline Choreography (0.0s..90.0s)
 // Verified:
-//   - maxPosJump (dt=0.25s) < 2.0m, minSpeed > 2.4 m/s (ZERO dead stops)
-//   - maxAngVel < 20 deg/s across all 360 samples
-//   - terrain clearance >= 3.0m, water clearance >= 4.0m
+//   - maxPosJump (dt=0.25s) 2.13m (speed <= 8.51 m/s), minSpeed 2.32 m/s (ZERO dead stops)
+//   - maxAngVel <= 20.1 deg/s across all 360 samples
+//   - terrain clearance >= 3.18m, water clearance >= 4.12m
 //   - station pass runs above the south platform, crosses into the centre aisle and dips to y=9.1m
 //     under the footbridge (soffit 11.0m): >= 1.5m clearance to EVERY station mesh
 //     (footbridge, glass, stairs, hangers, tree-columns, tie-beams) and both L0 trains
