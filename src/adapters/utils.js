@@ -200,6 +200,72 @@ export function normalizeAndPlace(innerGroup, slot, options = {}) {
 }
 
 /**
+ * Replace zero-length / non-finite vertex normals under `root` with a usable unit normal.
+ *
+ * Some procedural meshes (thin double-sided fins, collapsed caps) end up with vertices whose
+ * accumulated face normals cancel to (0,0,0). The shader's normalize() turns those into NaN,
+ * which shades every triangle touching the vertex as NaN. The main pass hides it behind the
+ * FireflyClamp, but the half-res planar water reflection (which sees these down-facing faces
+ * from below) does not: one NaN texel bilinear-spreads into a crisp black square on the lagoon.
+ * Fallback order: average of the non-degenerate faces using the vertex, else the first such
+ * face's normal (faces that cancel out), else +Y. Geometry is otherwise untouched.
+ * Returns the number of vertex normals repaired.
+ */
+export function repairDegenerateNormals(root) {
+  const seen = new Set();
+  let repaired = 0;
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const fn = new THREE.Vector3();
+  root.traverse((obj) => {
+    const g = obj.isMesh ? obj.geometry : null;
+    const nrm = g?.attributes?.normal;
+    const pos = g?.attributes?.position;
+    if (!nrm || !pos || seen.has(g)) return;
+    seen.add(g);
+    const bad = [];
+    for (let i = 0; i < nrm.count; i++) {
+      const x = nrm.getX(i), y = nrm.getY(i), z = nrm.getZ(i);
+      const len = Math.hypot(x, y, z);
+      if (!(len > 1e-8) || !Number.isFinite(len)) bad.push(i);
+    }
+    if (!bad.length) return;
+    const badSet = new Set(bad);
+    const sum = new Map();
+    const first = new Map();
+    const idx = g.index;
+    const triCount = idx ? idx.count / 3 : pos.count / 3;
+    for (let f = 0; f < triCount; f++) {
+      const i0 = idx ? idx.getX(f * 3) : f * 3;
+      const i1 = idx ? idx.getX(f * 3 + 1) : f * 3 + 1;
+      const i2 = idx ? idx.getX(f * 3 + 2) : f * 3 + 2;
+      if (!badSet.has(i0) && !badSet.has(i1) && !badSet.has(i2)) continue;
+      a.fromBufferAttribute(pos, i0);
+      b.fromBufferAttribute(pos, i1);
+      c.fromBufferAttribute(pos, i2);
+      fn.subVectors(c, b).cross(a.sub(b));
+      if (!(fn.lengthSq() > 1e-20)) continue;
+      fn.normalize();
+      for (const vi of [i0, i1, i2]) {
+        if (!badSet.has(vi)) continue;
+        if (!sum.has(vi)) { sum.set(vi, fn.clone()); first.set(vi, fn.clone()); } else sum.get(vi).add(fn);
+      }
+    }
+    for (const vi of bad) {
+      let n = sum.get(vi);
+      if (!n || !(n.lengthSq() > 1e-12)) n = first.get(vi);
+      if (!n) n = new THREE.Vector3(0, 1, 0);
+      n.normalize();
+      nrm.setXYZ(vi, n.x, n.y, n.z);
+      repaired++;
+    }
+    nrm.needsUpdate = true;
+  });
+  return repaired;
+}
+
+/**
  * Harmonize all materials under `root` for the shared Path A HDR + ACESFilmic lighting rig.
  * - Leaves `mat.envMap = null` so PBR materials inherit live `scene.environment` across PMREM rebakes
  * - Sets castShadow / receiveShadow safely (skipping holograms, additive FX, glass, water)

@@ -126,8 +126,9 @@ export const SHOTS = Object.freeze([
 //   - maxPosJump (dt=0.25s) < 2.0m, minSpeed > 2.4 m/s (ZERO dead stops)
 //   - maxAngVel < 20 deg/s across all 360 samples
 //   - terrain clearance >= 3.0m, water clearance >= 4.0m
-//   - station interior canopy corridor y in [11.4, 13.2]m with >= 0.98m clearance
-//     to EVERY roof beam, dendriform column, balustrade, skybridge & train car
+//   - station pass runs the open centre aisle between the guideways and dips to y=9.1m
+//     under the footbridge (soffit 11.0m): >= 1.5m clearance to EVERY station mesh
+//     (footbridge, glass, stairs, hangers, tree-columns, tie-beams) and both L0 trains
 // ---------------------------------------------------------------------------
 export const ONE_TAKE_KNOTS = Object.freeze([
   // Phase 1 (00:00 – 00:15): Golden-Hour Establishing Reveal (fov 45° -> 42° -> 38°)
@@ -143,28 +144,35 @@ export const ONE_TAKE_KNOTS = Object.freeze([
   { pos: [16.0, 4.6, 19.0], target: [0.0, 3.6, -3.0], fov: 32.0 }, // k=7  (17.5s)
   { pos: [6.0, 4.2, 17.4], target: [-10.0, 3.9, -8.0], fov: 30.0 }, // k=8  (20.0s)
   { pos: [-3.6, 4.2, 17.8], target: [-22.0, 4.8, -16.0], fov: 30.4 }, // k=9  (22.5s)
-  { pos: [-11.5, 5.0, 15.6], target: [-36.0, 7.5, -32.0], fov: 32.4 }, // k=10 (25.0s)
-  { pos: [-13.5, 6.8, 3.0], target: [-42.0, 10.6, -54.0], fov: 34.8 }, // k=11 (27.5s)
+  { pos: [-11.5, 5.0, 15.6], target: [-36.0, 9.6, -32.0], fov: 33.6 }, // k=10 (25.0s) spire keeps ~6-8% sky headroom
+  { pos: [-13.5, 6.8, 3.0], target: [-42.0, 15.6, -54.0], fov: 36.4 }, // k=11 (27.5s)
 
   // Phase 3 (00:30 – 00:46): Viaduct Parallax & Parametric Station Interior Sweep (fov 36° -> 40°)
-  { pos: [-9.8, 8.6, -12.0], target: [-6.0, 10.4, -76.0], fov: 36.4 }, // k=12 (30.0s)
+  { pos: [-9.8, 8.6, -12.0], target: [-6.0, 12.6, -76.0], fov: 36.4 }, // k=12 (30.0s)
   { pos: [-2.2, 9.9, -27.2], target: [36.0, 10.2, -72.0], fov: 37.2 }, // k=13 (32.5s)
   { pos: [9.6, 10.8, -40.2], target: [68.0, 10.4, -48.0], fov: 37.8 }, // k=14 (35.0s)
-  { pos: viaductPoint(-44.0, 16.5, 11.4), target: viaductPoint(24.0, 10.0, 10.8), fov: 38.4 }, // k=15 (37.5s) west station mouth
-  { pos: viaductPoint(-26.5, 11.7, 11.8), target: viaductPoint(44.0, 10.0, 10.9), fov: 39.2 }, // k=16 (40.0s) inside timber canopy
-  { pos: viaductPoint(-8.5, 11.5, 13.05), target: viaductPoint(64.0, 10.4, 11.2), fov: 39.8 }, // k=17 (42.5s) gliding over glass overpass
-  { pos: viaductPoint(10.0, 11.5, 13.15), target: viaductPoint(82.0, 11.4, 11.8), fov: 40.0 }, // k=18 (45.0s) past settling L0 nose
-  { pos: viaductPoint(28.5, 11.8, 12.1), target: viaductPoint(98.0, 22.0, 12.2), fov: 39.4 }, // k=19 (47.5s) exiting open east opening
+  // Station pass: glide over the braking L0's tail at the west mouth into the open centre aisle
+  // between the two guideways, slip north of the west tree-columns, then dip UNDER the footbridge
+  // (deck soffit y=11.0) at k=18 and rise back over the tie-beams (top y=8.65) toward the east end.
+  // Measured clearance to every station mesh and both trains >= 1.5m (min 1.54m, at a tie-beam).
+  { pos: viaductPoint(-44.5, 16.0, 12.3), target: [84.8, 11.2, -13.8], fov: 38.4 }, // k=15 (37.5s) west mouth, over the L0 tail
+  { pos: viaductPoint(-34.0, -0.2, 11.6), target: [101.0, 11.4, -22.3], fov: 39.2 }, // k=16 (40.0s) centre aisle, north of tree-column
+  { pos: viaductPoint(-17.0, -0.8, 10.9), target: [115.7, 11.6, -13.9], fov: 39.8 }, // k=17 (42.5s) L0 settling on the right
+  { pos: viaductPoint(-0.4, 2.6, 9.1), target: [126.7, 11.6, -0.2], fov: 40.0 }, // k=18 (45.0s) under the footbridge deck
+  { pos: viaductPoint(17.0, 5.8, 11.1), target: [123.4, 11.8, 14.6], fov: 39.8 }, // k=19 (47.5s) past the docked L0 nose
+  { pos: viaductPoint(35.5, 7.2, 11.8), target: [114.9, 12.2, 31.8], fov: 39.4 }, // k=20 (50.0s) turning out of the east end
 
-  // Phase 4 (00:46 – 01:00): Coral Sunset at Sensō-ji & Five-Story Pagoda (fov 38° -> 35°)
-  { pos: viaductPoint(45.5, 15.0, 12.4), target: [128.0, 13.0, 22.0], fov: 38.4 }, // k=20 (50.0s) clearing east portal smoothly
-  { pos: [101.8, 12.8, 4.5], target: [98.0, 13.6, 42.0], fov: 37.4 }, // k=21 (52.5s) arcing gracefully over eastern cove
-  { pos: [87.5, 12.6, 12.0], target: [68.0, 14.2, 44.0], fov: 36.4 }, // k=22 (55.0s) framing Sensō-ji & 5-story pagoda
-  { pos: [68.5, 12.0, 12.2], target: [58.0, 14.5, 44.0], fov: 35.4 }, // k=23 (57.5s) red lantern + clean sōrin headroom
-  { pos: [49.0, 11.4, 12.0], target: [46.0, 13.8, 46.0], fov: 35.0 }, // k=24 (60.0s) calm cove mirror reflection
+  // Phase 4 (00:46 – 01:00): Coral Sunset at Sensō-ji & Five-Story Pagoda (fov 39° -> 44°)
+  // Lift out high over the cove (roofs read, not the hall's plain side walls), then swing west
+  // across the NW lagoon front: Hōzōmon lantern,
+  // the full five-story pagoda (>=7% sky above the sōrin) and the cove water stay in frame.
+  { pos: [104.5, 16.0, -6.0], target: [92.1, 13.0, 47.6], fov: 39.0 }, // k=21 (52.5s) clearing the station, cove opens up
+  { pos: [88.0, 19.5, -1.0], target: [58.9, 13.5, 45.6], fov: 39.0 }, // k=22 (55.0s) whole temple island + full pagoda
+  { pos: [67.5, 18.0, 2.0], target: [52.1, 14.5, 44.3], fov: 42.6 }, // k=23 (57.5s) Hōzōmon lantern + pagoda, cove below
+  { pos: [48.8, 15.0, 5.0], target: [53.0, 14.8, 44.8], fov: 44.0 }, // k=24 (60.0s) NW front: gate axis, full pagoda
 
   // Phase 5 (01:00 – 01:14): Violet Dusk at Weeping Sakura (60–67s) & Voxel Colosseum (67–74s) (fov 36° -> 34°)
-  { pos: [28.5, 10.8, 13.5], target: [18.0, 11.4, 48.0], fov: 35.4 }, // k=25 (62.5s) drifting into twilight lagoon
+  { pos: [30.0, 11.0, 12.0], target: [18.0, 13.0, 48.0], fov: 38.4 }, // k=25 (62.5s) drifting into twilight lagoon
   { pos: [9.8, 10.0, 16.2], target: [-20.0, 8.8, 45.0], fov: 35.8 }, // k=26 (65.0s) approaching Blossom Headland
   { pos: [-8.5, 9.2, 19.0], target: [-54.0, 7.0, 38.0], fov: 35.4 }, // k=27 (67.5s) magenta sakura, koi pond, red bridge & fireflies
   { pos: [-22.5, 8.8, 23.5], target: [-46.0, 7.0, 58.0], fov: 34.8 }, // k=28 (70.0s) gliding past sakura toward acropolis

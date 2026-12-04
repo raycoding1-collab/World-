@@ -710,6 +710,13 @@ async function main() {
           duration: 2.5,
           desc: 'Act 6 Blue-hour floating lanterns + balanced Parliament + glowing station canopy + soaring birds + finale swell',
         },
+        {
+          // Appended last so the existing --clip 1..3 indices keep their meaning.
+          name: 'preview_act3_overpass.mp4',
+          start: 42.0,
+          duration: 3.0,
+          desc: 'Act 3 centre-aisle pass under the station footbridge deck (k=17..18 reroute) + station chime',
+        },
       ];
 
       const selectedClips =

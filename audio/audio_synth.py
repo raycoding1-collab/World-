@@ -55,6 +55,7 @@ AUDIO_DIR = ROOT_DIR / "audio"
 STEMS_DIR = AUDIO_DIR / "stems"
 MASTER_PATH = AUDIO_DIR / "master_soundtrack.wav"
 SCORE_OVERRIDE_PATH = AUDIO_DIR / "score_stem.wav"
+FOLEY_LIFT_DB = 2.75  # world-sound stem lift over the score (+2.5..3 dB brief)
 
 # Note-name to Hz helper (A4 = 440 Hz)
 _SEMITONE_MAP = {
@@ -739,6 +740,27 @@ def synth_koto_pluck(
     return sig * (0.28 * vel)
 
 
+# Acts II (Pelican promenade) and V (violet dusk) soften the hammer / pluck attacks of
+# piano, harp and koto: a gentle 12 dB/oct Butterworth roll-off at 5.6 kHz (-3 dB point,
+# zero-phase so the crossfade back to the dry note cannot comb) is held over the first
+# 90 ms of each note and released by 260 ms, leaving the sustained tone untouched.
+ATTACK_SOFTEN_WINDOWS: Tuple[Tuple[float, float], ...] = ((15.0, 30.0), (60.0, 74.0))
+ATTACK_SOFTEN_HZ = 5600.0
+ATTACK_SOFTEN_HOLD_SEC = 0.09
+ATTACK_SOFTEN_RELEASE_SEC = 0.26
+_ATTACK_SOFTEN_SOS = signal.butter(1, ATTACK_SOFTEN_HZ, btype="lowpass", fs=SR, output="sos")
+
+
+def soften_attack(wave: np.ndarray, t0: float) -> np.ndarray:
+    """Roll the 5.2-6 kHz band off a note's attack when it starts in Act II or Act V."""
+    if not any(a <= t0 < b for a, b in ATTACK_SOFTEN_WINDOWS):
+        return wave
+    rolled = signal.sosfiltfilt(_ATTACK_SOFTEN_SOS, wave)
+    tt = np.arange(wave.shape[0], dtype=np.float64) / SR
+    blend = 1.0 - smoothstep_arr(tt, ATTACK_SOFTEN_HOLD_SEC, ATTACK_SOFTEN_RELEASE_SEC)
+    return wave + blend * (rolled - wave)
+
+
 # ---------------------------------------------------------------------------
 # STEM 1 COMPOSITION — 90.0s CINEMA ARC (GHIBLI / SHINKAI INSPIRED)
 # ---------------------------------------------------------------------------
@@ -761,18 +783,18 @@ def synthesize_stem1_score(hall_ir: np.ndarray, seed: int = 1042) -> np.ndarray:
         hz = note_hz(pitch)
         # Natural keyboard stereo spread (C3 left -> C6 right)
         pan = float(np.clip((math.log2(hz / 261.63)) * 0.16, -0.34, 0.34))
-        w = synth_felt_piano_note(hz, dur, vel, rng, sustain_tail=sustain)
+        w = soften_attack(synth_felt_piano_note(hz, dur, vel, rng, sustain_tail=sustain), t0)
         add_mono_panned(bus_piano, w, t0 + rng.uniform(-0.008, 0.008), pan=pan)
 
     def harp(t0: float, pitch: str, vel: float, pan: Optional[float] = None, ring: float = 3.0):
         hz = note_hz(pitch)
         p = float(np.clip((math.log2(hz / 392.0)) * 0.22 - 0.12, -0.52, 0.42)) if pan is None else pan
-        w = synth_concert_harp_note(hz, vel, rng, ring_sec=ring)
+        w = soften_attack(synth_concert_harp_note(hz, vel, rng, ring_sec=ring), t0)
         add_mono_panned(bus_harp_koto, w, t0 + rng.uniform(-0.005, 0.005), pan=p)
 
     def koto(t0: float, pitch: str, vel: float, bend: float = 0.0, pan: float = 0.26, ring: float = 2.5):
         hz = note_hz(pitch)
-        w = synth_koto_pluck(hz, vel, rng, oshide_semitones=bend, ring_sec=ring)
+        w = soften_attack(synth_koto_pluck(hz, vel, rng, oshide_semitones=bend, ring_sec=ring), t0)
         add_mono_panned(bus_harp_koto, w, t0, pan=pan)
 
     def string(
@@ -1765,11 +1787,15 @@ def master_stems(
     - Mono-centered low-end below 75 Hz
     - -2.5 dB low-mid mud carve at 300 Hz (Q=1.1)
     - +1.5 dB silky air sheen high-shelf at 10 kHz
+    - World-sound stem lifted +2.75 dB against the score
     - Gentle glue bus compression (preserving LRA >= 8 LU)
     - Iterative EBU R128 loudness calibration + 4x true-peak ceiling <= -1.0 dBTP
     """
-    # Cinema balance: Score lush and expressive, Foley vivid & atmospheric, Bass warm & grounded
-    mix = 1.00 * stem1_score + 1.12 * stem2_foley + 0.72 * stem3_bass
+    # Cinema balance: Score lush and expressive, Foley vivid & atmospheric, Bass warm & grounded.
+    # The world-sound stem sits FOLEY_LIFT_DB above its original 1.12 fader so the lagoon,
+    # bicycle, birdsong and bells read clearly under the score (loudness is re-calibrated below).
+    foley_gain = 1.12 * (10.0 ** (FOLEY_LIFT_DB / 20.0))
+    mix = 1.00 * stem1_score + foley_gain * stem2_foley + 0.72 * stem3_bass
 
     # 1. Clean 28 Hz sub-sonic rumble high-pass
     sos_hp28 = signal.butter(4, 28.0, btype="highpass", fs=SR, output="sos")

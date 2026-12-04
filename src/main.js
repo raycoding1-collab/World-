@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CAMERA_DEFAULTS, RENDERER_CONFIG, WORLD_LAYOUT } from './config.js';
 import { createWorld } from './world/index.js';
 import { initAllAssets } from './adapters/index.js';
+import { repairDegenerateNormals } from './adapters/utils.js';
 import { createDirector } from './director.js';
 import { createAudioEngine } from './audio.js';
 import { createUI } from './ui.js';
@@ -68,6 +69,9 @@ async function bootstrap() {
   };
   tMark = markBoot('world', tMark);
   const assets = await initAllAssets(sharedContext);
+  // Zero-length vertex normals shade as NaN (black squares in the planar water reflection).
+  const repairedNormals = repairDegenerateNormals(scene);
+  if (repairedNormals) console.info(`[world] repaired ${repairedNormals} degenerate vertex normals`);
   tMark = markBoot('heroes', tMark);
 
   // 3. C2-continuous cinematic tour & interactive explorer director

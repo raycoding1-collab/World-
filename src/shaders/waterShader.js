@@ -192,7 +192,8 @@ const WATER_FRAGMENT = /* glsl */ `
       vec2 rippleOffset = vec2(N.x, N.z) * (0.040 * patchBoost * shoreDamp * edgeDamp * (0.45 + 0.55 * distDistort));
 
       vec2 sampleUV = clamp(baseReflUV + rippleOffset, vec2(0.003), vec2(0.997));
-      vec3 planarSample = texture2D(uReflectionMap, sampleUV).rgb;
+      // Guard against negative HDR texels (station deck undersides seen from below) -> no black specks
+      vec3 planarSample = max(texture2D(uReflectionMap, sampleUV).rgb, vec3(0.0));
 
       // Subtle clean edge fade into analytic sky only at extreme viewport borders
       float validMask = smoothstep(-0.02, 0.04, edgeMargin) * uHasReflection;

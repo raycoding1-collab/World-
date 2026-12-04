@@ -31,6 +31,21 @@ const SKY_FRAGMENT = /* glsl */ `
     return fract(p.x * p.y);
   }
 
+  // Dave Hoskins "hash without sine" (3D in). Used for the star field ONLY: the old
+  // hash21(vec2*127.1/311.7) is exactly periodic every 10 integer cells, which lined
+  // stars up into vertical dotted columns. Clouds keep hash21 so their look is unchanged.
+  float starHash13(vec3 p3) {
+    p3 = fract(p3 * 0.1031);
+    p3 += dot(p3, p3.zyx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec3 starHash33(vec3 p3) {
+    p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yxz + 33.33);
+    return fract((p3.xxy + p3.yxx) * p3.zyx);
+  }
+
   float valueNoise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -153,11 +168,24 @@ const SKY_FRAGMENT = /* glsl */ `
     float nightGate = smoothstep(0.01, -0.10, sunDir.y);
     float starMask = nightGate * smoothstep(0.18, 0.62, dir.y);
     if (starMask > 0.001) {
-      vec2 starGrid = floor((dir.xz / (dir.y + 0.35)) * 185.0);
-      float starRand = hash21(starGrid);
-      float star = smoothstep(0.9965, 0.9996, starRand);
-      float twinkle = 0.72 + 0.28 * sin(uTime * 1.7 + starRand * 62.8);
-      skyCol += vec3(0.75, 0.84, 1.0) * star * twinkle * starMask * 0.65;
+      // Isotropic 3D sphere cells: no projection stretch, no lattice resonance.
+      const float STAR_CELLS = 260.0;
+      const float STAR_RADIUS = 0.24;           // in cell units (~1px at 1280w, ~3px at 4K)
+      vec3 sp = dir * STAR_CELLS;
+      vec3 cell = floor(sp);
+      float starRand = starHash13(cell);
+      if (starRand > 0.9955) {
+        // Star centre kept >= STAR_RADIUS inside its cell, so the soft disc is never cut
+        // by a cell boundary (no half-stars). Off-shell centres read as fainter stars.
+        vec3 jitter = STAR_RADIUS + starHash33(cell + 17.0) * (1.0 - 2.0 * STAR_RADIUS);
+        float d = length(sp - (cell + jitter)) / STAR_RADIUS;
+        float core = 1.0 - smoothstep(0.0, 1.0, d);
+        core *= core;
+        float mag = 0.45 + 0.55 * starHash13(cell + 41.0);
+        float twinkle = 0.78 + 0.22 * sin(uTime * 1.7 + starRand * 6283.0);
+        vec3 tint = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.93, 0.82), starHash13(cell + 73.0));
+        skyCol += tint * core * mag * twinkle * starMask * 0.85;
+      }
     }
 
     // Seamless horizon-to-fog atmospheric band (zero hard seam at y = 0)
