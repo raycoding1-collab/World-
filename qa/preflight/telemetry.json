@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T18:08:30.749Z",
+  "timestamp": "2026-12-04T21:00:36.106Z",
   "viewport": {
     "width": 1280,
     "height": 536
@@ -48,9 +48,15 @@
       "desc": "Act 1 Golden Establishing",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 3868,
+      "camPos": [
+        23.37,
+        37.14,
+        86.24
+      ],
+      "fov": 44.5,
       "luma": {
-        "avgLuma": 113.274,
+        "avgLuma": 113.244,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -61,9 +67,15 @@
       "desc": "Act 1 Descent",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2988,
+      "camPos": [
+        29.34,
+        14.6,
+        40.46
+      ],
+      "fov": 41.26,
       "luma": {
-        "avgLuma": 109.265,
+        "avgLuma": 109.239,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -74,9 +86,15 @@
       "desc": "Act 2 Pelican Promenade + Parliament",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 3167,
+      "camPos": [
+        6,
+        4.2,
+        17.4
+      ],
+      "fov": 30,
       "luma": {
-        "avgLuma": 118.851,
+        "avgLuma": 118.818,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -87,9 +105,15 @@
       "desc": "Act 2 Pelican Promenade + Parliament (26s)",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2788,
+      "camPos": [
+        -13.18,
+        5.66,
+        11.4
+      ],
+      "fov": 34.88,
       "luma": {
-        "avgLuma": 131.571,
+        "avgLuma": 135.248,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -100,9 +124,15 @@
       "desc": "Act 3 Viaduct Parallax",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2423,
+      "camPos": [
+        4.54,
+        10.42,
+        -35.22
+      ],
+      "fov": 37.57,
       "luma": {
-        "avgLuma": 117.507,
+        "avgLuma": 116.986,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -113,9 +143,15 @@
       "desc": "Act 3 Maglev Entering Station",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2533,
+      "camPos": [
+        33.17,
+        12.59,
+        -49.1
+      ],
+      "fov": 38.88,
       "luma": {
-        "avgLuma": 122.537,
+        "avgLuma": 117.417,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -126,9 +162,15 @@
       "desc": "Act 3 Parametric Station Interior Sweep",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2742,
+      "camPos": [
+        60.44,
+        10.59,
+        -51.04
+      ],
+      "fov": 39.87,
       "luma": {
-        "avgLuma": 107.546,
+        "avgLuma": 109.769,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -139,9 +181,15 @@
       "desc": "Act 4 Coral Sunset Senso-ji Pagoda",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2275,
+      "camPos": [
+        102.6,
+        16.83,
+        -4.26
+      ],
+      "fov": 38.92,
       "luma": {
-        "avgLuma": 93.735,
+        "avgLuma": 86.233,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -152,9 +200,15 @@
       "desc": "Act 5 Violet Dusk Weeping Sakura + Fireflies",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2232,
+      "camPos": [
+        17.88,
+        10.24,
+        14.75
+      ],
+      "fov": 36.54,
       "luma": {
-        "avgLuma": 84.896,
+        "avgLuma": 88.447,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -165,9 +219,15 @@
       "desc": "Act 5 Voxel Colosseum",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2028,
+      "camPos": [
+        -23.68,
+        9.6,
+        26.36
+      ],
+      "fov": 34.62,
       "luma": {
-        "avgLuma": 51.54,
+        "avgLuma": 51.507,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -178,9 +238,15 @@
       "desc": "Act 6 Blue-Hour Floating Lanterns + Parliament + Station + Birds",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2777,
+      "camPos": [
+        14.5,
+        5.8,
+        17.5
+      ],
+      "fov": 36.8,
       "luma": {
-        "avgLuma": 52.7,
+        "avgLuma": 52.67,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -191,9 +257,15 @@
       "desc": "Act 6 Blue-Hour Finale",
       "width": 1280,
       "height": 536,
-      "reused": true,
+      "ms": 2808,
+      "camPos": [
+        20.27,
+        8.49,
+        36.32
+      ],
+      "fov": 41.34,
       "luma": {
-        "avgLuma": 56.275,
+        "avgLuma": 56.24,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -208,39 +280,39 @@
         "minRgb": 0
       },
       "pageLuma": {
-        "avgLuma": 0.027,
+        "avgLuma": 0.023,
         "maxRgb": 7,
         "minRgb": 0
       },
-      "ms": 77460
+      "ms": 3573
     },
     {
       "t": 0.75,
       "canvasLuma": {
-        "avgLuma": 57.076,
+        "avgLuma": 57.055,
         "maxRgb": 190,
         "minRgb": 0
       },
       "pageLuma": {
-        "avgLuma": 56.911,
+        "avgLuma": 56.886,
         "maxRgb": 128,
         "minRgb": 0
       },
-      "ms": 27290
+      "ms": 2529
     },
     {
       "t": 88.75,
       "canvasLuma": {
-        "avgLuma": 27.692,
+        "avgLuma": 27.678,
         "maxRgb": 128,
         "minRgb": 0
       },
       "pageLuma": {
-        "avgLuma": 27.692,
+        "avgLuma": 27.678,
         "maxRgb": 128,
         "minRgb": 0
       },
-      "ms": 29144
+      "ms": 3288
     },
     {
       "t": 90,
@@ -254,7 +326,7 @@
         "maxRgb": 0,
         "minRgb": 0
       },
-      "ms": 26193
+      "ms": 2851
     }
   ],
   "crops": [
@@ -276,7 +348,7 @@
       "desc": "Parliament vertical stone seawall dropping into mirror lagoon",
       "width": 1280,
       "height": 536,
-      "ms": 35567,
+      "ms": 4028,
       "requestedPos": [
         -18,
         5.2,
@@ -298,7 +370,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 124.027,
+        "avgLuma": 124.019,
         "maxRgb": 252,
         "minRgb": 0
       }
@@ -310,7 +382,7 @@
       "desc": "Blue-hour natural film frame at t=82s: Parliament facade + floating candle-core lanterns + 2800K Station",
       "width": 1280,
       "height": 536,
-      "ms": 20035,
+      "ms": 2406,
       "camPos": [
         20.97,
         4.8,
@@ -322,7 +394,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 51.588,
+        "avgLuma": 51.546,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -345,7 +417,7 @@
       "desc": "Low front plaza under Emerald Valley Station (zero stubs, zero poke-throughs, dark obsidian pool)",
       "width": 1280,
       "height": 536,
-      "ms": 20919,
+      "ms": 2330,
       "requestedPos": [
         50.054,
         5.4,
@@ -367,7 +439,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 85.42,
+        "avgLuma": 85.531,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -390,7 +462,7 @@
       "desc": "Platform concourse close-up on overpass staircase (readable lit treads, not #000)",
       "width": 1280,
       "height": 536,
-      "ms": 20592,
+      "ms": 2686,
       "requestedPos": [
         49.8001,
         11.2,
@@ -412,7 +484,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 126.51,
+        "avgLuma": 126.859,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -435,7 +507,7 @@
       "desc": "Station upper platform edge fascia + right shoreline (zero zebra striping, zero speckled strip)",
       "width": 1280,
       "height": 536,
-      "ms": 20885,
+      "ms": 2555,
       "requestedPos": [
         7.5514,
         12,
@@ -457,7 +529,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 114.01,
+        "avgLuma": 113.94,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -480,7 +552,7 @@
       "desc": "Colosseum-to-Marble-Temple alley (zero voxel clipping/overlap)",
       "width": 1280,
       "height": 536,
-      "ms": 35565,
+      "ms": 3848,
       "requestedPos": [
         14,
         14.5,
@@ -502,7 +574,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 84.826,
+        "avgLuma": 84.791,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -525,7 +597,7 @@
       "desc": "Pelican tire contact on curved stone promenade + oversized scale preserved",
       "width": 1280,
       "height": 536,
-      "ms": 29354,
+      "ms": 3013,
       "requestedPos": [
         3.324,
         2.1,
@@ -547,7 +619,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 138.643,
+        "avgLuma": 138.609,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -558,6 +630,7 @@
     "consoleErrorCount": 0,
     "pageErrorCount": 0,
     "webglConsoleIssueCount": 0,
+    "webglPerfNoteCount": 4,
     "webglGetErrorCount": 0,
     "httpErrorCount": 0,
     "maxHudNodeCount": 0,
@@ -566,11 +639,77 @@
     "consoleErrors": [],
     "pageErrors": [],
     "webglConsoleIssues": [],
+    "webglPerfNotes": [
+      {
+        "type": "warning",
+        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      },
+      {
+        "type": "warning",
+        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      },
+      {
+        "type": "warning",
+        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      },
+      {
+        "type": "warning",
+        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      }
+    ],
     "webglGetErrors": [],
     "httpErrors": [],
     "consoleWarnings": []
   },
   "hudCounts": [
+    {
+      "label": "01_t03.0_act1_golden_establishing.png",
+      "hudCount": 0
+    },
+    {
+      "label": "02_t11.0_act1_descent.png",
+      "hudCount": 0
+    },
+    {
+      "label": "03_t20.0_act2_pelican_promenade.png",
+      "hudCount": 0
+    },
+    {
+      "label": "04_t26.0_act2_parliament.png",
+      "hudCount": 0
+    },
+    {
+      "label": "05_t34.0_act3_viaduct_parallax.png",
+      "hudCount": 0
+    },
+    {
+      "label": "06_t39.0_act3_station_approach.png",
+      "hudCount": 0
+    },
+    {
+      "label": "07_t43.0_act3_station_interior.png",
+      "hudCount": 0
+    },
+    {
+      "label": "08_t53.0_act4_sunset_pagoda.png",
+      "hudCount": 0
+    },
+    {
+      "label": "09_t64.0_act5_dusk_sakura.png",
+      "hudCount": 0
+    },
+    {
+      "label": "10_t71.0_act5_colosseum.png",
+      "hudCount": 0
+    },
+    {
+      "label": "11_t80.0_act6_bluehour_lanterns.png",
+      "hudCount": 0
+    },
+    {
+      "label": "12_t86.0_act6_finale.png",
+      "hudCount": 0
+    },
     {
       "label": "fade_0",
       "hudCount": 0
@@ -682,6 +821,25 @@
       "lraHighLUFS": -8.5,
       "truePeakDBFS": -1.3,
       "rawSummary": "Summary:\n\n  Integrated loudness:\n    I:         -13.8 LUFS\n    Threshold: -24.2 LUFS\n\n  Loudness range:\n    LRA:        13.0 LU\n    Threshold: -34.1 LUFS\n    LRA low:   -21.5 LUFS\n    LRA high:   -8.5 LUFS\n\n  True peak:\n    Peak:       -1.3 dBFS"
+    }
+  },
+  "doctrine": {
+    "exitCode": 0,
+    "passed": true,
+    "report": {
+      "trainChunks": 8,
+      "stationLen": 91.36,
+      "trainLen": 37.79871513711248,
+      "fits": true,
+      "closeUp": 0.15,
+      "readable": 0.04,
+      "violations": [],
+      "maxBoth": {
+        "t": 24.75,
+        "pel": 1,
+        "train": 0.02
+      },
+      "samples": 361
     }
   }
 }
