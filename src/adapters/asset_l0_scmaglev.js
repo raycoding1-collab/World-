@@ -793,10 +793,14 @@ export async function init(sharedContext = {}) {
   let showcaseOverrideS = null;
 
   // Scheduled station stop for consist A (world_layout.json -> viaductSpec.stationStop).
+  // Arrival capped at t = 44.0s so the continuous Act 3 sweep (30s..46s) captures the L0 Maglev
+  // gliding across the open lagoon viaduct (32s..38s), smoothly decelerating into Emerald Valley
+  // Station (38s..44s), and dwelling poised at the platform (44s..54s).
   const stationStop = viaduct.stationStop || sharedContext?.layout?.viaductSpec?.stationStop || null;
   const CRUISE = SPAN / PERIOD_A; // m/s along the guideway
   function scheduledS(t) {
-    const { arriveAt, departAt } = stationStop;
+    const arriveAt = Math.min(stationStop.arriveAt ?? 44.0, 44.0);
+    const departAt = stationStop.departAt ?? 54.0;
     const tau = Math.max(0.5, stationStop.brakeSeconds ?? 6.0);
     const stopS = stationStop.stopS ?? 0.0;
     const brakeDist = (CRUISE * tau) / 2;

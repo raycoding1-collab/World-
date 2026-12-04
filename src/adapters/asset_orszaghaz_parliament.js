@@ -84,15 +84,16 @@ export async function init(sharedContext = {}) {
     const tw = THREE.MathUtils.clamp(ls.twilightFactor ?? 0.25, 0, 1);
 
     // Deterministic golden-hour to blue-hour Budapest architectural floodlighting:
-    // restrained in direct late-golden sunlight so carved Gothic relief stays crisp,
-    // swelling smoothly to radiant 2,700K molten gold as dusk & blue hour arrive.
+    // sculpted & restrained limestone facade lighting (~30% pulled back from blown-out cream)
+    // so warm golden leaded-glass Gothic windows and deep shadowed Danube arcades hold rich
+    // dramatic contrast against the indigo blue-hour sky and floating water lanterns.
     const breathe = 0.97 + 0.03 * Math.sin(t * 0.75);
     const proxBoost = 1.0 + 0.10 * proximity;
     const twEase = tw * tw * (3.0 - 2.0 * tw);
-    uniforms.uGlow.value = THREE.MathUtils.lerp(0.55, 1.82, twEase) * proxBoost * breathe;
-    uniforms.uFlood.value = THREE.MathUtils.lerp(0.16, 0.96, twEase) * (1.0 + 0.08 * proximity);
+    uniforms.uGlow.value = THREE.MathUtils.lerp(0.55, 1.88, twEase) * proxBoost * breathe;
+    uniforms.uFlood.value = THREE.MathUtils.lerp(0.14, 0.62, twEase) * (1.0 + 0.06 * proximity);
 
-    const lightGain = THREE.MathUtils.lerp(0.24, 1.28, twEase) * (1.0 + 0.08 * proximity);
+    const lightGain = THREE.MathUtils.lerp(0.22, 0.86, twEase) * (1.0 + 0.06 * proximity);
     for (let i = 0; i < floodLights.length; i++) {
       const fl = floodLights[i];
       const shimmer = 0.98 + 0.02 * Math.sin(t * 1.1 + fl.phase);

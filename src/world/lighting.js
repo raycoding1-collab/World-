@@ -126,7 +126,7 @@ export function createLightingRig(renderer, scene, options = {}) {
   }
 
   // 2. Primary Directional Sun Key Light with texel-snapped PCF shadow frustum
-  const MIN_LIGHT_ELEVATION_DEG = 2.5;
+  const MIN_LIGHT_ELEVATION_DEG = 3.5;
   const sunDir = sunAnglesToDir(Math.max(current.sunElevationDeg, MIN_LIGHT_ELEVATION_DEG), current.sunAzimuthDeg);
   const trueSunDir = sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg);
   const sunLight = new THREE.DirectionalLight(current.sunColor, current.sunIntensity);
@@ -141,8 +141,11 @@ export function createLightingRig(renderer, scene, options = {}) {
   sunLight.shadow.camera.bottom = -half;
   sunLight.shadow.camera.near = RENDERER_CONFIG.shadowNear;
   sunLight.shadow.camera.far = RENDERER_CONFIG.shadowFar;
-  sunLight.shadow.bias = RENDERER_CONFIG.shadowBias;
-  sunLight.shadow.normalBias = RENDERER_CONFIG.shadowNormalBias;
+  // Resolution-scaled bias + soft PCF radius eliminates stair-step shimmer and grazing acne
+  // on brick promenade, stone pavers, Parliament arches, station fascia, and voxel blocks.
+  sunLight.shadow.bias = Math.min(RENDERER_CONFIG.shadowBias, -0.00038);
+  sunLight.shadow.normalBias = Math.max(RENDERER_CONFIG.shadowNormalBias, shadowTexelSize * 0.58);
+  sunLight.shadow.radius = 2.0;
 
   const baseAnchor = new THREE.Vector3(10, 0, -4);
   const _worldUp = new THREE.Vector3(0, 1, 0);
@@ -164,20 +167,22 @@ export function createLightingRig(renderer, scene, options = {}) {
     const v = baseAnchor.dot(_lightUp);
     const w = baseAnchor.dot(dir);
 
-    // Snap light-space lateral coordinates to exact integer multiples of shadow texel size
+    // Snap light-space lateral & depth coordinates to exact integer multiples of shadow texel size
     const uSnap = Math.round(u / shadowTexelSize) * shadowTexelSize;
     const vSnap = Math.round(v / shadowTexelSize) * shadowTexelSize;
+    const wSnap = Math.round(w / shadowTexelSize) * shadowTexelSize;
 
     _snappedAnchor
       .set(0, 0, 0)
       .addScaledVector(_lightRight, uSnap)
       .addScaledVector(_lightUp, vSnap)
-      .addScaledVector(dir, w);
+      .addScaledVector(dir, wSnap);
 
     sunLight.target.position.copy(_snappedAnchor);
     sunLight.position.copy(_snappedAnchor).addScaledVector(dir, 195);
     sunLight.target.updateMatrixWorld();
     sunLight.updateMatrixWorld();
+    sunLight.shadow.camera.updateMatrixWorld();
   }
 
   scene.add(sunLight);

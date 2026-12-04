@@ -243,11 +243,11 @@ export async function init(sharedContext = {}) {
 
   // Flat travertine acropolis plinth (1 voxel thick at y = 0 under Colosseum & Temple court)
   function buildAcropolisPlinth() {
-    for (let x = -23; x <= 38; x++) {
+    for (let x = -23; x <= 39; x++) {
       for (let z = -25; z <= 17; z++) {
         const eDist = Math.hypot((x + 2) / 21.5, (z + 2) / 17.5);
-        const onTempleCourt = x >= 19 && x <= 33 && z >= -9 && z <= 11;
-        const onAqueductPad = (z >= -24 && z <= -21 && x >= 13 && x <= 37) || (x >= 34 && x <= 37 && z >= -24 && z <= 11);
+        const onTempleCourt = x >= 19 && x <= 35 && z >= -9 && z <= 11;
+        const onAqueductPad = (z >= -24 && z <= -21 && x >= 13 && x <= 38) || (x >= 35 && x <= 38 && z >= -24 && z <= 11);
         const h2 = hash2(x, z);
         if (eDist < 1.0) {
           const ringCheck =
@@ -513,9 +513,9 @@ export async function init(sharedContext = {}) {
     }
   }
 
-  // Corinthian Marble Temple
+  // Corinthian Marble Temple (x0 = 22 leaves clean >=2.5-voxel travertine alley east of Colosseum scaffolding)
   function buildMarbleTemple() {
-    const x0 = 21, z0 = -7;
+    const x0 = 22, z0 = -7;
     const w = 10, d = 12;
     const baseY = 2;
 
@@ -685,27 +685,27 @@ export async function init(sharedContext = {}) {
       }
     }
 
-    buildSpanAlongX(-23, 14, 34);
-    buildSpanAlongZ(35, -21, 7);
+    buildSpanAlongX(-23, 14, 35);
+    buildSpanAlongZ(36, -21, 7);
 
     // Corner castellum tower grounded cleanly to y=0
-    fillBox(34, 0, -24, 37, topY + 1, -21, PAL.travertine, 0.74);
-    fillBox(34, topY + 2, -24, 37, topY + 2, -21, PAL.terracotta, 0.62);
-    fillBox(35, topY + 3, -23, 36, topY + 3, -22, PAL.terracottaRidge, 0.62);
+    fillBox(35, 0, -24, 38, topY + 1, -21, PAL.travertine, 0.74);
+    fillBox(35, topY + 2, -24, 38, topY + 2, -21, PAL.terracotta, 0.62);
+    fillBox(36, topY + 3, -23, 37, topY + 3, -22, PAL.terracottaRidge, 0.62);
 
     // Terminal distribution tower grounded cleanly to y=0
-    fillBox(34, 0, 7, 37, topY, 10, PAL.travertine, 0.74);
-    fillBox(34, topY + 1, 7, 37, topY + 1, 10, PAL.travertineLight, 0.70);
-    addBrazier(35.5, topY + 1.5, 8.5, 1.0, false);
+    fillBox(35, 0, 7, 38, topY, 10, PAL.travertine, 0.74);
+    fillBox(35, topY + 1, 7, 38, topY + 1, 10, PAL.travertineLight, 0.70);
+    addBrazier(36.5, topY + 1.5, 8.5, 1.0, false);
   }
 
-  // Mediterranean Cypress & Stone Pine Accents framed around the acropolis
+  // Mediterranean Cypress & Stone Pine Accents framed around the acropolis (clean >=1.4 voxel clearance from all stone faces)
   function buildMediterraneanFoliage() {
     const cypressSpots = [
-      [18, -11, 8], [24, -12, 7], [29, -14, 8],
-      [19, -2, 8], [19, 4, 7], [32, -2, 8], [32, 4, 7],
+      [18, -12, 8], [24, -12, 7], [30, -14, 8],
+      [19, -10, 7], [34, -2, 8], [34, 4, 7],
       [11, -19, 8], [16, -18, 7], [-17, -15, 7], [-21, 10, 7],
-      [29, 13, 7], [33, 12, 6]
+      [30, 13, 7], [34, 12, 6]
     ];
     for (const [cx, cz, ch] of cypressSpots) {
       const ix = Math.round(cx), iz = Math.round(cz);
@@ -1015,15 +1015,15 @@ export async function init(sharedContext = {}) {
     `
   });
 
-  const aq1 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 21), aqMat);
+  const aq1 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 22), aqMat);
   aq1.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
-  aq1.position.set(24, 14.35, -22);
+  aq1.position.set(24.5, 14.35, -22);
   aq1.userData.noShadowCast = true;
   innerGroup.add(aq1);
 
   const aq2 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 29), aqMat);
   aq2.rotation.x = -Math.PI / 2;
-  aq2.position.set(35, 14.35, -7);
+  aq2.position.set(36, 14.35, -7);
   aq2.userData.noShadowCast = true;
   innerGroup.add(aq2);
 

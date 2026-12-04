@@ -7,3 +7,11 @@ export/*.wav
 export/frames/
 .DS_Store
 *.log
+# Heavy generated binaries (regenerate: /usr/bin/python3 audio/audio_synth.py ; node qa/preflight.mjs)
+audio/*.wav
+audio/stems/
+qa/preflight/*.mp4
+qa/preflight/frames/
+qa/preflight/crops/
+qa/preflight/crops_full/
+__pycache__/

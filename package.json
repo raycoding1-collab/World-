@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "qa": "node qa/verify.mjs",
-    "render:4k": "node export/render4k.mjs"
+    "audio:build": "/usr/bin/python3 audio/audio_synth.py",
+    "render:preview": "node export/render4k.mjs --preview --width 1280 --height 536 --fps 24 --subframes 1 --quality high --codec h264 --crf 18 --audio audio/master_soundtrack.wav --out export/world_preview_1280x536.mp4",
+    "render:4k": "node export/render4k.mjs --dual-master --width 3840 --height 1608 --fps 24 --subframes 4 --quality cinema4k --audio audio/master_soundtrack.wav --out export/world_master_4k.mp4"
   },
   "dependencies": {
     "three": "0.187.0"

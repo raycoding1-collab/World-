@@ -256,6 +256,7 @@ function evaluateSurface(x, z, forTerrainMesh = false) {
 
   // Blend every hero pad with exact flat core + sculpted basalt/earth island skirt
   let padLockHeight = null;
+  let padLockDeepSeawall = false;
   let viaductLockHeight = null;
   let maxDeckSuppress = 0.0;
 
@@ -271,23 +272,47 @@ function evaluateSurface(x, z, forTerrainMesh = false) {
       continue;
     }
 
+    const isVerticalWaterfrontQuay =
+      pad.id === 'orszaghaz-parliament' || pad.id === 'emerald-valley-station';
+
     // Exact flat core inside pad footprint (+0.45m safety collar)
     if (d <= 0.45) {
       padLockHeight = pad.groundY;
       if (pad.isArchitecturalDeck) {
         maxDeckSuppress = Math.max(maxDeckSuppress, 1.0);
       }
+      if (isVerticalWaterfrontQuay) {
+        padLockDeepSeawall = true;
+      }
       continue;
     }
 
     if (d < pad.skirt) {
-      const t = 1.0 - smoothstep(0.45, pad.skirt, d);
+      let t = 1.0 - smoothstep(0.45, pad.skirt, d);
 
       if (pad.shape === 'causeway') {
         const pierShoal = -4.6 + 2.4 * t;
         if (pierShoal > h) h = pierShoal;
+      } else if (isVerticalWaterfrontQuay) {
+        // Pull the terrain skirt strictly BEHIND the vertical stone seawalls of Parliament Quay
+        // and Emerald Valley Station so ZERO speckled shoreline dirt/rock strip pokes out into the
+        // mirror lagoon; only the rear landward hillside (lz < -pad.rz) retains a natural earth skirt.
+        const { lz } = worldToPadLocal(x, z, pad.cx, pad.cz, pad.yaw);
+        const landwardMask = 1.0 - smoothstep(-pad.rz - 2.5, -pad.rz + 3.0, lz);
+        if (landwardMask > 0.001) {
+          const tLand = t * landwardMask;
+          const skirtTopY = forTerrainMesh ? Math.min(pad.groundY - 1.35, 1.45) : pad.groundY;
+          const rockDetail = fbm2D(x * 0.085 + i * 5.7, z * 0.085, 3) * 1.15;
+          const detailMask = smoothstep(0.45, 4.2, d) * (1.0 - smoothstep(pad.skirt * 0.72, pad.skirt, d));
+          const targetH = skirtTopY * tLand + (-4.6) * (1.0 - tLand) + rockDetail * detailMask * landwardMask;
+          h = h * (1.0 - tLand) + Math.max(h, targetH) * tLand;
+        } else if (d < 10.5 && lz > -pad.rz + 3.0) {
+          // Guarantee deep clean mirror lagoon seabed right up to the vertical ashlar seawall face
+          const wallDrop = 1.0 - smoothstep(6.2, 10.5, d);
+          h = h * (1.0 - wallDrop) + Math.min(h, -3.6) * wallDrop;
+        }
       } else {
-        // For architectural terraces (Parliament, Emerald Valley, Senso-ji, Roma),
+        // For remaining architectural terraces (Senso-ji, Roma),
         // let terrain skirt drop below the vertical seawall lip so vertical stone retaining walls read cleanly!
         const skirtTopY =
           forTerrainMesh && pad.isArchitecturalDeck
@@ -306,6 +331,10 @@ function evaluateSurface(x, z, forTerrainMesh = false) {
       const cwDist = sdCauseway(x, z);
       if (cwDist <= 0.65) {
         return -3.2;
+      }
+      if (padLockDeepSeawall) {
+        // Drop earth mesh cleanly behind vertical seawall footings down to -3.4m
+        return -3.4;
       }
       // Under solid stone quays/terraces/acropolis slabs, dip earth mesh cleanly beneath seawall top
       return padLockHeight - 1.1;
@@ -581,7 +610,9 @@ function makeTerrainDetailTextures() {
  * Injects a physically-grounded wet-stone waterline darkening & gloss band (y = -0.45 .. +0.62m)
  * onto architectural seawalls, quays, basalt masonry, and viaduct lagoon piers.
  */
-function applyWaterlineWetness(material, wetTopY = 0.62, wetRoughness = 0.22) {
+function applyWaterlineWetness(material, wetTopY = 0.62, wetRoughness = 0.64) {
+  // Keep waterline roughness >= 0.62 to avoid harsh bumpy specular speckle along shorelines
+  const safeWetRough = Math.max(wetRoughness, 0.62);
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -613,17 +644,17 @@ function applyWaterlineWetness(material, wetTopY = 0.62, wetRoughness = 0.22) {
                          cos(vWetWorldPos.x * 3.1 - vWetWorldPos.z * 2.7) * 0.04;
         float wetMask = 1.0 - smoothstep(-0.35, ${wetTopY.toFixed(2)} + wetNoise, vWetWorldPos.y);
         // Darkened damp stone & subtle algae-mineral patina along the lagoon splash zone
-        vec3 wetTint = mix(vec3(0.66, 0.68, 0.65), vec3(0.50, 0.55, 0.51), smoothstep(0.25, -0.35, vWetWorldPos.y));
+        vec3 wetTint = mix(vec3(0.70, 0.72, 0.69), vec3(0.56, 0.60, 0.57), smoothstep(0.25, -0.35, vWetWorldPos.y));
         diffuseColor.rgb *= mix(vec3(1.0), wetTint, wetMask);`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
         float wetRMask = 1.0 - smoothstep(-0.35, ${(wetTopY + 0.06).toFixed(2)}, vWetWorldPos.y);
-        roughnessFactor = mix(roughnessFactor, ${wetRoughness.toFixed(2)}, wetRMask * 0.92);`
+        roughnessFactor = max(mix(roughnessFactor, ${safeWetRough.toFixed(2)}, wetRMask * 0.85), 0.62);`
       );
   };
-  material.customProgramCacheKey = () => `waterlineWet_${wetTopY}_${wetRoughness}`;
+  material.customProgramCacheKey = () => `waterlineWet_${wetTopY}_${safeWetRough.toFixed(2)}`;
   return material;
 }
 
@@ -824,20 +855,27 @@ function buildArchipelagoTerrain(terrainSize, segments, detailTextures) {
         float baseCrevice = smoothstep(0.70, 0.92, wn.y) * (1.0 - smoothstep(0.50, 0.80, medVar));
         diffuseColor.rgb *= (1.0 - baseCrevice * 0.14);
 
-        // Darkened wet-rock waterline band (y = -0.40 .. +0.55m) meeting feathered water seamlessly
-        float wetJitter = (medVar - 0.5) * 0.16;
-        float wetBand = 1.0 - smoothstep(-0.35, 0.55 + wetJitter, wp.y);
-        vec3 wetStoneTint = mix(vec3(0.40, 0.43, 0.42), vec3(0.24, 0.28, 0.27), smoothstep(0.25, -0.35, wp.y));
+        // Soft matte damp-rock waterline band (y = -0.35 .. +0.52m) with ZERO noisy specular speckle
+        float wetJitter = (medVar - 0.5) * 0.12;
+        float wetBand = 1.0 - smoothstep(-0.35, 0.52 + wetJitter, wp.y);
+        vec3 wetStoneTint = mix(vec3(0.60, 0.62, 0.60), vec3(0.46, 0.49, 0.48), smoothstep(0.25, -0.35, wp.y));
         diffuseColor.rgb *= mix(vec3(1.0), wetStoneTint, wetBand);`
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        // Smooth away high-frequency bump noise near the shoreline waterline so slopes never sparkle/speckle
+        float shoreSmooth = 1.0 - smoothstep(0.05, 0.95, vTerrWorldPos.y);
+        normal = normalize(mix(normal, nonPerturbedNormal, shoreSmooth * 0.72));`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
         float wetRoughMask = 1.0 - smoothstep(-0.35, 0.58, vTerrWorldPos.y);
-        roughnessFactor = mix(roughnessFactor, 0.22, wetRoughMask * 0.94);`
+        roughnessFactor = max(mix(roughnessFactor, 0.68, wetRoughMask * 0.85), 0.64);`
       );
   };
-  mat.customProgramCacheKey = () => 'archipelagoTerrainPBR_v2';
+  mat.customProgramCacheKey = () => 'archipelagoTerrainPBR_v3';
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'ArchipelagoTerrain';
@@ -1099,12 +1137,26 @@ function buildArchitecturalGrounding(materials) {
     mainSlab.castShadow = true;
     quay.add(mainSlab);
 
-    // Sculpted basalt wet-zone plinth collar wrapping the lower waterfront seawall into the lagoon
-    const lowerStep = new THREE.Mesh(new THREE.BoxGeometry(w + 2.6, 4.45, d + 3.2), basaltMat);
-    lowerStep.position.set(0, 0.85 - 2.225, 0.9);
+    // Extended solid vertical weathered stone waterfront embankment dropping straight into the lagoon (y = +0.90 .. -3.80)
+    const lowerW = w + 4.4;
+    const lowerD = d + 5.0;
+    const lowerStep = new THREE.Mesh(new THREE.BoxGeometry(lowerW, 4.70, lowerD), basaltMat);
+    lowerStep.position.set(0, 0.90 - 2.35, 1.7);
     lowerStep.receiveShadow = true;
     lowerStep.castShadow = true;
     quay.add(lowerStep);
+
+    // Crisp carved stone coping ledge crowning the lower waterfront esplanade edge straight over the water
+    const lowerFrontCoping = new THREE.Mesh(new THREE.BoxGeometry(lowerW + 0.35, 0.22, 0.72), travertineMat);
+    lowerFrontCoping.position.set(0, 0.90 - 0.11, 1.7 + lowerD * 0.5 - 0.28);
+    lowerFrontCoping.receiveShadow = true;
+    quay.add(lowerFrontCoping);
+    for (const side of [-1, 1]) {
+      const lowerSideCoping = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.22, lowerD + 0.2), travertineMat);
+      lowerSideCoping.position.set(side * (lowerW * 0.5 - 0.28), 0.90 - 0.11, 1.7);
+      lowerSideCoping.receiveShadow = true;
+      quay.add(lowerSideCoping);
+    }
 
     // Carved coping cornice rim crowning all 4 quay edges (flush at topY)
     const frontCoping = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 0.28, 1.15), travertineMat);
@@ -1529,17 +1581,37 @@ function buildArchitecturalGrounding(materials) {
       ridge.add(buttress);
     }
 
-    // Lower terraced basalt coastal esplanade & seawall plunging cleanly to y = -3.6m
-    const lowerTerrace = new THREE.Mesh(new THREE.BoxGeometry(w + 5.0, 5.0, 6.4), basaltMat);
-    lowerTerrace.position.set(0, 1.4 - 2.5, d * 0.5 + 2.4);
+    // Extended lower terraced basalt coastal esplanade & vertical seawall dropping straight to y = -3.8m
+    // Extended +2.0m outward on the lagoon-facing front (+Z) and wrapped solidly along both +-X flanks
+    const lowerW = w + 5.6;
+    const lowerFrontD = 8.4;
+    const lowerFrontZ = d * 0.5 + 3.4;
+    const lowerTerrace = new THREE.Mesh(new THREE.BoxGeometry(lowerW, 5.2, lowerFrontD), basaltMat);
+    lowerTerrace.position.set(0, 1.4 - 2.6, lowerFrontZ);
     lowerTerrace.receiveShadow = true;
     lowerTerrace.castShadow = true;
     ridge.add(lowerTerrace);
 
-    const esplanadeCoping = new THREE.Mesh(new THREE.BoxGeometry(w + 5.3, 0.22, 0.75), travertineMat);
-    esplanadeCoping.position.set(0, 1.4 - 0.11, d * 0.5 + 5.3);
+    const esplanadeCoping = new THREE.Mesh(new THREE.BoxGeometry(lowerW + 0.35, 0.22, 0.78), travertineMat);
+    esplanadeCoping.position.set(0, 1.4 - 0.11, lowerFrontZ + lowerFrontD * 0.5 - 0.32);
     esplanadeCoping.receiveShadow = true;
     ridge.add(esplanadeCoping);
+
+    // Vertical weathered granite/basalt flank embankments wrapping +-X seawalls straight into the lagoon
+    const flankD = d + 7.6;
+    const flankZ = 3.8;
+    for (const side of [-1, 1]) {
+      const flankWall = new THREE.Mesh(new THREE.BoxGeometry(3.0, 5.2, flankD), basaltMat);
+      flankWall.position.set(side * (w * 0.5 + 1.3), 1.4 - 2.6, flankZ);
+      flankWall.receiveShadow = true;
+      flankWall.castShadow = true;
+      ridge.add(flankWall);
+
+      const flankCoping = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, flankD + 0.15), travertineMat);
+      flankCoping.position.set(side * (w * 0.5 + 2.5), 1.4 - 0.11, flankZ);
+      flankCoping.receiveShadow = true;
+      ridge.add(flankCoping);
+    }
 
     group.add(ridge);
   }
