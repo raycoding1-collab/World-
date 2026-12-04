@@ -126,7 +126,7 @@ export const SHOTS = Object.freeze([
 //   - maxPosJump (dt=0.25s) < 2.0m, minSpeed > 2.4 m/s (ZERO dead stops)
 //   - maxAngVel < 20 deg/s across all 360 samples
 //   - terrain clearance >= 3.0m, water clearance >= 4.0m
-//   - station pass runs the open centre aisle between the guideways and dips to y=9.1m
+//   - station pass runs above the south platform, crosses into the centre aisle and dips to y=9.1m
 //     under the footbridge (soffit 11.0m): >= 1.5m clearance to EVERY station mesh
 //     (footbridge, glass, stairs, hangers, tree-columns, tie-beams) and both L0 trains
 // ---------------------------------------------------------------------------
@@ -151,13 +151,14 @@ export const ONE_TAKE_KNOTS = Object.freeze([
   { pos: [-9.8, 8.6, -12.0], target: [-6.0, 12.6, -76.0], fov: 36.4 }, // k=12 (30.0s)
   { pos: [-2.2, 9.9, -27.2], target: [36.0, 10.2, -72.0], fov: 37.2 }, // k=13 (32.5s)
   { pos: [9.6, 10.8, -40.2], target: [68.0, 10.4, -48.0], fov: 37.8 }, // k=14 (35.0s)
-  // Station pass: glide over the braking L0's tail at the west mouth into the open centre aisle
-  // between the two guideways, slip north of the west tree-columns, then dip UNDER the footbridge
+  // Station pass: enter at the west mouth 3m above the south platform, glide alongside the braking
+  // L0 past the west tree-column (kept ~7m off-axis so it never fills the frame), cross over the L0
+  // roof (>=1.8m) into the open centre aisle between the columns, then dip UNDER the footbridge
   // (deck soffit y=11.0) at k=18 and rise back over the tie-beams (top y=8.65) toward the east end.
-  // Measured clearance to every station mesh and both trains >= 1.5m (min 1.54m, at a tie-beam).
-  { pos: viaductPoint(-44.5, 16.0, 12.3), target: [84.8, 11.2, -13.8], fov: 38.4 }, // k=15 (37.5s) west mouth, over the L0 tail
-  { pos: viaductPoint(-34.0, -0.2, 11.6), target: [101.0, 11.4, -22.3], fov: 39.2 }, // k=16 (40.0s) centre aisle, north of tree-column
-  { pos: viaductPoint(-17.0, -0.8, 10.9), target: [115.7, 11.6, -13.9], fov: 39.8 }, // k=17 (42.5s) L0 settling on the right
+  // Measured clearance to every station mesh and both trains >= 1.5m (min 1.55m, at a tie-beam).
+  { pos: viaductPoint(-46.5, 15.0, 12.3), target: [83.0, 11.0, -19.0], fov: 38.4 }, // k=15 (37.5s) west mouth, above the south platform
+  { pos: viaductPoint(-30.0, 12.3, 12.5), target: [101.0, 11.4, -22.3], fov: 39.2 }, // k=16 (40.0s) alongside the L0, tree-column 7 m off-axis
+  { pos: viaductPoint(-16.5, -0.6, 11.0), target: [115.7, 11.6, -13.9], fov: 39.8 }, // k=17 (42.5s) crossed over the L0 roof into the centre aisle
   { pos: viaductPoint(-0.4, 2.6, 9.1), target: [126.7, 11.6, -0.2], fov: 40.0 }, // k=18 (45.0s) under the footbridge deck
   { pos: viaductPoint(17.0, 5.8, 11.1), target: [123.4, 11.8, 14.6], fov: 39.8 }, // k=19 (47.5s) past the docked L0 nose
   { pos: viaductPoint(35.5, 7.2, 11.8), target: [114.9, 12.2, 31.8], fov: 39.4 }, // k=20 (50.0s) turning out of the east end

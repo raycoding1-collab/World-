@@ -291,6 +291,9 @@ async function main() {
       const consoleErrors = [];
       const pageErrors = [];
       const webglConsoleIssues = [];
+      // ANGLE/SwiftShader driver performance hints (e.g. "GPU stall due to ReadPixels", emitted by the
+      // mandated gl.finish() + canvas.toDataURL capture). Logged for the record, not counted as errors.
+      const webglPerfNotes = [];
       const webglGetErrors = [];
       const httpErrors = [];
       const consoleWarnings = [];
@@ -324,7 +327,9 @@ async function main() {
         if (type === 'error') {
           consoleErrors.push({ text, location: msg.location() });
         }
-        if (/GL_INVALID|WebGL|THREE\.WebGL|too many errors/i.test(text)) {
+        if (type !== 'error' && /GL Driver Message \([^)]*\bPerformance\b/i.test(text)) {
+          webglPerfNotes.push({ type, text });
+        } else if (/GL_INVALID|WebGL|THREE\.WebGL|too many errors/i.test(text)) {
           webglConsoleIssues.push({ type, text, location: msg.location() });
         } else if (type === 'warning') {
           if (consoleWarnings.length < 50) consoleWarnings.push({ text, location: msg.location() });
@@ -667,6 +672,7 @@ async function main() {
         consoleErrorCount: consoleErrors.length,
         pageErrorCount: pageErrors.length,
         webglConsoleIssueCount: webglConsoleIssues.length,
+        webglPerfNoteCount: webglPerfNotes.length,
         webglGetErrorCount: webglGetErrors.length,
         httpErrorCount: httpErrors.length,
         maxHudNodeCount: maxHudCount,
@@ -675,6 +681,7 @@ async function main() {
         consoleErrors,
         pageErrors,
         webglConsoleIssues,
+        webglPerfNotes,
         webglGetErrors,
         httpErrors,
         consoleWarnings,
@@ -685,7 +692,7 @@ async function main() {
       browser = null;
       fs.writeFileSync(telemetryPath, JSON.stringify(telemetry, null, 2));
       console.log(
-        `[Preflight] Stills + Crops DONE! totalErrors=${telemetry.errors.totalErrors}, maxHudNodes=${maxHudCount}`
+        `[Preflight] Stills + Crops DONE! totalErrors=${telemetry.errors.totalErrors} (driver perf notes, not errors: ${telemetry.errors.webglPerfNoteCount}), maxHudNodes=${maxHudCount}`
       );
     }
 
