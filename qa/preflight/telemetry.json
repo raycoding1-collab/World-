@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-04T21:00:36.106Z",
+  "timestamp": "2026-12-04T21:08:36.776Z",
   "viewport": {
     "width": 1280,
     "height": 536
@@ -48,7 +48,7 @@
       "desc": "Act 1 Golden Establishing",
       "width": 1280,
       "height": 536,
-      "ms": 3868,
+      "ms": 3490,
       "camPos": [
         23.37,
         37.14,
@@ -67,7 +67,7 @@
       "desc": "Act 1 Descent",
       "width": 1280,
       "height": 536,
-      "ms": 2988,
+      "ms": 2870,
       "camPos": [
         29.34,
         14.6,
@@ -86,7 +86,7 @@
       "desc": "Act 2 Pelican Promenade + Parliament",
       "width": 1280,
       "height": 536,
-      "ms": 3167,
+      "ms": 2920,
       "camPos": [
         6,
         4.2,
@@ -105,7 +105,7 @@
       "desc": "Act 2 Pelican Promenade + Parliament (26s)",
       "width": 1280,
       "height": 536,
-      "ms": 2788,
+      "ms": 2767,
       "camPos": [
         -13.18,
         5.66,
@@ -124,7 +124,7 @@
       "desc": "Act 3 Viaduct Parallax",
       "width": 1280,
       "height": 536,
-      "ms": 2423,
+      "ms": 2314,
       "camPos": [
         4.54,
         10.42,
@@ -143,15 +143,15 @@
       "desc": "Act 3 Maglev Entering Station",
       "width": 1280,
       "height": 536,
-      "ms": 2533,
+      "ms": 3080,
       "camPos": [
-        33.17,
+        33.49,
         12.59,
-        -49.1
+        -49.76
       ],
       "fov": 38.88,
       "luma": {
-        "avgLuma": 117.417,
+        "avgLuma": 117.89,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -162,15 +162,15 @@
       "desc": "Act 3 Parametric Station Interior Sweep",
       "width": 1280,
       "height": 536,
-      "ms": 2742,
+      "ms": 2531,
       "camPos": [
         60.44,
         10.59,
-        -51.04
+        -51
       ],
       "fov": 39.87,
       "luma": {
-        "avgLuma": 109.769,
+        "avgLuma": 109.784,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -181,7 +181,7 @@
       "desc": "Act 4 Coral Sunset Senso-ji Pagoda",
       "width": 1280,
       "height": 536,
-      "ms": 2275,
+      "ms": 2107,
       "camPos": [
         102.6,
         16.83,
@@ -200,7 +200,7 @@
       "desc": "Act 5 Violet Dusk Weeping Sakura + Fireflies",
       "width": 1280,
       "height": 536,
-      "ms": 2232,
+      "ms": 2163,
       "camPos": [
         17.88,
         10.24,
@@ -219,7 +219,7 @@
       "desc": "Act 5 Voxel Colosseum",
       "width": 1280,
       "height": 536,
-      "ms": 2028,
+      "ms": 1902,
       "camPos": [
         -23.68,
         9.6,
@@ -238,7 +238,7 @@
       "desc": "Act 6 Blue-Hour Floating Lanterns + Parliament + Station + Birds",
       "width": 1280,
       "height": 536,
-      "ms": 2777,
+      "ms": 2523,
       "camPos": [
         14.5,
         5.8,
@@ -257,7 +257,7 @@
       "desc": "Act 6 Blue-Hour Finale",
       "width": 1280,
       "height": 536,
-      "ms": 2808,
+      "ms": 2733,
       "camPos": [
         20.27,
         8.49,
@@ -284,7 +284,7 @@
         "maxRgb": 7,
         "minRgb": 0
       },
-      "ms": 3573
+      "ms": 3184
     },
     {
       "t": 0.75,
@@ -298,7 +298,7 @@
         "maxRgb": 128,
         "minRgb": 0
       },
-      "ms": 2529
+      "ms": 2371
     },
     {
       "t": 88.75,
@@ -312,7 +312,7 @@
         "maxRgb": 128,
         "minRgb": 0
       },
-      "ms": 3288
+      "ms": 2802
     },
     {
       "t": 90,
@@ -326,7 +326,7 @@
         "maxRgb": 0,
         "minRgb": 0
       },
-      "ms": 2851
+      "ms": 2819
     }
   ],
   "crops": [
@@ -348,7 +348,7 @@
       "desc": "Parliament vertical stone seawall dropping into mirror lagoon",
       "width": 1280,
       "height": 536,
-      "ms": 4028,
+      "ms": 4186,
       "requestedPos": [
         -18,
         5.2,
@@ -382,7 +382,7 @@
       "desc": "Blue-hour natural film frame at t=82s: Parliament facade + floating candle-core lanterns + 2800K Station",
       "width": 1280,
       "height": 536,
-      "ms": 2406,
+      "ms": 2513,
       "camPos": [
         20.97,
         4.8,
@@ -417,7 +417,7 @@
       "desc": "Low front plaza under Emerald Valley Station (zero stubs, zero poke-throughs, dark obsidian pool)",
       "width": 1280,
       "height": 536,
-      "ms": 2330,
+      "ms": 2372,
       "requestedPos": [
         50.054,
         5.4,
@@ -462,7 +462,7 @@
       "desc": "Platform concourse close-up on overpass staircase (readable lit treads, not #000)",
       "width": 1280,
       "height": 536,
-      "ms": 2686,
+      "ms": 2681,
       "requestedPos": [
         49.8001,
         11.2,
@@ -507,7 +507,7 @@
       "desc": "Station upper platform edge fascia + right shoreline (zero zebra striping, zero speckled strip)",
       "width": 1280,
       "height": 536,
-      "ms": 2555,
+      "ms": 2461,
       "requestedPos": [
         7.5514,
         12,
@@ -529,7 +529,7 @@
         420
       ],
       "luma": {
-        "avgLuma": 113.94,
+        "avgLuma": 113.941,
         "maxRgb": 255,
         "minRgb": 0
       }
@@ -552,7 +552,7 @@
       "desc": "Colosseum-to-Marble-Temple alley (zero voxel clipping/overlap)",
       "width": 1280,
       "height": 536,
-      "ms": 3848,
+      "ms": 3666,
       "requestedPos": [
         14,
         14.5,
@@ -597,7 +597,7 @@
       "desc": "Pelican tire contact on curved stone promenade + oversized scale preserved",
       "width": 1280,
       "height": 536,
-      "ms": 3013,
+      "ms": 2867,
       "requestedPos": [
         3.324,
         2.1,
@@ -642,19 +642,19 @@
     "webglPerfNotes": [
       {
         "type": "warning",
-        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
       },
       {
         "type": "warning",
-        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
       },
       {
         "type": "warning",
-        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
       },
       {
         "type": "warning",
-        "text": "[.WebGL-0x18640034d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
       }
     ],
     "webglGetErrors": [],
