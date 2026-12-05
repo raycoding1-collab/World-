@@ -2,9 +2,18 @@ import * as THREE from 'three';
 import { CAMERA_DEFAULTS, RENDERER_CONFIG, WORLD_LAYOUT } from './config.js';
 import { createWorld } from './world/index.js';
 import { initAllAssets } from './adapters/index.js';
+import { repairDegenerateNormals } from './adapters/utils.js';
 import { createDirector } from './director.js';
 import { createAudioEngine } from './audio.js';
 import { createUI } from './ui.js';
+
+const BOOT_T0 = performance.now();
+const bootTimings = (window.__WORLD_BOOT_TIMINGS__ ||= {});
+bootTimings.beforeMain = Math.round(BOOT_T0); // navigation start -> main.js evaluation (module top-level work)
+function markBoot(label, since) {
+  bootTimings[label] = Math.round(performance.now() - since);
+  return performance.now();
+}
 
 async function bootstrap() {
   const params = new URLSearchParams(window.location.search);
@@ -40,6 +49,7 @@ async function bootstrap() {
   camera.layers.enable(1);
 
   // 1. Unified grounded world, HDR PMREM lighting rig, mirror lagoon & linear-HDR post pipeline
+  let tMark = performance.now();
   const world = createWorld(renderer, scene, camera, {
     quality,
     width,
@@ -57,7 +67,12 @@ async function bootstrap() {
     getSharedLightingState: world.getSharedLightingState,
     quality
   };
+  tMark = markBoot('world', tMark);
   const assets = await initAllAssets(sharedContext);
+  // Zero-length vertex normals shade as NaN (black squares in the planar water reflection).
+  const repairedNormals = repairDegenerateNormals(scene);
+  if (repairedNormals) console.info(`[world] repaired ${repairedNormals} degenerate vertex normals`);
+  tMark = markBoot('heroes', tMark);
 
   // 3. C2-continuous cinematic tour & interactive explorer director
   const director = createDirector({
@@ -142,9 +157,12 @@ async function bootstrap() {
   }
   window.addEventListener('resize', handleResize);
 
+  tMark = markBoot('director+audio+ui', tMark);
   // Initialize exact frame 0
   director.setTime(0);
   renderFrame();
+  tMark = markBoot('firstFrame', tMark);
+  bootTimings.total = Math.round(performance.now() - BOOT_T0);
 
   if (isDeterministic) {
     director.pause();

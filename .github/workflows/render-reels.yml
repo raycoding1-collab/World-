@@ -1,0 +1,153 @@
+name: Render Reels cut (9:16)
+
+# Renders the 9:16 Reels cut of "The Continuum Lagoon": 1080x1920, its own portrait camera
+# moves (src/reels_cut.json, served with ?cut=reels), on the same deterministic world clock as
+# the film. Shards -> concat -> soundtrack (audio_synth.py, then export/reels_audio.py cuts the
+# shot-matched excerpts) -> continuum_lagoon_reels_9x16.mp4 (H.264 CRF 14, AAC 320k), uploaded
+# to the same GitHub Release as the film. Triggered by committing render/reels_request.json.
+
+on:
+  push:
+    paths:
+      - 'render/reels_request.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write # the assemble job publishes the GitHub Release
+
+concurrency:
+  group: render-reels-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      request: ${{ steps.plan.outputs.request }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          node -e '
+            const r = require("./render/reels_request.json");
+            console.log("shards=" + JSON.stringify([...Array(r.shards).keys()]));
+            console.log("request=" + JSON.stringify(r));
+          ' >> "$GITHUB_OUTPUT"
+          cat render/request.json
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      REQ: ${{ needs.plan.outputs.request }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: npm ci
+      - run: npx vite build
+      - name: Render shard
+        run: |
+          eval "$(node -e '
+            const r = JSON.parse(process.env.REQ);
+            const total = Math.round(r.duration * r.fps);
+            const per = Math.ceil(total / r.shards);
+            const f0 = Number(process.env.SHARD) * per;
+            const f1 = Math.min(total, f0 + per);
+            console.log(`F0=${f0} F1=${f1} FPS=${r.fps} W=${r.width} H=${r.height} SUB=${r.subframes} Q=${r.quality} CRF=${r.segmentCrf}`);
+          ')"
+          echo "Shard $SHARD: frames [$F0, $F1)"
+          mkdir -p out
+          if [ "$F1" -le "$F0" ]; then echo "empty shard"; exit 0; fi
+          START=$(node -e "console.log($F0 / $FPS)")
+          DUR=$(node -e "console.log(($F1 - $F0) / $FPS)")
+          CHROME_PATH=$(command -v google-chrome) node export/render4k.mjs \
+            --start "$START" --duration "$DUR" --fps "$FPS" \
+            --width "$W" --height "$H" --subframes "$SUB" --quality "$Q" \
+            --codec h264 --crf "$CRF" --preset medium --no-audio --cut reels \
+            --out "out/seg_$(printf '%04d' "$SHARD").mp4"
+          N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 out/seg_*.mp4)
+          echo "Shard $SHARD rendered $N frames (expected $((F1 - F0)))"
+          test "$N" -eq "$((F1 - F0))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reels-seg-${{ matrix.shard }}
+          path: out/
+          retention-days: 3
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      REQ: ${{ needs.plan.outputs.request }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ffmpeg + audio deps
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pip install --quiet numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reels-seg-*
+          path: segs
+          merge-multiple: true
+      - name: Join segments into the mezzanine
+        run: |
+          ls -la segs
+          ls segs/seg_*.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > list.txt
+          ffmpeg -hide_banner -y -f concat -safe 0 -i list.txt -c copy mezzanine.mp4
+          N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 mezzanine.mp4)
+          EXPECT=$(node -e 'const r=JSON.parse(process.env.REQ); console.log(Math.round(r.duration*r.fps))')
+          echo "mezzanine frames: $N (expected $EXPECT)"
+          test "$N" -eq "$EXPECT"
+      - name: Soundtrack (film master -> shot-matched Reels mix)
+        run: |
+          python audio/audio_synth.py
+          python export/reels_audio.py audio/master_soundtrack.wav audio/reels_soundtrack.wav
+          ffmpeg -hide_banner -nostats -i audio/reels_soundtrack.wav -af ebur128=peak=true -f null - 2>&1 | tail -12
+      - name: Encode the 9:16 Reels master
+        run: |
+          FPS=$(node -e 'console.log(JSON.parse(process.env.REQ).fps)')
+          ffmpeg -hide_banner -y -i mezzanine.mp4 -i audio/reels_soundtrack.wav -map 0:v:0 -map 1:a:0 -r "$FPS" \
+            -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -profile:v high \
+            -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv \
+            -c:a aac -b:a 320k -ar 48000 -movflags +faststart -shortest continuum_lagoon_reels_9x16.mp4
+      - name: Verify deliverables
+        run: |
+          for f in continuum_lagoon_*.mp4; do
+            echo "== $f"
+            ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels -of compact "$f"
+          done
+          ls -la continuum_lagoon_*.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reels
+          path: continuum_lagoon_*.mp4
+          retention-days: 30
+      - name: Publish GitHub Release
+        run: |
+          TAG=$(node -e 'console.log(JSON.parse(process.env.REQ).releaseTag)')
+          TITLE=$(node -e 'console.log(JSON.parse(process.env.REQ).releaseTitle)')
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" \
+            --title "$TITLE" --notes-file render/RELEASE_NOTES.md || true
+          gh release upload "$TAG" continuum_lagoon_*.mp4 --clobber

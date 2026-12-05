@@ -37,7 +37,7 @@ export const RENDERER_CONFIG = Object.freeze({
   toneMappingExposure: worldLayout.defaultMood.exposure ?? 1.08,
   outputColorSpace: THREE.SRGBColorSpace,
   shadowMapEnabled: true,
-  shadowMapType: THREE.PCFSoftShadowMap,
+  shadowMapType: THREE.PCFShadowMap, // PCFSoftShadowMap was removed in three r0.187 (it mismatches sampler types)
   shadowMapSize: 2048,
   shadowFrustumHalfSize: 155,
   shadowNear: 12,

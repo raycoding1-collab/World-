@@ -5,13 +5,26 @@ import { fileURLToPath } from 'node:url';
 const TWO_PI = Math.PI * 2;
 export const MASTER_DURATION_SEC = 90.0;
 
-// 90.0s 6-Act musical arc synchronized sample-accurately to src/director.js:
-// Act I (0-14s): Establishing Glide -> Act II (14-29s): Országház -> Act III (29-45s): L0 Maglev & Emerald Valley
-// Act IV (45-61s): Sensō-ji & Yūzakura Sakura -> Act V (61-73s): Roma Aeterna -> Act VI (73-90s): Pelican & Pullback
+// 90.0s score for "The Pelican's Evening Round" (src/film.js), synchronized sample-accurately:
+// Act I (0-16s): cold open & establishing -> Act II (16-33s): pelican & Országház -> Act III (33-53s): maglev
+// arrives at Emerald Valley -> Act IV (53-76s): sunset at Sensō-ji & the sakura -> Act V (76-82s): Roma at blue
+// hour -> Act VI (82-90s): the round ends, lanterns on the lagoon.
+
+// Story cues at exact film times (seconds). Kinds: bell (bicycle bell), bonsho (temple bell),
+// chime (station arrival), koto (flourish), whoosh (maglev Doppler pass).
+export const STORY_CUES = [
+  { t: 0.9, kind: 'bell', strikes: 2 },
+  { t: 37.6, kind: 'whoosh' },
+  { t: 46.0, kind: 'chime' },
+  { t: 61.8, kind: 'bonsho', gain: 0.22 },
+  { t: 71.5, kind: 'koto' },
+  { t: 84.6, kind: 'bell', strikes: 1 },
+  { t: 88.2, kind: 'bonsho', gain: 0.12 }
+];
 const CHAPTER_ARC = [
   {
     id: 'overview',
-    focusSec: 4.0,
+    focusSec: 8.0,
     chord: [146.83, 220.0, 329.63, 369.99, 554.37], // D Lydian grand golden-hour voicing
     subFreq: 73.42,
     subGain: 0.11,
@@ -26,7 +39,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'orszaghaz-parliament',
-    focusSec: 22.5,
+    focusSec: 26.0,
     chord: [130.81, 196.0, 293.66, 329.63, 493.88], // Warm stately C Major 9 waterfront brass/strings
     subFreq: 65.41,
     subGain: 0.155,
@@ -41,7 +54,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'l0-scmaglev',
-    focusSec: 35.0,
+    focusSec: 38.0,
     chord: [110.0, 164.81, 246.94, 329.63, 493.88], // Crisp superconducting harmonic hum & crystalline air
     subFreq: 110.0,
     subGain: 0.135,
@@ -56,7 +69,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'emerald-valley-station',
-    focusSec: 42.0,
+    focusSec: 49.0,
     chord: [164.81, 246.94, 369.99, 415.3, 622.25], // Airy Solarpunk E Lydian glass shimmer
     subFreq: 82.41,
     subGain: 0.105,
@@ -71,7 +84,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'sensoji-temple',
-    focusSec: 49.0,
+    focusSec: 62.0,
     chord: [146.83, 220.0, 293.66, 311.13, 392.0], // Asakusa Amber Dusk — bonshō bronze bell & In-sen koto
     subFreq: 73.42,
     subGain: 0.17,
@@ -86,7 +99,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'yuzakura-sakura',
-    focusSec: 59.5,
+    focusSec: 72.0,
     chord: [146.83, 164.81, 220.0, 246.94, 369.99], // Blossom Dusk Japanese Yo pentatonic koto & koi pond
     subFreq: 73.42,
     subGain: 0.105,
@@ -101,7 +114,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'roma-aeterna-colosseum',
-    focusSec: 67.5,
+    focusSec: 79.0,
     chord: [98.0, 146.83, 220.0, 246.94, 369.99], // Mediterranean Honey Hour G Major modal drone
     subFreq: 98.0,
     subGain: 0.15,
@@ -116,7 +129,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'pelican-cruiser',
-    focusSec: 80.5,
+    focusSec: 84.5,
     chord: [174.61, 261.63, 392.0, 440.0, 659.25], // Sunlit F Lydian causeway lift
     subFreq: 87.31,
     subGain: 0.11,
@@ -131,7 +144,7 @@ const CHAPTER_ARC = [
   },
   {
     id: 'overview',
-    focusSec: 88.0,
+    focusSec: 88.5,
     chord: [146.83, 220.0, 329.63, 369.99, 554.37], // Reverent golden-hour D Lydian resolution
     subFreq: 73.42,
     subGain: 0.115,
@@ -350,6 +363,48 @@ export function generateSoundtrackWav(
     dominant: CHAPTER_ARC[0]
   };
 
+  // --- Story cue voices ------------------------------------------------------------
+  let cueIdx = 0;
+  const whooshes = [];
+  const strike = (freq, o = {}) =>
+    plucks.push({
+      freq,
+      freqEnd: o.freqEnd ?? freq,
+      phase: 0,
+      phase3: 0,
+      age: -(o.delay ?? 0),
+      attack: o.attack ?? 0.004,
+      decay: o.decay ?? 0.6,
+      gain: o.gain ?? 0.1,
+      gainL: o.gainL ?? 0.7,
+      gainR: o.gainR ?? 0.7,
+      harm2: o.harm2 ?? 0.2,
+      bellThird: o.bellThird ?? 0
+    });
+  function spawnCue(cue) {
+    if (cue.kind === 'bell') {
+      // Bright bicycle bell: inharmonic partials, quick double ring.
+      for (let k = 0; k < (cue.strikes || 1); k++) {
+        strike(2093.0, { delay: k * 0.16, decay: 0.6, gain: 0.17, harm2: 0.35, bellThird: 0.55, gainL: 0.62, gainR: 0.78 });
+      }
+    } else if (cue.kind === 'bonsho') {
+      // Temple bell: low fundamental with a long, beating tail.
+      strike(110.0, { attack: 0.03, decay: 6.5, gain: cue.gain ?? 0.2, harm2: 0.5, bellThird: 0.32 });
+      strike(220.4, { attack: 0.03, decay: 4.0, gain: (cue.gain ?? 0.2) * 0.35, harm2: 0.1, bellThird: 0.2 });
+    } else if (cue.kind === 'chime') {
+      // Gentle three-note station arrival chime.
+      [659.25, 554.37, 440.0].forEach((f, k) => strike(f, { delay: k * 0.42, decay: 1.4, gain: 0.13, harm2: 0.15, bellThird: 0.25 }));
+    } else if (cue.kind === 'koto') {
+      // Pentatonic koto flourish, plucked fast and falling.
+      [1174.66, 987.77, 880.0, 739.99, 587.33].forEach((f, k) => strike(f, { delay: k * 0.11, attack: 0.003, decay: 1.1, gain: 0.14, harm2: 0.3, gainL: 0.85 - k * 0.1, gainR: 0.45 + k * 0.1 }));
+    } else if (cue.kind === 'whoosh') {
+      // Maglev pass: filtered-noise rush swelling and falling, panned left to right, plus a
+      // falling Doppler tone.
+      whooshes.push({ age: 0, life: 3.2, peakAt: 1.1, gain: 1.6, lp: 0, lp2: 0 });
+      strike(740.0, { freqEnd: 520.0, attack: 0.9, decay: 0.8, gain: 0.1, harm2: 0.1, gainL: 0.85, gainR: 0.45 });
+    }
+  }
+
   const BLOCK = 64;
   const invSr = 1.0 / sampleRate;
   // Exact 2.0s cosine fade-in (0..2s) and 2.0s cosine fade-out (88..90s) for 90s master
@@ -362,6 +417,13 @@ export function generateSoundtrackWav(
     const tMasterBlock = startOffsetSec + tLocalBlock;
 
     evaluateArcState(tMasterBlock, arcState);
+
+    // Story cues (sample-block accurate): bells, chimes, koto and the maglev's Doppler whoosh
+    while (cueIdx < STORY_CUES.length && STORY_CUES[cueIdx].t < tMasterBlock + BLOCK * invSr) {
+      const cue = STORY_CUES[cueIdx++];
+      if (cue.t < startOffsetSec) continue;
+      spawnCue(cue);
+    }
 
     // Spawn scheduled zone-tuned overtone (In-sen koto, bonshō temple bell, maglev Doppler chime)
     if (tLocalBlock >= nextPluckTime && tLocalBlock < durationSec - Math.max(fadeOutSec, 2.0)) {
@@ -520,6 +582,7 @@ export function generateSoundtrackWav(
       for (let p = plucks.length - 1; p >= 0; p--) {
         const pl = plucks[p];
         pl.age += invSr;
+        if (pl.age < 0) continue; // delayed strike not started yet
         const life = pl.attack + pl.decay * 3.8;
         if (pl.age >= life) {
           plucks.splice(p, 1);
@@ -544,6 +607,28 @@ export function generateSoundtrackWav(
         wetInR += tone * pl.gainR;
       }
 
+      // Maglev whoosh: two-pole low-passed noise, rising then falling cutoff, panned L -> R
+      for (let w = whooshes.length - 1; w >= 0; w--) {
+        const wh = whooshes[w];
+        wh.age += invSr;
+        if (wh.age >= wh.life) { whooshes.splice(w, 1); continue; }
+        const u = wh.age / wh.life;
+        const env = wh.age < wh.peakAt
+          ? Math.pow(wh.age / wh.peakAt, 2.2)
+          : Math.exp(-(wh.age - wh.peakAt) / 0.55);
+        const fc = 380 + 2600 * (wh.age < wh.peakAt ? wh.age / wh.peakAt : Math.exp(-(wh.age - wh.peakAt) / 0.8));
+        const a = Math.min(0.9, (TWO_PI * fc * invSr) / (1 + TWO_PI * fc * invSr));
+        const nz = randL() * 2 - 1;
+        wh.lp += a * (nz - wh.lp);
+        wh.lp2 += a * (wh.lp - wh.lp2);
+        const sig = wh.lp2 * env * wh.gain;
+        const pan = Math.min(1, Math.max(0, u * 1.4 - 0.1));
+        wetInL += sig * Math.cos(pan * Math.PI * 0.5) * 0.35;
+        wetInR += sig * Math.sin(pan * Math.PI * 0.5) * 0.35;
+        sL += sig * Math.cos(pan * Math.PI * 0.5);
+        sR += sig * Math.sin(pan * Math.PI * 0.5);
+      }
+
       const delL = delayBufL[delayIdxL];
       const delR = delayBufR[delayIdxR];
       delayBufL[delayIdxL] = wetInL + delR * 0.34;
@@ -564,9 +649,10 @@ export function generateSoundtrackWav(
         envMaster *= cosineRamp((durationSec - t) / fadeOutSec);
       }
 
-      // Soft-knee saturation before exact peak normalization
-      left[i] = Math.tanh(sL * 1.15) * envMaster;
-      right[i] = Math.tanh(sR * 1.15) * envMaster;
+      // Soft-knee saturation before exact peak normalization (drive 1.6 lands the master at
+      // -14.0 LUFS integrated with -1.5 dBFS true peak; measured with ffmpeg ebur128)
+      left[i] = Math.tanh(sL * 1.6) * envMaster;
+      right[i] = Math.tanh(sR * 1.6) * envMaster;
     }
   }
 

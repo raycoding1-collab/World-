@@ -1,0 +1,1443 @@
+{
+  "timestamp": "2026-12-04T21:08:36.776Z",
+  "viewport": {
+    "width": 1280,
+    "height": 536
+  },
+  "query": "?export=1&quality=high",
+  "initInfo": {
+    "hudNodes": 0,
+    "visibleOverlays": [],
+    "canvasSize": [
+      1280,
+      536
+    ],
+    "tourDuration": 90,
+    "hooks": {
+      "hasSetFrameTime": true,
+      "hasRenderFrame": true,
+      "hasRenderMotionBlur": true
+    }
+  },
+  "pelicanPosAt20": {
+    "center": [
+      1.124,
+      2.704,
+      9.757
+    ],
+    "min": [
+      -0.254,
+      1.435,
+      9.135
+    ],
+    "max": [
+      2.503,
+      3.972,
+      10.379
+    ],
+    "size": [
+      2.757,
+      2.537,
+      1.243
+    ]
+  },
+  "frames": [
+    {
+      "file": "01_t03.0_act1_golden_establishing.png",
+      "t": 3,
+      "desc": "Act 1 Golden Establishing",
+      "width": 1280,
+      "height": 536,
+      "ms": 3490,
+      "camPos": [
+        23.37,
+        37.14,
+        86.24
+      ],
+      "fov": 44.5,
+      "luma": {
+        "avgLuma": 113.244,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "02_t11.0_act1_descent.png",
+      "t": 11,
+      "desc": "Act 1 Descent",
+      "width": 1280,
+      "height": 536,
+      "ms": 2870,
+      "camPos": [
+        29.34,
+        14.6,
+        40.46
+      ],
+      "fov": 41.26,
+      "luma": {
+        "avgLuma": 109.239,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "03_t20.0_act2_pelican_promenade.png",
+      "t": 20,
+      "desc": "Act 2 Pelican Promenade + Parliament",
+      "width": 1280,
+      "height": 536,
+      "ms": 2920,
+      "camPos": [
+        6,
+        4.2,
+        17.4
+      ],
+      "fov": 30,
+      "luma": {
+        "avgLuma": 118.818,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "04_t26.0_act2_parliament.png",
+      "t": 26,
+      "desc": "Act 2 Pelican Promenade + Parliament (26s)",
+      "width": 1280,
+      "height": 536,
+      "ms": 2767,
+      "camPos": [
+        -13.18,
+        5.66,
+        11.4
+      ],
+      "fov": 34.88,
+      "luma": {
+        "avgLuma": 135.248,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "05_t34.0_act3_viaduct_parallax.png",
+      "t": 34,
+      "desc": "Act 3 Viaduct Parallax",
+      "width": 1280,
+      "height": 536,
+      "ms": 2314,
+      "camPos": [
+        4.54,
+        10.42,
+        -35.22
+      ],
+      "fov": 37.57,
+      "luma": {
+        "avgLuma": 116.986,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "06_t39.0_act3_station_approach.png",
+      "t": 39,
+      "desc": "Act 3 Maglev Entering Station",
+      "width": 1280,
+      "height": 536,
+      "ms": 3080,
+      "camPos": [
+        33.49,
+        12.59,
+        -49.76
+      ],
+      "fov": 38.88,
+      "luma": {
+        "avgLuma": 117.89,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "07_t43.0_act3_station_interior.png",
+      "t": 43,
+      "desc": "Act 3 Parametric Station Interior Sweep",
+      "width": 1280,
+      "height": 536,
+      "ms": 2531,
+      "camPos": [
+        60.44,
+        10.59,
+        -51
+      ],
+      "fov": 39.87,
+      "luma": {
+        "avgLuma": 109.784,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "08_t53.0_act4_sunset_pagoda.png",
+      "t": 53,
+      "desc": "Act 4 Coral Sunset Senso-ji Pagoda",
+      "width": 1280,
+      "height": 536,
+      "ms": 2107,
+      "camPos": [
+        102.6,
+        16.83,
+        -4.26
+      ],
+      "fov": 38.92,
+      "luma": {
+        "avgLuma": 86.233,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "09_t64.0_act5_dusk_sakura.png",
+      "t": 64,
+      "desc": "Act 5 Violet Dusk Weeping Sakura + Fireflies",
+      "width": 1280,
+      "height": 536,
+      "ms": 2163,
+      "camPos": [
+        17.88,
+        10.24,
+        14.75
+      ],
+      "fov": 36.54,
+      "luma": {
+        "avgLuma": 88.447,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "10_t71.0_act5_colosseum.png",
+      "t": 71,
+      "desc": "Act 5 Voxel Colosseum",
+      "width": 1280,
+      "height": 536,
+      "ms": 1902,
+      "camPos": [
+        -23.68,
+        9.6,
+        26.36
+      ],
+      "fov": 34.62,
+      "luma": {
+        "avgLuma": 51.507,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "11_t80.0_act6_bluehour_lanterns.png",
+      "t": 80,
+      "desc": "Act 6 Blue-Hour Floating Lanterns + Parliament + Station + Birds",
+      "width": 1280,
+      "height": 536,
+      "ms": 2523,
+      "camPos": [
+        14.5,
+        5.8,
+        17.5
+      ],
+      "fov": 36.8,
+      "luma": {
+        "avgLuma": 52.67,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "12_t86.0_act6_finale.png",
+      "t": 86,
+      "desc": "Act 6 Blue-Hour Finale",
+      "width": 1280,
+      "height": 536,
+      "ms": 2733,
+      "camPos": [
+        20.27,
+        8.49,
+        36.32
+      ],
+      "fov": 41.34,
+      "luma": {
+        "avgLuma": 56.24,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    }
+  ],
+  "fadeChecks": [
+    {
+      "t": 0,
+      "canvasLuma": {
+        "avgLuma": 0,
+        "maxRgb": 0,
+        "minRgb": 0
+      },
+      "pageLuma": {
+        "avgLuma": 0.023,
+        "maxRgb": 7,
+        "minRgb": 0
+      },
+      "ms": 3184
+    },
+    {
+      "t": 0.75,
+      "canvasLuma": {
+        "avgLuma": 57.055,
+        "maxRgb": 190,
+        "minRgb": 0
+      },
+      "pageLuma": {
+        "avgLuma": 56.886,
+        "maxRgb": 128,
+        "minRgb": 0
+      },
+      "ms": 2371
+    },
+    {
+      "t": 88.75,
+      "canvasLuma": {
+        "avgLuma": 27.678,
+        "maxRgb": 128,
+        "minRgb": 0
+      },
+      "pageLuma": {
+        "avgLuma": 27.678,
+        "maxRgb": 128,
+        "minRgb": 0
+      },
+      "ms": 2802
+    },
+    {
+      "t": 90,
+      "canvasLuma": {
+        "avgLuma": 0,
+        "maxRgb": 0,
+        "minRgb": 0
+      },
+      "pageLuma": {
+        "avgLuma": 0,
+        "maxRgb": 0,
+        "minRgb": 0
+      },
+      "ms": 2819
+    }
+  ],
+  "crops": [
+    {
+      "file": "crop_a_parliament_seawall.png",
+      "t": 25,
+      "mode": "custom",
+      "pos": [
+        -18,
+        5.2,
+        -16
+      ],
+      "target": [
+        -48,
+        4,
+        -52
+      ],
+      "fov": 36,
+      "desc": "Parliament vertical stone seawall dropping into mirror lagoon",
+      "width": 1280,
+      "height": 536,
+      "ms": 4186,
+      "requestedPos": [
+        -18,
+        5.2,
+        -16
+      ],
+      "actualPos": [
+        -18,
+        5.2,
+        -16
+      ],
+      "requestedTarget": [
+        -48,
+        4,
+        -52
+      ],
+      "actualFov": 36,
+      "cropSize": [
+        640,
+        420
+      ],
+      "luma": {
+        "avgLuma": 124.019,
+        "maxRgb": 252,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "crop_b_bluehour_lanterns_station.png",
+      "t": 82,
+      "mode": "film",
+      "desc": "Blue-hour natural film frame at t=82s: Parliament facade + floating candle-core lanterns + 2800K Station",
+      "width": 1280,
+      "height": 536,
+      "ms": 2513,
+      "camPos": [
+        20.97,
+        4.8,
+        20.23
+      ],
+      "fov": 38.22,
+      "cropSize": [
+        640,
+        420
+      ],
+      "luma": {
+        "avgLuma": 51.546,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "crop_c1_station_underdeck.png",
+      "t": 49.5,
+      "mode": "custom",
+      "pos": [
+        50.054,
+        5.4,
+        -14.8389
+      ],
+      "target": [
+        76.4715,
+        8.2,
+        -43.9269
+      ],
+      "fov": 42,
+      "desc": "Low front plaza under Emerald Valley Station (zero stubs, zero poke-throughs, dark obsidian pool)",
+      "width": 1280,
+      "height": 536,
+      "ms": 2372,
+      "requestedPos": [
+        50.054,
+        5.4,
+        -14.8389
+      ],
+      "actualPos": [
+        50.054,
+        5.4,
+        -14.839
+      ],
+      "requestedTarget": [
+        76.4715,
+        8.2,
+        -43.9269
+      ],
+      "actualFov": 42,
+      "cropSize": [
+        640,
+        420
+      ],
+      "luma": {
+        "avgLuma": 85.531,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "crop_c2_station_staircase.png",
+      "t": 49,
+      "mode": "custom",
+      "pos": [
+        49.8001,
+        11.2,
+        -40.3376
+      ],
+      "target": [
+        74.2473,
+        11.4,
+        -30.9923
+      ],
+      "fov": 38,
+      "desc": "Platform concourse close-up on overpass staircase (readable lit treads, not #000)",
+      "width": 1280,
+      "height": 536,
+      "ms": 2681,
+      "requestedPos": [
+        49.8001,
+        11.2,
+        -40.3376
+      ],
+      "actualPos": [
+        49.8,
+        11.2,
+        -40.338
+      ],
+      "requestedTarget": [
+        74.2473,
+        11.4,
+        -30.9923
+      ],
+      "actualFov": 38,
+      "cropSize": [
+        640,
+        420
+      ],
+      "luma": {
+        "avgLuma": 126.859,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "crop_d_station_fascia_shore.png",
+      "t": 41.5,
+      "mode": "custom",
+      "pos": [
+        7.5514,
+        12,
+        -41.4758
+      ],
+      "target": [
+        44.2472,
+        9,
+        -42.6648
+      ],
+      "fov": 36,
+      "desc": "Station upper platform edge fascia + right shoreline (zero zebra striping, zero speckled strip)",
+      "width": 1280,
+      "height": 536,
+      "ms": 2461,
+      "requestedPos": [
+        7.5514,
+        12,
+        -41.4758
+      ],
+      "actualPos": [
+        7.551,
+        12,
+        -41.476
+      ],
+      "requestedTarget": [
+        44.2472,
+        9,
+        -42.6648
+      ],
+      "actualFov": 36,
+      "cropSize": [
+        640,
+        420
+      ],
+      "luma": {
+        "avgLuma": 113.941,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "crop_e1_colosseum_clearance.png",
+      "t": 70,
+      "mode": "custom",
+      "pos": [
+        14,
+        14.5,
+        86
+      ],
+      "target": [
+        4,
+        7.5,
+        62
+      ],
+      "fov": 32,
+      "desc": "Colosseum-to-Marble-Temple alley (zero voxel clipping/overlap)",
+      "width": 1280,
+      "height": 536,
+      "ms": 3666,
+      "requestedPos": [
+        14,
+        14.5,
+        86
+      ],
+      "actualPos": [
+        14,
+        14.5,
+        86
+      ],
+      "requestedTarget": [
+        4,
+        7.5,
+        62
+      ],
+      "actualFov": 32,
+      "cropSize": [
+        640,
+        420
+      ],
+      "luma": {
+        "avgLuma": 84.791,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    },
+    {
+      "file": "crop_e2_pelican_tires.png",
+      "t": 20,
+      "mode": "custom",
+      "pos": [
+        3.324,
+        2.1,
+        12.157
+      ],
+      "target": [
+        1.124,
+        1.85,
+        9.757
+      ],
+      "fov": 32,
+      "desc": "Pelican tire contact on curved stone promenade + oversized scale preserved",
+      "width": 1280,
+      "height": 536,
+      "ms": 2867,
+      "requestedPos": [
+        3.324,
+        2.1,
+        12.157
+      ],
+      "actualPos": [
+        3.324,
+        2.1,
+        12.157
+      ],
+      "requestedTarget": [
+        1.124,
+        1.85,
+        9.757
+      ],
+      "actualFov": 32,
+      "cropSize": [
+        640,
+        420
+      ],
+      "luma": {
+        "avgLuma": 138.609,
+        "maxRgb": 255,
+        "minRgb": 0
+      }
+    }
+  ],
+  "errors": {
+    "totalErrors": 0,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "webglConsoleIssueCount": 0,
+    "webglPerfNoteCount": 4,
+    "webglGetErrorCount": 0,
+    "httpErrorCount": 0,
+    "maxHudNodeCount": 0,
+    "visibleOverlayCount": 0,
+    "consoleWarningCount": 0,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "webglConsoleIssues": [],
+    "webglPerfNotes": [
+      {
+        "type": "warning",
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      },
+      {
+        "type": "warning",
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      },
+      {
+        "type": "warning",
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      },
+      {
+        "type": "warning",
+        "text": "[.WebGL-0xa3c00389a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      }
+    ],
+    "webglGetErrors": [],
+    "httpErrors": [],
+    "consoleWarnings": []
+  },
+  "hudCounts": [
+    {
+      "label": "01_t03.0_act1_golden_establishing.png",
+      "hudCount": 0
+    },
+    {
+      "label": "02_t11.0_act1_descent.png",
+      "hudCount": 0
+    },
+    {
+      "label": "03_t20.0_act2_pelican_promenade.png",
+      "hudCount": 0
+    },
+    {
+      "label": "04_t26.0_act2_parliament.png",
+      "hudCount": 0
+    },
+    {
+      "label": "05_t34.0_act3_viaduct_parallax.png",
+      "hudCount": 0
+    },
+    {
+      "label": "06_t39.0_act3_station_approach.png",
+      "hudCount": 0
+    },
+    {
+      "label": "07_t43.0_act3_station_interior.png",
+      "hudCount": 0
+    },
+    {
+      "label": "08_t53.0_act4_sunset_pagoda.png",
+      "hudCount": 0
+    },
+    {
+      "label": "09_t64.0_act5_dusk_sakura.png",
+      "hudCount": 0
+    },
+    {
+      "label": "10_t71.0_act5_colosseum.png",
+      "hudCount": 0
+    },
+    {
+      "label": "11_t80.0_act6_bluehour_lanterns.png",
+      "hudCount": 0
+    },
+    {
+      "label": "12_t86.0_act6_finale.png",
+      "hudCount": 0
+    },
+    {
+      "label": "fade_0",
+      "hudCount": 0
+    },
+    {
+      "label": "fade_0.75",
+      "hudCount": 0
+    },
+    {
+      "label": "fade_88.75",
+      "hudCount": 0
+    },
+    {
+      "label": "fade_90",
+      "hudCount": 0
+    },
+    {
+      "label": "crop_a_parliament_seawall.png",
+      "hudCount": 0
+    },
+    {
+      "label": "crop_b_bluehour_lanterns_station.png",
+      "hudCount": 0
+    },
+    {
+      "label": "crop_c1_station_underdeck.png",
+      "hudCount": 0
+    },
+    {
+      "label": "crop_c2_station_staircase.png",
+      "hudCount": 0
+    },
+    {
+      "label": "crop_d_station_fascia_shore.png",
+      "hudCount": 0
+    },
+    {
+      "label": "crop_e1_colosseum_clearance.png",
+      "hudCount": 0
+    },
+    {
+      "label": "crop_e2_pelican_tires.png",
+      "hudCount": 0
+    }
+  ],
+  "audioAudit": {
+    "wavPath": "/home/user/World-/audio/master_soundtrack.wav",
+    "fileSizeBytes": 25920044,
+    "probe": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "pcm_s24le",
+          "codec_long_name": "PCM signed 24-bit little-endian",
+          "codec_type": "audio",
+          "codec_tag_string": "[1][0][0][0]",
+          "codec_tag": "0x0001",
+          "sample_fmt": "s32",
+          "sample_rate": "48000",
+          "channels": 2,
+          "bits_per_sample": 24,
+          "initial_padding": 0,
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "duration_ts": 4320000,
+          "duration": "90.000000",
+          "bit_rate": "2304000",
+          "bits_per_raw_sample": "24",
+          "disposition": {
+            "default": 0,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0
+          }
+        }
+      ],
+      "format": {
+        "filename": "/home/user/World-/audio/master_soundtrack.wav",
+        "nb_streams": 1,
+        "nb_programs": 0,
+        "format_name": "wav",
+        "format_long_name": "WAV / WAVE (Waveform Audio)",
+        "duration": "90.000000",
+        "size": "25920044",
+        "bit_rate": "2304003",
+        "probe_score": 99
+      }
+    },
+    "ebur128": {
+      "integratedLUFS": -13.8,
+      "thresholdLUFS": -24.1,
+      "lraLU": 12.8,
+      "lraLowLUFS": -21.2,
+      "lraHighLUFS": -8.5,
+      "truePeakDBFS": -1.3,
+      "rawSummary": "Summary:\n\n  Integrated loudness:\n    I:         -13.8 LUFS\n    Threshold: -24.1 LUFS\n\n  Loudness range:\n    LRA:        12.8 LU\n    Threshold: -34.0 LUFS\n    LRA low:   -21.2 LUFS\n    LRA high:   -8.5 LUFS\n\n  True peak:\n    Peak:       -1.3 dBFS"
+    }
+  },
+  "doctrine": {
+    "exitCode": 0,
+    "passed": true,
+    "report": {
+      "trainChunks": 8,
+      "stationLen": 91.36,
+      "trainLen": 37.79871513711248,
+      "fits": true,
+      "closeUp": 0.15,
+      "readable": 0.04,
+      "violations": [],
+      "maxBoth": {
+        "t": 24.75,
+        "pel": 1,
+        "train": 0.02
+      },
+      "samples": 361
+    }
+  },
+  "clips": [
+    {
+      "name": "preview_act2_pelican.mp4",
+      "start": 20.5,
+      "duration": 2.5,
+      "desc": "Act 2 Pelican tracking + Parliament seawall + bicycle foley",
+      "outPath": "/home/user/World-/qa/preflight/preview_act2_pelican.mp4",
+      "exitCode": 0,
+      "elapsedSec": 117.3,
+      "exists": true,
+      "fileSizeBytes": 4397194,
+      "probe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 1280,
+            "height": 536,
+            "coded_width": 1280,
+            "coded_height": 536,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 2,
+            "pix_fmt": "yuv420p",
+            "level": 31,
+            "color_range": "tv",
+            "color_space": "bt709",
+            "color_transfer": "bt709",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "24/1",
+            "avg_frame_rate": "24/1",
+            "time_base": "1/12288",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 30720,
+            "duration": "2.500000",
+            "bit_rate": "13756473",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "60",
+            "extradata_size": 49,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "vendor_id": "[0][0][0][0]",
+              "encoder": "Lavc60.31.102 libx264"
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 120000,
+            "duration": "2.500000",
+            "bit_rate": "301776",
+            "nb_frames": "119",
+            "extradata_size": 5,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "SoundHandler",
+              "vendor_id": "[0][0][0][0]"
+            }
+          }
+        ],
+        "format": {
+          "filename": "/home/user/World-/qa/preflight/preview_act2_pelican.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "2.500000",
+          "size": "4397194",
+          "bit_rate": "14071020",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf60.16.100"
+          }
+        }
+      }
+    },
+    {
+      "name": "preview_act3_station.mp4",
+      "start": 37.5,
+      "duration": 3,
+      "desc": "Act 3 L0 Maglev entering Parametric Station + interior timber canopy sweep + Doppler/station audio",
+      "outPath": "/home/user/World-/qa/preflight/preview_act3_station.mp4",
+      "exitCode": 0,
+      "elapsedSec": 113.3,
+      "exists": true,
+      "fileSizeBytes": 5763667,
+      "probe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 1280,
+            "height": 536,
+            "coded_width": 1280,
+            "coded_height": 536,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 2,
+            "pix_fmt": "yuv420p",
+            "level": 31,
+            "color_range": "tv",
+            "color_space": "bt709",
+            "color_transfer": "bt709",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "24/1",
+            "avg_frame_rate": "24/1",
+            "time_base": "1/12288",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 36864,
+            "duration": "3.000000",
+            "bit_rate": "15049280",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "72",
+            "extradata_size": 49,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "vendor_id": "[0][0][0][0]",
+              "encoder": "Lavc60.31.102 libx264"
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 144000,
+            "duration": "3.000000",
+            "bit_rate": "308857",
+            "nb_frames": "142",
+            "extradata_size": 5,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "SoundHandler",
+              "vendor_id": "[0][0][0][0]"
+            }
+          }
+        ],
+        "format": {
+          "filename": "/home/user/World-/qa/preflight/preview_act3_station.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "3.000000",
+          "size": "5763667",
+          "bit_rate": "15369778",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf60.16.100"
+          }
+        }
+      }
+    },
+    {
+      "name": "preview_act6_lanterns.mp4",
+      "start": 81,
+      "duration": 2.5,
+      "desc": "Act 6 Blue-hour floating lanterns + balanced Parliament + glowing station canopy + soaring birds + finale swell",
+      "outPath": "/home/user/World-/qa/preflight/preview_act6_lanterns.mp4",
+      "exitCode": 0,
+      "elapsedSec": 96,
+      "exists": true,
+      "fileSizeBytes": 3076159,
+      "probe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 1280,
+            "height": 536,
+            "coded_width": 1280,
+            "coded_height": 536,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 2,
+            "pix_fmt": "yuv420p",
+            "level": 31,
+            "color_range": "tv",
+            "color_space": "bt709",
+            "color_transfer": "bt709",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "24/1",
+            "avg_frame_rate": "24/1",
+            "time_base": "1/12288",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 30720,
+            "duration": "2.500000",
+            "bit_rate": "9519328",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "60",
+            "extradata_size": 49,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "vendor_id": "[0][0][0][0]",
+              "encoder": "Lavc60.31.102 libx264"
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 120000,
+            "duration": "2.500000",
+            "bit_rate": "311527",
+            "nb_frames": "119",
+            "extradata_size": 5,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "SoundHandler",
+              "vendor_id": "[0][0][0][0]"
+            }
+          }
+        ],
+        "format": {
+          "filename": "/home/user/World-/qa/preflight/preview_act6_lanterns.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "2.500000",
+          "size": "3076159",
+          "bit_rate": "9843708",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf60.16.100"
+          }
+        }
+      }
+    },
+    {
+      "name": "preview_act3_overpass.mp4",
+      "start": 42,
+      "duration": 3,
+      "desc": "Act 3 centre-aisle pass under the station footbridge deck (k=17..18 reroute) + station chime",
+      "outPath": "/home/user/World-/qa/preflight/preview_act3_overpass.mp4",
+      "exitCode": 0,
+      "elapsedSec": 108.9,
+      "exists": true,
+      "fileSizeBytes": 5337180,
+      "probe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 1280,
+            "height": 536,
+            "coded_width": 1280,
+            "coded_height": 536,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 2,
+            "pix_fmt": "yuv420p",
+            "level": 31,
+            "color_range": "tv",
+            "color_space": "bt709",
+            "color_transfer": "bt709",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "24/1",
+            "avg_frame_rate": "24/1",
+            "time_base": "1/12288",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 36864,
+            "duration": "3.000000",
+            "bit_rate": "13921536",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "72",
+            "extradata_size": 49,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "vendor_id": "[0][0][0][0]",
+              "encoder": "Lavc60.31.102 libx264"
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 144000,
+            "duration": "3.000000",
+            "bit_rate": "299369",
+            "nb_frames": "142",
+            "extradata_size": 5,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "SoundHandler",
+              "vendor_id": "[0][0][0][0]"
+            }
+          }
+        ],
+        "format": {
+          "filename": "/home/user/World-/qa/preflight/preview_act3_overpass.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "3.000000",
+          "size": "5337180",
+          "bit_rate": "14232480",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf60.16.100"
+          }
+        }
+      }
+    }
+  ]
+}

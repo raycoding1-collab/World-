@@ -1,0 +1,15 @@
+{
+  "trainChunks": 8,
+  "stationLen": 91.36,
+  "trainLen": 37.79871513711248,
+  "fits": true,
+  "closeUp": 0.15,
+  "readable": 0.04,
+  "violations": [],
+  "maxBoth": {
+    "t": 24.75,
+    "pel": 1,
+    "train": 0.02
+  },
+  "samples": 361
+}

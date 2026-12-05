@@ -67,6 +67,7 @@ export function createLightingRig(renderer, scene, options = {}) {
   let envMap = null;
   let pmremDirty = true;
   let lastPmremBakeTime = -1e9;
+  let lastBakedKey = '';
 
   function computeTwilightFactor() {
     return THREE.MathUtils.clamp(
@@ -76,7 +77,37 @@ export function createLightingRig(renderer, scene, options = {}) {
     );
   }
 
-  function rebuildEnvMap() {
+  function quantizedSkyKey() {
+    // Deterministic quantized sky bucket (~0.35° sun step, ~1.5% color step) so
+    // any random seek to time `t` yields bit-identical PMREM lighting while avoiding
+    // redundant cubemap bakes across 4-subframe motion blur and doctrine scans.
+    const q = (v, step) => Math.round(v / step);
+    const z = sky.uniforms.uZenithColor.value;
+    const h = sky.uniforms.uHorizonColor.value;
+    const g = sky.uniforms.uGlowColor.value;
+    return [
+      q(current.sunElevationDeg, 0.35),
+      q(current.sunAzimuthDeg, 0.7),
+      q(sky.uniforms.uSunIntensity.value, 0.12),
+      q(z.r, 0.018), q(z.g, 0.018), q(z.b, 0.018),
+      q(h.r, 0.018), q(h.g, 0.018), q(h.b, 0.018),
+      q(g.r, 0.02), q(g.g, 0.02), q(g.b, 0.02),
+      q(sky.uniforms.uCloudScale.value, 0.5)
+    ].join('|');
+  }
+
+  function rebuildEnvMap(force = false) {
+    const twilightFactor = computeTwilightFactor();
+    // Physically rich terrestrial IBL intensity (0.96 - 1.12 across sunlit & golden-hour moods)
+    scene.environmentIntensity = THREE.MathUtils.lerp(1.12, 0.96, twilightFactor);
+
+    const key = quantizedSkyKey();
+    if (!force && pmremRT && key === lastBakedKey) {
+      pmremDirty = false;
+      return;
+    }
+    lastBakedKey = key;
+
     pmremSky.uniforms.uSunDir.value.copy(sky.uniforms.uSunDir.value);
     pmremSky.uniforms.uZenithColor.value.copy(sky.uniforms.uZenithColor.value);
     pmremSky.uniforms.uHorizonColor.value.copy(sky.uniforms.uHorizonColor.value);
@@ -84,21 +115,20 @@ export function createLightingRig(renderer, scene, options = {}) {
     pmremSky.uniforms.uFogColor.value.copy(sky.uniforms.uFogColor.value);
     pmremSky.uniforms.uSunIntensity.value = sky.uniforms.uSunIntensity.value;
     pmremSky.uniforms.uCloudOpacity.value = 0.48;
+    pmremSky.uniforms.uCloudScale.value = sky.uniforms.uCloudScale.value;
 
     const nextRT = pmremGenerator.fromScene(pmremScene, 0.035);
     if (pmremRT) pmremRT.dispose();
     pmremRT = nextRT;
     envMap = pmremRT.texture;
     scene.environment = envMap;
-
-    const twilightFactor = computeTwilightFactor();
-    // Physically rich terrestrial IBL intensity (0.96 - 1.12 across sunlit & golden-hour moods)
-    scene.environmentIntensity = THREE.MathUtils.lerp(1.12, 0.96, twilightFactor);
     pmremDirty = false;
   }
 
-  // 2. Primary Directional Sun Key Light with texel-snapped PCFSoftShadowMap frustum
-  const sunDir = sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg);
+  // 2. Primary Directional Sun Key Light with texel-snapped PCF shadow frustum
+  const MIN_LIGHT_ELEVATION_DEG = 3.5;
+  const sunDir = sunAnglesToDir(Math.max(current.sunElevationDeg, MIN_LIGHT_ELEVATION_DEG), current.sunAzimuthDeg);
+  const trueSunDir = sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg);
   const sunLight = new THREE.DirectionalLight(current.sunColor, current.sunIntensity);
   sunLight.name = 'ContinuumSunKeyLight';
   sunLight.castShadow = true;
@@ -111,8 +141,11 @@ export function createLightingRig(renderer, scene, options = {}) {
   sunLight.shadow.camera.bottom = -half;
   sunLight.shadow.camera.near = RENDERER_CONFIG.shadowNear;
   sunLight.shadow.camera.far = RENDERER_CONFIG.shadowFar;
-  sunLight.shadow.bias = RENDERER_CONFIG.shadowBias;
-  sunLight.shadow.normalBias = RENDERER_CONFIG.shadowNormalBias;
+  // Resolution-scaled bias + soft PCF radius eliminates stair-step shimmer and grazing acne
+  // on brick promenade, stone pavers, Parliament arches, station fascia, and voxel blocks.
+  sunLight.shadow.bias = Math.min(RENDERER_CONFIG.shadowBias, -0.00038);
+  sunLight.shadow.normalBias = Math.max(RENDERER_CONFIG.shadowNormalBias, shadowTexelSize * 0.58);
+  sunLight.shadow.radius = 2.0;
 
   const baseAnchor = new THREE.Vector3(10, 0, -4);
   const _worldUp = new THREE.Vector3(0, 1, 0);
@@ -134,20 +167,22 @@ export function createLightingRig(renderer, scene, options = {}) {
     const v = baseAnchor.dot(_lightUp);
     const w = baseAnchor.dot(dir);
 
-    // Snap light-space lateral coordinates to exact integer multiples of shadow texel size
+    // Snap light-space lateral & depth coordinates to exact integer multiples of shadow texel size
     const uSnap = Math.round(u / shadowTexelSize) * shadowTexelSize;
     const vSnap = Math.round(v / shadowTexelSize) * shadowTexelSize;
+    const wSnap = Math.round(w / shadowTexelSize) * shadowTexelSize;
 
     _snappedAnchor
       .set(0, 0, 0)
       .addScaledVector(_lightRight, uSnap)
       .addScaledVector(_lightUp, vSnap)
-      .addScaledVector(dir, w);
+      .addScaledVector(dir, wSnap);
 
     sunLight.target.position.copy(_snappedAnchor);
     sunLight.position.copy(_snappedAnchor).addScaledVector(dir, 195);
     sunLight.target.updateMatrixWorld();
     sunLight.updateMatrixWorld();
+    sunLight.shadow.camera.updateMatrixWorld();
   }
 
   scene.add(sunLight);
@@ -174,7 +209,11 @@ export function createLightingRig(renderer, scene, options = {}) {
   let onBloomChange = null;
 
   function syncSceneFromCurrent() {
-    sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg, sunDir);
+    // The sky, water glints and stars use the true sun position (it may sink below the
+    // horizon at blue hour). The key light and shadows use a direction clamped a little above
+    // the horizon, so a set sun never lights the world from underneath.
+    sunAnglesToDir(current.sunElevationDeg, current.sunAzimuthDeg, trueSunDir);
+    sunAnglesToDir(Math.max(current.sunElevationDeg, MIN_LIGHT_ELEVATION_DEG), current.sunAzimuthDeg, sunDir);
 
     snapSunShadowToTexelGrid(sunDir);
     sunLight.color.copy(current.sunColor);
@@ -193,7 +232,7 @@ export function createLightingRig(renderer, scene, options = {}) {
     renderer.toneMappingExposure = current.exposure;
 
     // Sky uniforms
-    sky.uniforms.uSunDir.value.copy(sunDir);
+    sky.uniforms.uSunDir.value.copy(trueSunDir);
     sky.uniforms.uZenithColor.value.copy(current.skyZenith);
     sky.uniforms.uHorizonColor.value.copy(current.skyHorizon);
     sky.uniforms.uGlowColor.value.copy(current.skyGlowColor);
@@ -206,7 +245,7 @@ export function createLightingRig(renderer, scene, options = {}) {
     scene.environmentIntensity = THREE.MathUtils.lerp(1.12, 0.96, twilightFactor);
 
     for (const wu of linkedWaterUniforms) {
-      wu.uSunDir.value.copy(sunDir);
+      wu.uSunDir.value.copy(trueSunDir);
       wu.uSunColor.value.copy(current.sunColor);
       wu.uSunIntensity.value = current.sunIntensity;
       wu.uZenithColor.value.copy(current.skyZenith);

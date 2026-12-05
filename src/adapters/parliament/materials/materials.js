@@ -13,7 +13,7 @@ varying vec3 vParlFNLocal;
 float parlUplight(vec3 L, vec3 N, float k, float c) {
   float d = length(L);
   vec3 l = L / max(d, 1e-3);
-  float ndl = max(dot(N, l) * 0.78 + 0.22, 0.0);
+  float ndl = max(dot(N, l) * 0.84 + 0.16, 0.0);
   float aim = 0.55 + 1.15 * clamp(-l.y, 0.0, 1.0);
   return ndl * aim * k / (d + c);
 }
@@ -78,8 +78,8 @@ function patchFlood(mat, U, floodMul = 1) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       {
         vec3 fl = parlFloodLight(vParlFLocal, normalize(vParlFNLocal), ${floodMul.toFixed(3)});
-        reflectedLight.directDiffuse += material.diffuseColor * fl * 0.56;
-        reflectedLight.directSpecular += fl * 0.13;
+        reflectedLight.directDiffuse += material.diffuseColor * fl * 0.49;
+        reflectedLight.directSpecular += fl * 0.11;
       }`);
   };
   mat.customProgramCacheKey = () => prevKey() + 'parlFlood_' + floodMul;
@@ -140,10 +140,10 @@ function patchGlass(mat, U) {
 
 export function createMaterials(q = { tex: 512 }) {
   const U = {
-    uFlood: { value: 0.54 },
-    uFloodColor: { value: new THREE.Color('#ffbe6b') },
+    uFlood: { value: 0.38 },
+    uFloodColor: { value: new THREE.Color('#f7ad54') },
     uGlow: { value: 0.85 },
-    uGlowColor: { value: new THREE.Color('#ffc26e') },
+    uGlowColor: { value: new THREE.Color('#ffba5c') },
     uTime: { value: 0 }
   };
 
@@ -195,8 +195,8 @@ export function createMaterials(q = { tex: 512 }) {
     U,
     1.15
   );
-  m.dark = patchFlood(std({ color: 0x767067, map: fine.map, roughness: 0.9, envMapIntensity: 0.72 }), U, 0.52);
-  m.shade = patchFlood(std({ color: 0x342f2a, map: fine.map, roughness: 0.95, envMapIntensity: 0.45 }), U, 0.38);
+  m.dark = patchFlood(std({ color: 0x767067, map: fine.map, roughness: 0.9, envMapIntensity: 0.72 }), U, 0.36);
+  m.shade = patchFlood(std({ color: 0x342f2a, map: fine.map, roughness: 0.95, envMapIntensity: 0.45 }), U, 0.22);
 
   // Maroon natural slate (fish-scale), gently reflective
   m.roof = patchFlood(

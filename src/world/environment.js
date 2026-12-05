@@ -256,6 +256,7 @@ function evaluateSurface(x, z, forTerrainMesh = false) {
 
   // Blend every hero pad with exact flat core + sculpted basalt/earth island skirt
   let padLockHeight = null;
+  let padLockDeepSeawall = false;
   let viaductLockHeight = null;
   let maxDeckSuppress = 0.0;
 
@@ -271,23 +272,47 @@ function evaluateSurface(x, z, forTerrainMesh = false) {
       continue;
     }
 
+    const isVerticalWaterfrontQuay =
+      pad.id === 'orszaghaz-parliament' || pad.id === 'emerald-valley-station';
+
     // Exact flat core inside pad footprint (+0.45m safety collar)
     if (d <= 0.45) {
       padLockHeight = pad.groundY;
       if (pad.isArchitecturalDeck) {
         maxDeckSuppress = Math.max(maxDeckSuppress, 1.0);
       }
+      if (isVerticalWaterfrontQuay) {
+        padLockDeepSeawall = true;
+      }
       continue;
     }
 
     if (d < pad.skirt) {
-      const t = 1.0 - smoothstep(0.45, pad.skirt, d);
+      let t = 1.0 - smoothstep(0.45, pad.skirt, d);
 
       if (pad.shape === 'causeway') {
         const pierShoal = -4.6 + 2.4 * t;
         if (pierShoal > h) h = pierShoal;
+      } else if (isVerticalWaterfrontQuay) {
+        // Pull the terrain skirt strictly BEHIND the vertical stone seawalls of Parliament Quay
+        // and Emerald Valley Station so ZERO speckled shoreline dirt/rock strip pokes out into the
+        // mirror lagoon; only the rear landward hillside (lz < -pad.rz) retains a natural earth skirt.
+        const { lz } = worldToPadLocal(x, z, pad.cx, pad.cz, pad.yaw);
+        const landwardMask = 1.0 - smoothstep(-pad.rz - 2.5, -pad.rz + 3.0, lz);
+        if (landwardMask > 0.001) {
+          const tLand = t * landwardMask;
+          const skirtTopY = forTerrainMesh ? Math.min(pad.groundY - 1.35, 1.45) : pad.groundY;
+          const rockDetail = fbm2D(x * 0.085 + i * 5.7, z * 0.085, 3) * 1.15;
+          const detailMask = smoothstep(0.45, 4.2, d) * (1.0 - smoothstep(pad.skirt * 0.72, pad.skirt, d));
+          const targetH = skirtTopY * tLand + (-4.6) * (1.0 - tLand) + rockDetail * detailMask * landwardMask;
+          h = h * (1.0 - tLand) + Math.max(h, targetH) * tLand;
+        } else if (d < 10.5 && lz > -pad.rz + 3.0) {
+          // Guarantee deep clean mirror lagoon seabed right up to the vertical ashlar seawall face
+          const wallDrop = 1.0 - smoothstep(6.2, 10.5, d);
+          h = h * (1.0 - wallDrop) + Math.min(h, -3.6) * wallDrop;
+        }
       } else {
-        // For architectural terraces (Parliament, Emerald Valley, Senso-ji, Roma),
+        // For remaining architectural terraces (Senso-ji, Roma),
         // let terrain skirt drop below the vertical seawall lip so vertical stone retaining walls read cleanly!
         const skirtTopY =
           forTerrainMesh && pad.isArchitecturalDeck
@@ -306,6 +331,10 @@ function evaluateSurface(x, z, forTerrainMesh = false) {
       const cwDist = sdCauseway(x, z);
       if (cwDist <= 0.65) {
         return -3.2;
+      }
+      if (padLockDeepSeawall) {
+        // Drop earth mesh cleanly behind vertical seawall footings down to -3.4m
+        return -3.4;
       }
       // Under solid stone quays/terraces/acropolis slabs, dip earth mesh cleanly beneath seawall top
       return padLockHeight - 1.1;
@@ -581,7 +610,9 @@ function makeTerrainDetailTextures() {
  * Injects a physically-grounded wet-stone waterline darkening & gloss band (y = -0.45 .. +0.62m)
  * onto architectural seawalls, quays, basalt masonry, and viaduct lagoon piers.
  */
-function applyWaterlineWetness(material, wetTopY = 0.62, wetRoughness = 0.22) {
+function applyWaterlineWetness(material, wetTopY = 0.62, wetRoughness = 0.64) {
+  // Keep waterline roughness >= 0.62 to avoid harsh bumpy specular speckle along shorelines
+  const safeWetRough = Math.max(wetRoughness, 0.62);
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -613,17 +644,17 @@ function applyWaterlineWetness(material, wetTopY = 0.62, wetRoughness = 0.22) {
                          cos(vWetWorldPos.x * 3.1 - vWetWorldPos.z * 2.7) * 0.04;
         float wetMask = 1.0 - smoothstep(-0.35, ${wetTopY.toFixed(2)} + wetNoise, vWetWorldPos.y);
         // Darkened damp stone & subtle algae-mineral patina along the lagoon splash zone
-        vec3 wetTint = mix(vec3(0.44, 0.46, 0.44), vec3(0.32, 0.36, 0.33), smoothstep(0.25, -0.35, vWetWorldPos.y));
+        vec3 wetTint = mix(vec3(0.70, 0.72, 0.69), vec3(0.56, 0.60, 0.57), smoothstep(0.25, -0.35, vWetWorldPos.y));
         diffuseColor.rgb *= mix(vec3(1.0), wetTint, wetMask);`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
         float wetRMask = 1.0 - smoothstep(-0.35, ${(wetTopY + 0.06).toFixed(2)}, vWetWorldPos.y);
-        roughnessFactor = mix(roughnessFactor, ${wetRoughness.toFixed(2)}, wetRMask * 0.92);`
+        roughnessFactor = max(mix(roughnessFactor, ${safeWetRough.toFixed(2)}, wetRMask * 0.85), 0.62);`
       );
   };
-  material.customProgramCacheKey = () => `waterlineWet_${wetTopY}_${wetRoughness}`;
+  material.customProgramCacheKey = () => `waterlineWet_${wetTopY}_${safeWetRough.toFixed(2)}`;
   return material;
 }
 
@@ -824,20 +855,27 @@ function buildArchipelagoTerrain(terrainSize, segments, detailTextures) {
         float baseCrevice = smoothstep(0.70, 0.92, wn.y) * (1.0 - smoothstep(0.50, 0.80, medVar));
         diffuseColor.rgb *= (1.0 - baseCrevice * 0.14);
 
-        // Darkened wet-rock waterline band (y = -0.40 .. +0.55m) meeting feathered water seamlessly
-        float wetJitter = (medVar - 0.5) * 0.16;
-        float wetBand = 1.0 - smoothstep(-0.35, 0.55 + wetJitter, wp.y);
-        vec3 wetStoneTint = mix(vec3(0.40, 0.43, 0.42), vec3(0.24, 0.28, 0.27), smoothstep(0.25, -0.35, wp.y));
+        // Soft matte damp-rock waterline band (y = -0.35 .. +0.52m) with ZERO noisy specular speckle
+        float wetJitter = (medVar - 0.5) * 0.12;
+        float wetBand = 1.0 - smoothstep(-0.35, 0.52 + wetJitter, wp.y);
+        vec3 wetStoneTint = mix(vec3(0.60, 0.62, 0.60), vec3(0.46, 0.49, 0.48), smoothstep(0.25, -0.35, wp.y));
         diffuseColor.rgb *= mix(vec3(1.0), wetStoneTint, wetBand);`
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        // Smooth away high-frequency bump noise near the shoreline waterline so slopes never sparkle/speckle
+        float shoreSmooth = 1.0 - smoothstep(0.05, 0.95, vTerrWorldPos.y);
+        normal = normalize(mix(normal, nonPerturbedNormal, shoreSmooth * 0.72));`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
         float wetRoughMask = 1.0 - smoothstep(-0.35, 0.58, vTerrWorldPos.y);
-        roughnessFactor = mix(roughnessFactor, 0.22, wetRoughMask * 0.94);`
+        roughnessFactor = max(mix(roughnessFactor, 0.68, wetRoughMask * 0.85), 0.64);`
       );
   };
-  mat.customProgramCacheKey = () => 'archipelagoTerrainPBR_v2';
+  mat.customProgramCacheKey = () => 'archipelagoTerrainPBR_v3';
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'ArchipelagoTerrain';
@@ -1099,12 +1137,26 @@ function buildArchitecturalGrounding(materials) {
     mainSlab.castShadow = true;
     quay.add(mainSlab);
 
-    // Sculpted basalt wet-zone plinth collar wrapping the lower waterfront seawall into the lagoon
-    const lowerStep = new THREE.Mesh(new THREE.BoxGeometry(w + 2.6, 4.45, d + 3.2), basaltMat);
-    lowerStep.position.set(0, 0.85 - 2.225, 0.9);
+    // Extended solid vertical weathered stone waterfront embankment dropping straight into the lagoon (y = +0.90 .. -3.80)
+    const lowerW = w + 4.4;
+    const lowerD = d + 5.0;
+    const lowerStep = new THREE.Mesh(new THREE.BoxGeometry(lowerW, 4.70, lowerD), basaltMat);
+    lowerStep.position.set(0, 0.90 - 2.35, 1.7);
     lowerStep.receiveShadow = true;
     lowerStep.castShadow = true;
     quay.add(lowerStep);
+
+    // Crisp carved stone coping ledge crowning the lower waterfront esplanade edge straight over the water
+    const lowerFrontCoping = new THREE.Mesh(new THREE.BoxGeometry(lowerW + 0.35, 0.22, 0.72), travertineMat);
+    lowerFrontCoping.position.set(0, 0.90 - 0.11, 1.7 + lowerD * 0.5 - 0.28);
+    lowerFrontCoping.receiveShadow = true;
+    quay.add(lowerFrontCoping);
+    for (const side of [-1, 1]) {
+      const lowerSideCoping = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.22, lowerD + 0.2), travertineMat);
+      lowerSideCoping.position.set(side * (lowerW * 0.5 - 0.28), 0.90 - 0.11, 1.7);
+      lowerSideCoping.receiveShadow = true;
+      quay.add(lowerSideCoping);
+    }
 
     // Carved coping cornice rim crowning all 4 quay edges (flush at topY)
     const frontCoping = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 0.28, 1.15), travertineMat);
@@ -1529,17 +1581,37 @@ function buildArchitecturalGrounding(materials) {
       ridge.add(buttress);
     }
 
-    // Lower terraced basalt coastal esplanade & seawall plunging cleanly to y = -3.6m
-    const lowerTerrace = new THREE.Mesh(new THREE.BoxGeometry(w + 5.0, 5.0, 6.4), basaltMat);
-    lowerTerrace.position.set(0, 1.4 - 2.5, d * 0.5 + 2.4);
+    // Extended lower terraced basalt coastal esplanade & vertical seawall dropping straight to y = -3.8m
+    // Extended +2.0m outward on the lagoon-facing front (+Z) and wrapped solidly along both +-X flanks
+    const lowerW = w + 5.6;
+    const lowerFrontD = 8.4;
+    const lowerFrontZ = d * 0.5 + 3.4;
+    const lowerTerrace = new THREE.Mesh(new THREE.BoxGeometry(lowerW, 5.2, lowerFrontD), basaltMat);
+    lowerTerrace.position.set(0, 1.4 - 2.6, lowerFrontZ);
     lowerTerrace.receiveShadow = true;
     lowerTerrace.castShadow = true;
     ridge.add(lowerTerrace);
 
-    const esplanadeCoping = new THREE.Mesh(new THREE.BoxGeometry(w + 5.3, 0.22, 0.75), travertineMat);
-    esplanadeCoping.position.set(0, 1.4 - 0.11, d * 0.5 + 5.3);
+    const esplanadeCoping = new THREE.Mesh(new THREE.BoxGeometry(lowerW + 0.35, 0.22, 0.78), travertineMat);
+    esplanadeCoping.position.set(0, 1.4 - 0.11, lowerFrontZ + lowerFrontD * 0.5 - 0.32);
     esplanadeCoping.receiveShadow = true;
     ridge.add(esplanadeCoping);
+
+    // Vertical weathered granite/basalt flank embankments wrapping +-X seawalls straight into the lagoon
+    const flankD = d + 7.6;
+    const flankZ = 3.8;
+    for (const side of [-1, 1]) {
+      const flankWall = new THREE.Mesh(new THREE.BoxGeometry(3.0, 5.2, flankD), basaltMat);
+      flankWall.position.set(side * (w * 0.5 + 1.3), 1.4 - 2.6, flankZ);
+      flankWall.receiveShadow = true;
+      flankWall.castShadow = true;
+      ridge.add(flankWall);
+
+      const flankCoping = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, flankD + 0.15), travertineMat);
+      flankCoping.position.set(side * (w * 0.5 + 2.5), 1.4 - 0.11, flankZ);
+      flankCoping.receiveShadow = true;
+      ridge.add(flankCoping);
+    }
 
     group.add(ridge);
   }
@@ -1889,11 +1961,37 @@ function buildArchitecturalGrounding(materials) {
 // 3 Depth-Layered Smooth High-Resolution fBM Mountain Ranges
 // ---------------------------------------------------------------------------
 
+// Musgrave-style ridged multifractal: sharp crest lines where the noise folds, with detail
+// suppressed in the valleys (each octave is weighted by the previous one), which reads as
+// erosion. Returns roughly 0..1.
+function erodedRidged2D(x, z, octaves = 7) {
+  let sum = 0.0;
+  let amp = 0.5;
+  let freq = 1.0;
+  let weight = 1.0;
+  let norm = 0.0;
+  for (let i = 0; i < octaves; i++) {
+    let n = 1.0 - Math.abs(valueNoise2D(x * freq, z * freq) * 2.0 - 1.0);
+    n = Math.pow(n, 1.6);
+    n *= weight;
+    weight = clamp(n * 1.75, 0.0, 1.0);
+    sum += n * amp;
+    norm += amp;
+    const nx = x * 0.8 - z * 0.6;
+    const nz = x * 0.6 + z * 0.8;
+    x = nx + 5.31;
+    z = nz - 8.77;
+    freq *= 2.03;
+    amp *= 0.52;
+  }
+  return sum / norm;
+}
+
 function buildMountainRing() {
   const group = new THREE.Group();
   group.name = 'DistantMountainRing';
 
-  function createSmoothMountainLayer({
+  function createRidgedMountainLayer({
     name,
     innerR,
     outerR,
@@ -1901,83 +1999,102 @@ function buildMountainRing() {
     angularSegs,
     heightScale,
     seed,
-    freqScale,
-    baseColorHex,
-    midColorHex,
-    peakColorHex,
-    hazeLift
+    noiseScale,
+    forestHex,
+    rockHex,
+    crestHex,
+    snowHex = null,
+    snowLine = 1.1,
+    forestLine = 0.35
   }) {
-    const geo = new THREE.BufferGeometry();
-    const verts = [];
-    const cols = [];
-    const indices = [];
+    const rowStride = angularSegs + 1;
+    const vCount = (radialSegs + 1) * rowStride;
+    const pos = new Float32Array(vCount * 3);
+    const heights = new Float32Array(vCount);
 
-    const cBase = new THREE.Color(baseColorHex);
-    const cMid = new THREE.Color(midColorHex);
-    const cPeak = new THREE.Color(peakColorHex);
-    const tmp = new THREE.Color();
-
+    let vi = 0;
     for (let ir = 0; ir <= radialSegs; ir++) {
       const fr = ir / radialSegs;
       const r = THREE.MathUtils.lerp(innerR, outerR, fr);
-      // Smooth bell-shaped cross-profile with gentle foothills
-      const profile = Math.pow(Math.sin(fr * Math.PI), 1.18);
-
+      // Asymmetric cross-profile: steeper face toward the lagoon, long back slope.
+      const profile = Math.pow(Math.sin(Math.pow(fr, 0.8) * Math.PI), 0.9);
       for (let ia = 0; ia <= angularSegs; ia++) {
         const theta = (ia / angularSegs) * Math.PI * 2.0;
         const ct = Math.cos(theta);
         const st = Math.sin(theta);
         const x = ct * r;
         const z = st * r;
-
-        // Slightly lower horizon behind southern establishing camera (theta ~ +PI/2)
-        const southDip = 1.0 - 0.34 * Math.pow(Math.max(0, st), 3.0);
-
-        // Domain-warped multi-octave smooth fBM (zero low-poly sawtooth spikes!)
-        const warpX = fbm2D(ct * 1.8 + seed, st * 1.8 - seed, 3) * 0.42;
-        const warpZ = fbm2D(ct * 1.8 - seed * 0.7, st * 1.8 + seed * 1.3, 3) * 0.42;
-        const macroRidge = smoothMountainFbm(ct * freqScale + warpX + seed, st * freqScale + warpZ - seed, 5);
-        const radialUndul = fbm2D(x * 0.009 + seed, z * 0.009 - seed, 3) * 0.22 + 0.82;
-
-        const y = -5.5 + profile * heightScale * (0.28 + 0.92 * macroRidge) * radialUndul * southDip;
-        verts.push(x, y, z);
-
-        // Natural forest-base -> rocky-slate-mid -> sunlit-alpine-crest gradient + progressive aerial perspective
-        const hNorm = clamp((y + 3.0) / (heightScale * 0.92), 0.0, 1.0);
-        tmp.copy(cBase).lerp(cMid, smoothstep(0.12, 0.56, hNorm));
-        tmp.lerp(cPeak, smoothstep(0.54, 0.96, hNorm));
-        // Subtle aerial perspective lift for deeper mountain rings
-        if (hazeLift > 0) {
-          tmp.lerp(new THREE.Color('#9ea9b8'), hazeLift * (1.0 - hNorm * 0.45));
-        }
-        cols.push(tmp.r, tmp.g, tmp.b);
+        // Keep the horizon lower behind the southern establishing camera.
+        const southDip = 1.0 - 0.38 * Math.pow(Math.max(0, st), 3.0);
+        // Domain-warped world-space ridges, so crest lines run in natural, non-radial directions.
+        const wx = fbm2D(x * 0.004 + seed, z * 0.004 - seed, 3) * 1.6;
+        const wz = fbm2D(x * 0.004 - seed * 1.7, z * 0.004 + seed * 0.6, 3) * 1.6;
+        const ridge = erodedRidged2D(x * noiseScale + wx + seed, z * noiseScale + wz - seed, 7);
+        // Massif-scale variation: some stretches rise into big peaks, others sag into passes.
+        const massif = 0.55 + 0.75 * clamp(fbm2D(ct * 1.3 + seed * 3.1, st * 1.3 - seed, 3) + 0.5, 0, 1);
+        const h = profile * heightScale * massif * (0.18 + 1.05 * ridge) * southDip;
+        pos[vi * 3] = x;
+        pos[vi * 3 + 1] = -6.0 + h;
+        pos[vi * 3 + 2] = z;
+        heights[vi] = h / heightScale;
+        vi++;
       }
     }
 
-    const rowStride = angularSegs + 1;
+    const indices = new Uint32Array(radialSegs * angularSegs * 6);
+    let ii = 0;
     for (let ir = 0; ir < radialSegs; ir++) {
       for (let ia = 0; ia < angularSegs; ia++) {
         const a = ir * rowStride + ia;
         const b = a + 1;
         const c = a + rowStride;
         const d = c + 1;
-        indices.push(a, c, b, b, c, d);
+        indices[ii++] = a; indices[ii++] = c; indices[ii++] = b;
+        indices[ii++] = b; indices[ii++] = c; indices[ii++] = d;
       }
     }
 
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    geo.setIndex(indices);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(indices, 1));
     geo.computeVertexNormals();
+
+    // Colour by slope and height: forest on gentle low ground, bare rock on steep faces,
+    // pale crests, optional snow on the highest far peaks. Haze is left to the scene fog so
+    // it follows the time-of-day arc.
+    const nrm = geo.attributes.normal.array;
+    const cols = new Float32Array(vCount * 3);
+    const cForest = new THREE.Color(forestHex);
+    const cRock = new THREE.Color(rockHex);
+    const cCrest = new THREE.Color(crestHex);
+    const cSnow = snowHex ? new THREE.Color(snowHex) : null;
+    const c = new THREE.Color();
+    for (let i = 0; i < vCount; i++) {
+      const x = pos[i * 3], z = pos[i * 3 + 2];
+      const ny = nrm[i * 3 + 1];
+      const hN = heights[i];
+      const speck = valueNoise2D(x * 0.21, z * 0.21) * 0.6 + valueNoise2D(x * 0.9, z * 0.9) * 0.4;
+      const steep = smoothstep(0.86, 0.6, ny);
+      const forest = (1.0 - smoothstep(forestLine * 0.7, forestLine * 1.25, hN + speck * 0.12)) * (1.0 - steep * 0.85);
+      c.copy(cRock).lerp(cCrest, smoothstep(0.45, 0.95, hN));
+      c.lerp(cForest, clamp(forest, 0, 1));
+      if (cSnow) {
+        const snow = smoothstep(snowLine, snowLine + 0.08, hN + speck * 0.06) * smoothstep(0.55, 0.8, ny);
+        c.lerp(cSnow, snow);
+      }
+      const shade = 0.86 + 0.28 * speck;
+      cols[i * 3] = c.r * shade;
+      cols[i * 3 + 1] = c.g * shade;
+      cols[i * 3 + 2] = c.b * shade;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
 
     const mat = new THREE.MeshStandardMaterial({
       name,
       vertexColors: true,
-      roughness: 0.94,
-      metalness: 0.02,
-      flatShading: false
+      roughness: 0.92,
+      metalness: 0.0
     });
-
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = name;
     mesh.receiveShadow = false;
@@ -1985,57 +2102,59 @@ function buildMountainRing() {
     return mesh;
   }
 
-  // Layer 1: Near forested coastal foothills (radius ~255m, 256 x 24 smooth segments)
+  // Layer 1: near forested foothills hugging the basin.
   group.add(
-    createSmoothMountainLayer({
+    createRidgedMountainLayer({
       name: 'MountainRange_NearCoastal',
-      innerR: 224,
-      outerR: 288,
-      radialSegs: 24,
-      angularSegs: 256,
-      heightScale: 62,
+      innerR: 222,
+      outerR: 292,
+      radialSegs: 40,
+      angularSegs: 640,
+      heightScale: 40,
       seed: 1.7,
-      freqScale: 2.4,
-      baseColorHex: '#2c3832',
-      midColorHex: '#434b46',
-      peakColorHex: '#6b6d6b',
-      hazeLift: 0.04
+      noiseScale: 0.0072,
+      forestHex: '#24382a',
+      rockHex: '#4d4a44',
+      crestHex: '#6d675d',
+      forestLine: 0.55
     })
   );
 
-  // Layer 2: Mid volcanic range (radius ~340m, 256 x 24 smooth segments)
+  // Layer 2: mid volcanic range with exposed rock.
   group.add(
-    createSmoothMountainLayer({
+    createRidgedMountainLayer({
       name: 'MountainRange_MidVolcanic',
-      innerR: 288,
-      outerR: 382,
-      radialSegs: 24,
-      angularSegs: 256,
-      heightScale: 108,
+      innerR: 286,
+      outerR: 386,
+      radialSegs: 40,
+      angularSegs: 560,
+      heightScale: 70,
       seed: 6.4,
-      freqScale: 2.1,
-      baseColorHex: '#333d4b',
-      midColorHex: '#525b68',
-      peakColorHex: '#848894',
-      hazeLift: 0.14
+      noiseScale: 0.0054,
+      forestHex: '#2a3a31',
+      rockHex: '#4f4c4b',
+      crestHex: '#7a756f',
+      forestLine: 0.38
     })
   );
 
-  // Layer 3: Far alpine horizon range (radius ~440m, 256 x 24 smooth segments)
+  // Layer 3: far alpine horizon, highest peaks lightly snow-capped to catch the sunset.
   group.add(
-    createSmoothMountainLayer({
+    createRidgedMountainLayer({
       name: 'MountainRange_FarAlpine',
-      innerR: 380,
-      outerR: 505,
-      radialSegs: 24,
-      angularSegs: 256,
-      heightScale: 158,
+      innerR: 378,
+      outerR: 510,
+      radialSegs: 36,
+      angularSegs: 480,
+      heightScale: 118,
       seed: 13.9,
-      freqScale: 1.85,
-      baseColorHex: '#424c5c',
-      midColorHex: '#667080',
-      peakColorHex: '#a3a8b5',
-      hazeLift: 0.28
+      noiseScale: 0.0041,
+      forestHex: '#33433c',
+      rockHex: '#5a5856',
+      crestHex: '#8a8580',
+      snowHex: '#e9e4df',
+      snowLine: 0.78,
+      forestLine: 0.25
     })
   );
 
@@ -2118,7 +2237,8 @@ function mergeColoredGeometries(geometries) {
   return merged;
 }
 
-// Sculpted irregular organic foliage bough pad (lobed asymmetrical cluster with vertex-AO shading)
+// Sculpted painterly niwaki / cedar foliage cloud pad: flat-underside dome with upturned scalloped rim,
+// warm sunlit upper crown and cool cedar-indigo underside AO (lean Icosahedron detail=1 for SwiftShader speed!)
 function createOrganicBoughPad({
   rx,
   ry,
@@ -2126,45 +2246,46 @@ function createOrganicBoughPad({
   cx,
   cy,
   cz,
-  droop = 0.16,
+  droop = 0.08,
+  upturn = 0.14,
   lobeFreq = 5.0,
   seed = 1.0,
   baseBrightness = 1.0
 }) {
-  const geo = new THREE.IcosahedronGeometry(1.0, 2);
+  const geo = new THREE.IcosahedronGeometry(1.0, 1);
   const pos = geo.attributes.position;
   const cols = new Float32Array(pos.count * 3);
 
   for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
 
     const ang = Math.atan2(z, x);
     const horizR = Math.hypot(x, z);
 
-    // Uneven organic frond notches & jagged bough silhouette lobes
+    // Painterly scalloped cloud-pruned lobes with natural asymmetrical silhouette
     const lobe =
-      0.82 +
-      0.24 * Math.sin(ang * lobeFreq + seed * 3.1) +
-      0.16 * Math.cos(ang * (lobeFreq + 2.0) - seed * 2.3 + y * 2.1);
-    const micro = 0.88 + 0.24 * fbm2D(x * 2.8 + seed, z * 2.8 + y * 2.2 - seed, 3);
+      0.86 +
+      0.20 * Math.sin(ang * lobeFreq + seed * 3.1) +
+      0.13 * Math.cos(ang * (lobeFreq + 2.0) - seed * 2.3 + y * 1.7);
+    const micro = 0.92 + 0.16 * fbm2D(x * 2.4 + seed, z * 2.4 + y * 1.8 - seed, 2);
 
-    let px = x * rx * lobe * micro;
-    let pz = z * rz * lobe * micro;
-    // Gently flattened underside, fuller organic crown, drooping outer bough fringe tips
-    let py = (y < 0 ? y * 0.62 : y * 1.05) * ry * micro - droop * horizR * horizR;
+    const px = x * rx * lobe * micro;
+    const pz = z * rz * lobe * micro;
+    // Crisp flat-pruned niwaki underside + domed crown + subtle upturned Japanese cedar tip flare
+    const flatY = y < 0 ? y * 0.34 : Math.pow(y, 0.82) * 1.08;
+    const py = flatY * ry * micro + (upturn - droop) * horizR * horizR;
 
     pos.setXYZ(i, px + cx, py + cy, pz + cz);
 
-    // Baked organic vertex-AO: rich dark pine underside & core -> luminous sunlit olive tips
-    const upShade = smoothstep(-0.85, 0.85, y);
-    const tipShade = smoothstep(0.18, 0.96, horizR);
-    const ao = clamp((0.36 + 0.56 * upShade + 0.18 * tipShade) * baseBrightness, 0.26, 1.15);
-    // Slight warm-olive shift on sunlit upper tips, cool deep pine in shaded undersides
-    cols[i * 3] = clamp(ao * (0.92 + 0.16 * upShade), 0, 1);
+    // Painterly studio diorama shading: cool deep spruce underside -> warm sunlit olive-sage crown
+    const upShade = smoothstep(-0.65, 0.78, y);
+    const tipShade = smoothstep(0.25, 0.98, horizR);
+    const ao = clamp((0.40 + 0.56 * upShade + 0.16 * tipShade) * baseBrightness, 0.32, 1.18);
+    cols[i * 3] = clamp(ao * (0.90 + 0.20 * upShade), 0, 1);
     cols[i * 3 + 1] = clamp(ao * (0.98 + 0.08 * upShade), 0, 1);
-    cols[i * 3 + 2] = clamp(ao * (0.86 - 0.06 * upShade), 0, 1);
+    cols[i * 3 + 2] = clamp(ao * (0.86 - 0.12 * upShade), 0, 1);
   }
 
   geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
@@ -2173,7 +2294,7 @@ function createOrganicBoughPad({
 }
 
 // Curved, gnarled tapered bark trunk segment with root flare & vertex-color bark darkening
-function createCurvedLimbGeo(points, radii, radialSegs = 7) {
+function createCurvedLimbGeo(points, radii, radialSegs = 6) {
   const rings = points.length;
   const positions = [];
   const colors = [];
@@ -2202,7 +2323,7 @@ function createCurvedLimbGeo(points, radii, radialSegs = 7) {
 
     for (let s = 0; s <= radialSegs; s++) {
       const a = (s / radialSegs) * Math.PI * 2.0;
-      const barkRib = 1.0 + 0.09 * Math.sin(a * 5.0 + r * 1.4);
+      const barkRib = 1.0 + 0.08 * Math.sin(a * 5.0 + r * 1.4);
       const ca = Math.cos(a) * rad * barkRib;
       const sa = Math.sin(a) * rad * barkRib;
       positions.push(
@@ -2233,54 +2354,61 @@ function createCurvedLimbGeo(points, radii, radialSegs = 7) {
   return geo;
 }
 
-// Type A: Multi-Tiered Coastal Pine / Cypress (6-7 overlapping asymmetrical frond tiers + gnarled trunk)
+// Type A: Stylized Japanese Mountain Cedar (Sugi / Hinoki) — graceful lean, exposed architectural limbs & airy offset cloud sprays
 function buildTieredCoastalCypressGeometries() {
-  // Gnarled tapered trunk with slight natural coastal lean
   const trunkParts = [
     createCurvedLimbGeo(
       [
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0.06, 1.1, -0.04),
-        new THREE.Vector3(-0.04, 2.5, 0.05),
-        new THREE.Vector3(0.05, 4.2, -0.03),
-        new THREE.Vector3(0.02, 5.8, 0.02)
+        new THREE.Vector3(0.08, 1.4, -0.05),
+        new THREE.Vector3(-0.04, 3.0, 0.06),
+        new THREE.Vector3(0.06, 4.9, -0.04),
+        new THREE.Vector3(0.02, 6.7, 0.02)
       ],
-      [0.32, 0.21, 0.16, 0.11, 0.05],
-      7
+      [0.30, 0.20, 0.145, 0.095, 0.04],
+      6
     ),
-    // Subtle lower branch stub
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.02, 2.1, 0.02),
-        new THREE.Vector3(0.45, 2.45, 0.28),
-        new THREE.Vector3(0.82, 2.65, 0.45)
+        new THREE.Vector3(0.02, 2.35, 0.02),
+        new THREE.Vector3(0.58, 2.55, 0.34),
+        new THREE.Vector3(1.12, 2.82, 0.56)
       ],
-      [0.09, 0.06, 0.03],
+      [0.085, 0.055, 0.025],
       5
     ),
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(-0.02, 3.1, 0.03),
-        new THREE.Vector3(-0.48, 3.45, -0.22),
-        new THREE.Vector3(-0.78, 3.65, -0.38)
+        new THREE.Vector3(-0.02, 3.45, 0.04),
+        new THREE.Vector3(-0.56, 3.72, -0.26),
+        new THREE.Vector3(-1.02, 4.00, -0.46)
       ],
-      [0.08, 0.05, 0.025],
+      [0.075, 0.048, 0.022],
+      5
+    ),
+    createCurvedLimbGeo(
+      [
+        new THREE.Vector3(0.04, 4.55, -0.03),
+        new THREE.Vector3(0.46, 4.82, -0.44),
+        new THREE.Vector3(0.84, 5.06, -0.74)
+      ],
+      [0.065, 0.04, 0.02],
       5
     )
   ];
 
-  // 7 overlapping asymmetrical sculpted frond/bough tiers (organic tapered conifer silhouette, zero cone!)
-  const tiers = [
-    { cx: 0.16, cy: 2.25, cz: 0.10, rx: 1.58, ry: 0.68, rz: 1.46, droop: 0.34, lobe: 5, s: 1.2, br: 0.78 },
-    { cx: -0.18, cy: 3.05, cz: -0.12, rx: 1.44, ry: 0.66, rz: 1.52, droop: 0.30, lobe: 6, s: 3.7, br: 0.85 },
-    { cx: 0.14, cy: 3.88, cz: -0.14, rx: 1.28, ry: 0.64, rz: 1.22, droop: 0.26, lobe: 5, s: 6.1, br: 0.92 },
-    { cx: -0.12, cy: 4.68, cz: 0.12, rx: 1.12, ry: 0.60, rz: 1.16, droop: 0.22, lobe: 6, s: 8.9, br: 0.98 },
-    { cx: 0.10, cy: 5.45, cz: 0.06, rx: 0.94, ry: 0.58, rz: 0.88, droop: 0.18, lobe: 5, s: 11.4, br: 1.04 },
-    { cx: -0.06, cy: 6.18, cz: -0.06, rx: 0.72, ry: 0.56, rz: 0.74, droop: 0.14, lobe: 5, s: 14.2, br: 1.08 },
-    { cx: 0.04, cy: 6.82, cz: 0.03, rx: 0.48, ry: 0.58, rz: 0.46, droop: 0.08, lobe: 4, s: 17.5, br: 1.12 }
+  // Airy asymmetrical offset cedar bough clouds (distinct breathing space between tiers, zero stacked-cone look!)
+  const sprays = [
+    { cx: 1.05, cy: 2.95, cz: 0.54, rx: 1.38, ry: 0.44, rz: 1.14, upturn: 0.20, droop: 0.06, lobe: 5, s: 1.4, br: 0.84 },
+    { cx: -0.96, cy: 4.10, cz: -0.42, rx: 1.34, ry: 0.44, rz: 1.18, upturn: 0.19, droop: 0.06, lobe: 6, s: 3.8, br: 0.90 },
+    { cx: 0.18, cy: 3.65, cz: -0.72, rx: 1.18, ry: 0.42, rz: 1.06, upturn: 0.18, droop: 0.05, lobe: 5, s: 6.2, br: 0.88 },
+    { cx: 0.78, cy: 5.14, cz: -0.68, rx: 1.12, ry: 0.42, rz: 1.04, upturn: 0.18, droop: 0.04, lobe: 5, s: 8.7, br: 0.98 },
+    { cx: -0.52, cy: 5.62, cz: 0.56, rx: 1.02, ry: 0.40, rz: 0.96, upturn: 0.17, droop: 0.04, lobe: 6, s: 11.3, br: 1.03 },
+    { cx: 0.24, cy: 6.38, cz: 0.18, rx: 0.86, ry: 0.42, rz: 0.82, upturn: 0.15, droop: 0.02, lobe: 5, s: 14.5, br: 1.08 },
+    { cx: -0.08, cy: 7.08, cz: -0.05, rx: 0.62, ry: 0.46, rz: 0.60, upturn: 0.12, droop: 0.00, lobe: 4, s: 17.9, br: 1.14 }
   ];
 
-  const canopyParts = tiers.map((t) =>
+  const canopyParts = sprays.map((t) =>
     createOrganicBoughPad({
       rx: t.rx,
       ry: t.ry,
@@ -2289,6 +2417,7 @@ function buildTieredCoastalCypressGeometries() {
       cy: t.cy,
       cz: t.cz,
       droop: t.droop,
+      upturn: t.upturn,
       lobeFreq: t.lobe,
       seed: t.s,
       baseBrightness: t.br
@@ -2301,72 +2430,73 @@ function buildTieredCoastalCypressGeometries() {
   };
 }
 
-// Type B: Wind-Sculpted Broad-Canopy Coastal Pine / Mediterranean Olive (forked trunk + 8 asymmetric bough clouds)
+// Type B: Stylized Cloud-Pruned Japanese Coastal Black Pine (Kuromatsu / Niwaki) — sculptural curved limbs + layered flat-bottomed clouds
 function buildBroadCanopyCoastalTreeGeometries() {
   const trunkParts = [
-    // Main gnarled leaning trunk
+    // Expressive windswept S-curve trunk
     createCurvedLimbGeo(
       [
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0.14, 0.9, -0.08),
-        new THREE.Vector3(0.28, 1.9, -0.12),
-        new THREE.Vector3(0.16, 2.8, 0.04)
+        new THREE.Vector3(0.22, 0.85, -0.10),
+        new THREE.Vector3(0.46, 1.85, -0.16),
+        new THREE.Vector3(0.24, 2.85, 0.06),
+        new THREE.Vector3(0.08, 3.65, 0.12)
       ],
-      [0.36, 0.25, 0.20, 0.14],
-      7
-    ),
-    // Spreading eastern limb
-    createCurvedLimbGeo(
-      [
-        new THREE.Vector3(0.22, 2.1, -0.08),
-        new THREE.Vector3(0.95, 2.75, 0.35),
-        new THREE.Vector3(1.65, 3.25, 0.65)
-      ],
-      [0.14, 0.09, 0.045],
+      [0.34, 0.24, 0.19, 0.135, 0.075],
       6
     ),
-    // Spreading western limb
+    // Sweeping horizontal eastern bough
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.18, 2.25, 0.0),
-        new THREE.Vector3(-0.78, 2.95, -0.38),
-        new THREE.Vector3(-1.45, 3.45, -0.68)
+        new THREE.Vector3(0.36, 2.10, -0.10),
+        new THREE.Vector3(1.18, 2.48, 0.42),
+        new THREE.Vector3(2.05, 2.82, 0.78)
       ],
       [0.13, 0.085, 0.04],
-      6
+      5
     ),
-    // Northward upper crown limb
+    // Counter-balancing western bough
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.16, 2.55, 0.04),
-        new THREE.Vector3(-0.22, 3.45, 0.68),
-        new THREE.Vector3(-0.48, 4.15, 1.15)
+        new THREE.Vector3(0.28, 2.40, 0.02),
+        new THREE.Vector3(-0.78, 2.86, -0.44),
+        new THREE.Vector3(-1.68, 3.24, -0.82)
       ],
-      [0.12, 0.075, 0.04],
-      6
+      [0.12, 0.08, 0.038],
+      5
     ),
-    // South-east wind-swept bough
+    // Upper crown northward arch
     createCurvedLimbGeo(
       [
-        new THREE.Vector3(0.20, 2.4, -0.04),
-        new THREE.Vector3(0.68, 3.1, -0.82),
-        new THREE.Vector3(1.18, 3.55, -1.32)
+        new THREE.Vector3(0.16, 2.95, 0.08),
+        new THREE.Vector3(-0.26, 3.62, 0.78),
+        new THREE.Vector3(-0.56, 4.18, 1.32)
       ],
-      [0.11, 0.07, 0.035],
+      [0.105, 0.068, 0.035],
+      5
+    ),
+    // South-east reaching limb
+    createCurvedLimbGeo(
+      [
+        new THREE.Vector3(0.24, 2.65, -0.05),
+        new THREE.Vector3(0.86, 3.12, -0.92),
+        new THREE.Vector3(1.42, 3.48, -1.46)
+      ],
+      [0.10, 0.062, 0.032],
       5
     )
   ];
 
-  // 8 overlapping irregular sculpted foliage puff-clusters forming wind-swept asymmetrical coastal canopy
+  // Sculpted flat-bottomed niwaki pine clouds perched cleanly on the spreading boughs
   const clouds = [
-    { cx: 1.62, cy: 3.45, cz: 0.65, rx: 1.48, ry: 0.72, rz: 1.32, droop: 0.24, lobe: 5, s: 2.1, br: 0.94 },
-    { cx: -1.42, cy: 3.68, cz: -0.68, rx: 1.52, ry: 0.74, rz: 1.38, droop: 0.24, lobe: 6, s: 4.5, br: 0.96 },
-    { cx: -0.42, cy: 4.35, cz: 1.12, rx: 1.42, ry: 0.78, rz: 1.35, droop: 0.20, lobe: 5, s: 7.3, br: 1.04 },
-    { cx: 1.15, cy: 3.72, cz: -1.25, rx: 1.36, ry: 0.68, rz: 1.24, droop: 0.22, lobe: 5, s: 9.8, br: 0.92 },
-    { cx: 0.18, cy: 4.62, cz: -0.08, rx: 1.65, ry: 0.84, rz: 1.55, droop: 0.18, lobe: 6, s: 12.6, br: 1.10 },
-    { cx: -0.95, cy: 4.25, cz: 0.35, rx: 1.18, ry: 0.66, rz: 1.15, droop: 0.18, lobe: 5, s: 15.1, br: 1.02 },
-    { cx: 0.92, cy: 4.28, cz: -0.25, rx: 1.22, ry: 0.68, rz: 1.12, droop: 0.16, lobe: 5, s: 18.4, br: 1.05 },
-    { cx: -0.15, cy: 5.05, cz: -0.22, rx: 1.12, ry: 0.62, rz: 1.06, droop: 0.12, lobe: 4, s: 21.7, br: 1.14 }
+    { cx: 2.02, cy: 3.04, cz: 0.78, rx: 1.56, ry: 0.50, rz: 1.32, upturn: 0.16, droop: 0.04, lobe: 5, s: 2.1, br: 0.94 },
+    { cx: -1.66, cy: 3.48, cz: -0.82, rx: 1.58, ry: 0.52, rz: 1.38, upturn: 0.15, droop: 0.04, lobe: 6, s: 4.5, br: 0.97 },
+    { cx: -0.52, cy: 4.42, cz: 1.30, rx: 1.44, ry: 0.54, rz: 1.30, upturn: 0.14, droop: 0.04, lobe: 5, s: 7.3, br: 1.05 },
+    { cx: 1.40, cy: 3.70, cz: -1.44, rx: 1.38, ry: 0.48, rz: 1.24, upturn: 0.15, droop: 0.04, lobe: 5, s: 9.8, br: 0.93 },
+    { cx: 0.14, cy: 4.68, cz: -0.06, rx: 1.72, ry: 0.58, rz: 1.54, upturn: 0.12, droop: 0.02, lobe: 6, s: 12.6, br: 1.12 },
+    { cx: -0.86, cy: 4.30, cz: 0.28, rx: 1.22, ry: 0.48, rz: 1.14, upturn: 0.13, droop: 0.02, lobe: 5, s: 15.1, br: 1.03 },
+    { cx: 0.92, cy: 4.28, cz: -0.22, rx: 1.24, ry: 0.48, rz: 1.12, upturn: 0.13, droop: 0.02, lobe: 5, s: 18.4, br: 1.06 },
+    { cx: -0.06, cy: 5.18, cz: -0.14, rx: 1.14, ry: 0.46, rz: 1.04, upturn: 0.10, droop: 0.00, lobe: 4, s: 21.7, br: 1.16 }
   ];
 
   const canopyParts = clouds.map((c) =>
@@ -2378,6 +2508,7 @@ function buildBroadCanopyCoastalTreeGeometries() {
       cy: c.cy,
       cz: c.cz,
       droop: c.droop,
+      upturn: c.upturn,
       lobeFreq: c.lobe,
       seed: c.s,
       baseBrightness: c.br
@@ -2920,7 +3051,8 @@ export function createEnvironment(scene, options = {}) {
   // Procedural tactile PBR textures
   const travTex = makeAshlarStoneTextures('#cbb99b', '#7c6e59', 8, 4, 1);
   const limeTex = makeAshlarStoneTextures('#bfb5a3', '#6e685e', 10, 5, 17);
-  const basTex = makeAshlarStoneTextures('#32373e', '#1a1d22', 6, 4, 33);
+  // Mid-grey basalt ashlar (the old #32373e base times a dark material colour rendered near-black).
+  const basTex = makeAshlarStoneTextures('#85827b', '#4a4743', 6, 4, 33);
   const cobTex = makeAshlarStoneTextures('#cbbba0', '#756958', 2, 2, 51);
   const granTex = makeAshlarStoneTextures('#aba498', '#5c5b52', 10, 9, 77);
   const ishiTex = makeAshlarStoneTextures('#73726a', '#31372c', 9, 3, 91);
@@ -2957,7 +3089,9 @@ export function createEnvironment(scene, options = {}) {
     basaltMat: applyWaterlineWetness(
       new THREE.MeshStandardMaterial({
         name: 'VolcanicBasaltMasonryMat',
-        color: '#3b414b',
+        // Weathered warm grey: still reads darker than the limestone above, but no longer
+        // renders as a black void once texture and waterline wetness multiply in.
+        color: '#a39d94',
         map: basTex.colorMap,
         bumpMap: basTex.bumpMap,
         bumpScale: 0.18,
@@ -2970,7 +3104,7 @@ export function createEnvironment(scene, options = {}) {
     cliffBasaltMat: applyWaterlineWetness(
       new THREE.MeshStandardMaterial({
         name: 'VolcanicCliffRockMat',
-        color: '#353a3e',
+        color: '#5f5c57',
         normalMap: terrainDetailTextures.normalMap,
         normalScale: new THREE.Vector2(1.1, 1.1),
         roughnessMap: terrainDetailTextures.roughnessMap,

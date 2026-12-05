@@ -1,0 +1,76 @@
+name: Render 4K stills and poster
+
+# Renders the 4K stills (film camera, 4 sub-frame 180-degree shutter) and the titled 2:3 poster
+# (native 2400x3600 frame from the Reels blue-hour shot + export/poster.py typography), then
+# attaches them to the release. Triggered by committing render/stills_request.json.
+
+on:
+  push:
+    paths:
+      - 'render/stills_request.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-stills-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fonts and Python deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
+          python -m pip install --quiet numpy pillow
+      - run: npm ci
+      - run: npx vite build
+      - name: Render stills and poster frame
+        run: |
+          (npx vite preview --host 127.0.0.1 --port 4173 --strictPort > vite.log 2>&1 &)
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
+          eval "$(node -e '
+            const r = require("./render/stills_request.json");
+            console.log(`TIMES=${r.times.join(",")} SIZE=${r.size} SUB=${r.subframes} Q=${r.quality}`);
+            console.log(`PT=${r.poster.time} PSIZE=${r.poster.size} PCUT=${r.poster.cut}`);
+          ')"
+          export CHROME_PATH=$(command -v google-chrome)
+          node export/stills.mjs --times "$TIMES" --size "$SIZE" --subframes "$SUB" --quality "$Q" \
+            --prefix continuum_lagoon_still --out out
+          node export/stills.mjs --times "$PT" --size "$PSIZE" --subframes "$SUB" --quality "$Q" \
+            --cut "$PCUT" --prefix poster_raw --out out
+      - name: Poster typography and JPEG masters
+        run: |
+          python export/poster.py out/poster_raw_t*.png continuum_lagoon_poster.jpg
+          python - <<'PY'
+          import glob, os
+          from PIL import Image
+          for f in sorted(glob.glob("out/continuum_lagoon_still_*.png")):
+              Image.open(f).convert("RGB").save(os.path.basename(f)[:-4] + ".jpg", quality=95, subsampling=0, optimize=True)
+          PY
+          ls -la *.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: '*.jpg'
+          retention-days: 30
+      - name: Publish to the GitHub Release
+        run: |
+          TAG=$(node -p 'require("./render/stills_request.json").releaseTag')
+          TITLE=$(node -p 'require("./render/stills_request.json").releaseTitle')
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" \
+            --title "$TITLE" --notes-file render/RELEASE_NOTES.md || true
+          gh release upload "$TAG" continuum_lagoon_*.jpg --clobber

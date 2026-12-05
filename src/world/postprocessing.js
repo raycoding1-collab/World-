@@ -122,6 +122,31 @@ export function createPostProcessing(renderer, scene, camera, options = {}) {
   composer.addPass(accumBlitPass);
 
   // 2. Restrained HDR bloom (strictly > 1.45 linear — sun disc, lantern fireboxes, warm bollards)
+  // 1c. Firefly guard: a single sub-pixel specular sample can overflow the half-float HDR
+  // buffer to Inf (or produce NaN), which bloom then smears across the whole frame (a fully
+  // white frame at some resolutions). Replace non-finite values and cap extreme HDR before bloom.
+  const fireflyClampPass = new ShaderPass({
+    name: 'FireflyClampShader',
+    uniforms: { tDiffuse: { value: null }, uMaxHdr: { value: 64.0 } },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tDiffuse;
+      uniform float uMaxHdr;
+      varying vec2 vUv;
+      void main() {
+        vec4 c = texture2D(tDiffuse, vUv);
+        // NaN fails self-equality; Inf is caught by the clamp.
+        if (c.r != c.r || c.g != c.g || c.b != c.b) c.rgb = vec3(0.0);
+        c.rgb = clamp(c.rgb, vec3(0.0), vec3(uMaxHdr));
+        gl_FragColor = c;
+      }
+    `
+  });
+  composer.addPass(fireflyClampPass);
+
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(width, height),
     POST_CONFIG.bloom.strength,

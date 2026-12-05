@@ -41,8 +41,11 @@ function validateAssetHandle(handle, expectedId) {
  */
 export async function initAllAssets(sharedContext = {}) {
   const handles = [];
+  const timings = (typeof window !== 'undefined' && (window.__WORLD_BOOT_TIMINGS__ ||= {})) || {};
   for (const entry of HERO_ADAPTERS) {
+    const t0 = performance.now();
     const asset = validateAssetHandle(await entry.init(sharedContext), entry.id);
+    timings[`hero:${entry.id}`] = Math.round(performance.now() - t0);
     if (sharedContext?.scene && asset.group && !asset.group.parent) {
       sharedContext.scene.add(asset.group);
     }

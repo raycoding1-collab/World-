@@ -144,7 +144,7 @@ export function buildBasket(T) {
     const stemM = new THREE.MeshStandardMaterial({ color: 0x4a3420, roughness: 0.8 });
     const ap = new THREE.LatheGeometry(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + (i / 20) * Math.PI; const r = Math.cos(a) * (1 + 0.08 * Math.sin(a)); return new THREE.Vector2(Math.max(0.0001, r * 0.04), Math.sin(a) * 0.036 - (i === 20 || i === 0 ? 0 : 0) - Math.exp(-Math.pow((a - Math.PI / 2) / 0.25, 2)) * 0.008); }), 28);
     for (const [x, y, z] of [[0.06, 0.2, -0.08], [0.0, 0.215, -0.1], [0.075, 0.175, 0.02]]) {
-      const a = new THREE.Mesh(ap, appleMat); a.position.set(x, y, z); a.rotation.set(Math.random() * 0 + x * 3, z * 10, y); a.castShadow = true; a.receiveShadow = true;
+      const a = new THREE.Mesh(ap, appleMat); a.position.set(x, y, z); a.rotation.set(x * 3, z * 10, y); a.castShadow = true; a.receiveShadow = true;
       const s = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.0025, 0.022, 5).translate(0, 0.04, 0), stemM); a.add(s);
       contents.add(a); items.push({ o: a, k: 0.5, s: 30 + x * 10 });
     }

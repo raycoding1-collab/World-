@@ -3,6 +3,18 @@
   "worldSubtitle": "Basalt & Travertine Mirror Archipelago",
   "version": "2.0.0",
   "rendererPath": "PathA_WebGL",
+  "scaleDoctrine": {
+    "style": "Miniatur-Wunderland diorama: deliberate mixed scale, consistent within each zone",
+    "rules": [
+      "Characters are scaled to be seen: the pelican and its bicycle keep their oversized hero scale; nothing shrinks the pelican.",
+      "Architecture is a miniature set: each landmark keeps the targetScale that fits the lagoon, and its own props (lanterns, benches, railings, steps) are sized to that landmark, not to the pelican.",
+      "Each zone is internally consistent: the L0 consist and the Emerald Valley station share one scale and the consist fits inside the station; Sensō-ji's halls, gate and lanterns match; the Colosseum, temple and aqueduct share one voxel scale.",
+      "The bicycle and the bullet train never share a close-up: if either fills closeUpFraction of the frame height, the other must stay under otherReadableFraction (or out of frame). Wide shots may show both."
+    ],
+    "closeUpFraction": 0.15,
+    "otherReadableFraction": 0.04,
+    "sharedScaleGroups": [["emerald-valley-station", "l0-scmaglev"]]
+  },
   "waterLevel": 0.0,
   "activeBasinRadius": 115.0,
   "terrainSize": 440.0,
@@ -23,7 +35,19 @@
     "guidewayFloorY": 8.72,
     "guidewayWallTopY": 8.96,
     "guidewaySoffitY": 7.76,
-    "platformDeckY": 9.08
+    "platformDeckY": 9.08,
+    "stationStop": { "arriveAt": 46.0, "departAt": 54.0, "brakeSeconds": 6.0, "stopS": -0.4 }
+  },
+  "timeOfDayArc": {
+    "note": "One continuous sun across the film (fractions of the tour). Replaces per-chapter mood swaps; hero moods are used only in free-explore mode.",
+    "keys": [
+      { "u": 0.00, "mood": { "name": "Late Golden Hour", "sunElevationDeg": 21.0, "sunAzimuthDeg": 318.0, "sunColor": "#ffd6a2", "sunIntensity": 3.5, "hemiSkyColor": "#8fb3dc", "hemiGroundColor": "#77634f", "hemiIntensity": 0.80, "fogColor": "#cbb19a", "fogDensity": 0.0018, "skyZenith": "#26446f", "skyHorizon": "#e8b286", "skyGlowColor": "#ffc78a", "exposure": 1.06, "bloomStrength": 0.20 } },
+      { "u": 0.30, "mood": { "name": "Golden Hour", "sunElevationDeg": 13.0, "sunAzimuthDeg": 314.0, "sunColor": "#ffc685", "sunIntensity": 3.3, "hemiSkyColor": "#88a5cf", "hemiGroundColor": "#755e4a", "hemiIntensity": 0.74, "fogColor": "#d0a789", "fogDensity": 0.0019, "skyZenith": "#223c68", "skyHorizon": "#eea673", "skyGlowColor": "#ffb468", "exposure": 1.08, "bloomStrength": 0.22 } },
+      { "u": 0.52, "mood": { "name": "Sunset", "sunElevationDeg": 3.5, "sunAzimuthDeg": 309.0, "sunColor": "#ff9f58", "sunIntensity": 2.5, "hemiSkyColor": "#7f8fbe", "hemiGroundColor": "#5f4a40", "hemiIntensity": 0.62, "fogColor": "#c78f74", "fogDensity": 0.0021, "skyZenith": "#1f3060", "skyHorizon": "#f08c5c", "skyGlowColor": "#ff8a48", "exposure": 1.14, "bloomStrength": 0.26 } },
+      { "u": 0.68, "mood": { "name": "Afterglow", "sunElevationDeg": -1.5, "sunAzimuthDeg": 306.0, "sunColor": "#ff7d4c", "sunIntensity": 0.55, "hemiSkyColor": "#7280b4", "hemiGroundColor": "#473a3c", "hemiIntensity": 0.58, "fogColor": "#8e7381", "fogDensity": 0.0021, "skyZenith": "#1a2752", "skyHorizon": "#d27a6c", "skyGlowColor": "#f27a57", "exposure": 1.24, "bloomStrength": 0.30 } },
+      { "u": 0.84, "mood": { "name": "Blue Hour", "sunElevationDeg": -5.0, "sunAzimuthDeg": 304.0, "sunColor": "#8d6c92", "sunIntensity": 0.10, "hemiSkyColor": "#5b6fa8", "hemiGroundColor": "#2d2b38", "hemiIntensity": 0.52, "fogColor": "#4b5679", "fogDensity": 0.0022, "skyZenith": "#0f1a3b", "skyHorizon": "#4f5c8c", "skyGlowColor": "#8c6c92", "exposure": 1.36, "bloomStrength": 0.36 } },
+      { "u": 1.00, "mood": { "name": "Deep Blue Hour", "sunElevationDeg": -7.0, "sunAzimuthDeg": 303.0, "sunColor": "#6c5a86", "sunIntensity": 0.05, "hemiSkyColor": "#4f6299", "hemiGroundColor": "#25242f", "hemiIntensity": 0.48, "fogColor": "#3d4769", "fogDensity": 0.0022, "skyZenith": "#0b1431", "skyHorizon": "#3e4a7a", "skyGlowColor": "#6c5a86", "exposure": 1.42, "bloomStrength": 0.40 } }
+    ]
   },
   "mountainRing": {
     "innerRadius": 255.0,
@@ -166,6 +190,7 @@
       "targetSize": { "width": 2.5, "height": 2.36, "depth": 0.97 },
       "groundContext": "Curved sunlit travertine stone causeway spanning the central lagoon with low stone parapets and glowing brass bollards",
       "promenadeClosed": true,
+      "rideProfile": { "stopAt": 82.0, "brakeSeconds": 3.0 },
       "promenadePath": [
         [0.0, 1.6, 6.4],
         [10.52, 1.6, 7.99],

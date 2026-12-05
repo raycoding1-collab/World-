@@ -332,8 +332,9 @@ function createL0LiveryTexture(kind, carLen) {
       const ey = si === 0 ? H * 0.245 : H * 0.755;
       ctx.save();
       ctx.translate(ex, ey);
-      // Note: Canvas Y increases with v. On v=0.25 side (+v goes down), on v=0.75 side (+v goes up)
-      if (si === 1) ctx.scale(-1, -1);
+      // Canvas flipY=true maps si=0 (v=0.25) to +Z flank (u goes right->left) and si=1 (v=0.75) to -Z flank (u goes left->right, y inverted)
+      if (si === 0) ctx.scale(-1, 1);
+      else ctx.scale(1, -1);
       ctx.strokeStyle = '#c5a44e';
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -791,6 +792,26 @@ export async function init(sharedContext = {}) {
   const _worldPos = new THREE.Vector3();
   let showcaseOverrideS = null;
 
+  // Scheduled station stop for consist A (world_layout.json -> viaductSpec.stationStop).
+  // Arrival capped at t = 44.0s so the continuous Act 3 sweep (30s..46s) captures the L0 Maglev
+  // gliding across the open lagoon viaduct (32s..38s), smoothly decelerating into Emerald Valley
+  // Station (38s..44s), and dwelling poised at the platform (44s..54s).
+  const stationStop = viaduct.stationStop || sharedContext?.layout?.viaductSpec?.stationStop || null;
+  const CRUISE = SPAN / PERIOD_A; // m/s along the guideway
+  function scheduledS(t) {
+    const arriveAt = Math.min(stationStop.arriveAt ?? 44.0, 44.0);
+    const departAt = stationStop.departAt ?? 54.0;
+    const tau = Math.max(0.5, stationStop.brakeSeconds ?? 6.0);
+    const stopS = stationStop.stopS ?? 0.0;
+    const brakeDist = (CRUISE * tau) / 2;
+    if (t < arriveAt - tau) return stopS - brakeDist - CRUISE * (arriveAt - tau - t);
+    if (t < arriveAt) { const r = arriveAt - t; return stopS - (CRUISE * r * r) / (2 * tau); }
+    if (t <= departAt) return stopS;
+    const d = t - departAt;
+    if (d < tau) return stopS + (CRUISE * d * d) / (2 * tau);
+    return stopS + brakeDist + CRUISE * (d - tau);
+  }
+
   function setShowcasePose(s = SHOWCASE_S) {
     showcaseOverrideS = s;
     consistA.visible = true;
@@ -811,9 +832,10 @@ export async function init(sharedContext = {}) {
       consistA.position.set(showcaseOverrideS, levA, viaduct.southTrackOffsetZ);
       consistA.visible = true;
     } else {
-      // Consist A (South Track, eastbound: S_WEST_END -> S_EAST_START, crossing open lagoon into Emerald Valley Station!)
-      const uA = ((((t - SHOWCASE_T_A) / PERIOD_A) + U_AT_SHOWCASE_A) % 1 + 1) % 1;
-      const sA = S_WEST_END + uA * SPAN;
+      // Consist A (South Track, eastbound). With a station stop it runs one scheduled service:
+      // out of the west tunnel, across the lagoon, braking into the platform, dwelling, then
+      // accelerating away into the east tunnel. Without one it loops at constant speed.
+      const sA = stationStop ? scheduledS(t) : S_WEST_END + (((((t - SHOWCASE_T_A) / PERIOD_A) + U_AT_SHOWCASE_A) % 1 + 1) % 1) * SPAN;
       consistA.position.set(sA, levA, viaduct.southTrackOffsetZ);
       consistA.visible = sA >= viaduct.minS - 16 && sA <= viaduct.maxS + 16;
     }

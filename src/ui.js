@@ -270,6 +270,16 @@ function injectStyles() {
   document.head.appendChild(style);
 }
 
+function isCaptureModeFromQuery() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('qa') === '1' || params.get('export') === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
 function shouldStartHiddenFromQuery() {
   if (typeof window === 'undefined') return false;
   try {
@@ -287,6 +297,20 @@ const ICON_AUDIO_OFF = `<svg class="cl-svg" viewBox="0 0 24 24"><polygon points=
 const ICON_HIDE = `<svg class="cl-svg" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>`;
 
 export function createUI({ container, director, audio, layout = WORLD_LAYOUT }) {
+  // Hard continuity rule: ZERO DOM HUD, chapter text, or overlays when ?export=1 or ?qa=1 is active
+  if (isCaptureModeFromQuery()) {
+    if (director?.setHudVisible) {
+      director.setHudVisible(false);
+    }
+    return {
+      root: null,
+      update() {},
+      setVisible() {},
+      isVisible: () => false,
+      dispose() {}
+    };
+  }
+
   injectStyles();
 
   const mountTarget = container || (typeof document !== 'undefined' ? document.body : null);
@@ -375,7 +399,7 @@ export function createUI({ container, director, audio, layout = WORLD_LAYOUT }) 
   const divA = document.createElement('span');
   divA.className = 'cl-divider';
 
-  // Chapter Jump Pills (0–7)
+  // Continuous 6-Act Jump Pills (1–6)
   const chapterContainer = document.createElement('div');
   chapterContainer.className = 'cl-chapters';
   const chapterBtns = [];
@@ -384,10 +408,15 @@ export function createUI({ container, director, audio, layout = WORLD_LAYOUT }) 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'cl-btn cl-btn-chapter' + (i === 0 ? ' cl-active' : '');
-    btn.textContent = String(i);
+    const displayNum = i + 1;
+    btn.textContent = String(displayNum);
     const actPrefix = ch.actCode ? `${ch.actCode} · ` : '';
-    btn.title = `${i}: ${actPrefix}${ch.title} — ${ch.fullName}`;
-    btn.setAttribute('aria-label', `Jump to chapter ${i}: ${ch.title}`);
+    const timeRange =
+      Number.isFinite(ch.startTime) && Number.isFinite(ch.endTime)
+        ? ` (${Math.round(ch.startTime)}s–${Math.round(ch.endTime)}s)`
+        : '';
+    btn.title = `${displayNum}: ${actPrefix}${ch.title}${timeRange}`;
+    btn.setAttribute('aria-label', `Jump to ${actPrefix}${ch.title}`);
     btn.addEventListener('click', () => {
       director?.jumpToChapter?.(i);
     });
@@ -541,14 +570,18 @@ export function createUI({ container, director, audio, layout = WORLD_LAYOUT }) 
     } else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       director?.togglePause?.();
-    } else if (e.key >= '0' && e.key <= '7') {
-      const idx = Number(e.key);
+    } else if (e.key >= '1' && e.key <= '6') {
+      const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < chapters.length) {
         e.preventDefault();
         director?.jumpToChapter?.(idx);
       }
-    } else if (e.code && /^(Digit|Numpad)[0-7]$/.test(e.code)) {
-      const idx = Number(e.code.slice(-1));
+    } else if (e.key === '0' && chapters.length > 0) {
+      e.preventDefault();
+      director?.jumpToChapter?.(0);
+    } else if (e.code && /^(Digit|Numpad)[0-6]$/.test(e.code)) {
+      const raw = Number(e.code.slice(-1));
+      const idx = raw === 0 ? 0 : raw - 1;
       if (idx >= 0 && idx < chapters.length) {
         e.preventDefault();
         director?.jumpToChapter?.(idx);
