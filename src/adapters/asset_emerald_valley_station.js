@@ -33,8 +33,11 @@ const MIN_STATION_Z = -56.5;
 const MAX_STATION_Z = 58.0;
 
 async function loadStationAssets() {
-  const jsonUrl = '/assets/emerald-valley/station.json';
-  const binUrl = '/assets/emerald-valley/station.bin';
+  // BASE_URL is '/' locally and '/World-/' on GitHub Pages (vite.config.js `base`).
+  // (import.meta.env only exists under Vite; the Node fallback below reads from disk.)
+  const base = import.meta.env?.BASE_URL ?? '/';
+  const jsonUrl = `${base}assets/emerald-valley/station.json`;
+  const binUrl = `${base}assets/emerald-valley/station.bin`;
 
   if (typeof window === 'undefined' && typeof process !== 'undefined' && process.versions?.node) {
     // Node.js headless verification fallback
