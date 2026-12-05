@@ -1,0 +1,9 @@
+{
+  "times": [4, 19, 26, 35, 38, 55, 59, 69, 73, 84],
+  "size": "3840x1608",
+  "subframes": 4,
+  "quality": "cinema4k",
+  "poster": { "time": 40.6, "size": "2400x3600", "cut": "reels" },
+  "releaseTag": "film-v1.0",
+  "releaseTitle": "The Continuum Lagoon — 4K film v1.0"
+}
