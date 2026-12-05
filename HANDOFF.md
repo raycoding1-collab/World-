@@ -14,7 +14,7 @@
 | 6. Film re-cut | ✅ Done. `src/film.js`: "The Pelican's Evening Round", 11 shots, 90 s (refined Shot 1 cold-open head+basket framing, Shot 4 Parliament lagoon reflection, Shot 8 Sensō-ji *sōrin* spire headroom). Doctrine check passes (0 violations over 361 samples). |
 | 3–4. Layout and hero fidelity | ✅ Done. Maglev station stop + upright `"L0"` nose emblem on both flanks; Roma shot from the south; Sensō-ji roofs sweeping & readable at dusk; Emerald Valley roof meadows; Parliament golden-to-blue-hour floodlight twilight ramp; deepened Sakura dark-jade koi pond. |
 | 7. Sound | ✅ Done. Story cues synced to the film, mastered at −14.0 LUFS with −1.5 dBFS true peak. |
-| 8. Renders | 🟡 Ready for owner's OK to activate the GitHub Actions 4K render farm (`render/render-film.workflow.yml` -> `.github/workflows/render-film.yml` + `render/request.json`), then Reels 9:16 cut, 4K stills/poster, README, and GitHub Pages. |
+| 8. Renders | 🟢 Approved and running. The GitHub Actions farms (`render-film.yml`, `render-reels.yml`, `render-stills.yml`) publish the 4K dual masters, 1080p, the 9:16 Reels cut (own portrait shots, `src/reels_cut.json`), 4K stills and poster to release `film-v1.0`. README credits and the Pages workflow are in place (the owner enables Pages once). |
 
 ## What changed and why
 
