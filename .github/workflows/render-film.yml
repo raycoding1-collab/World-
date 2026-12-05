@@ -165,9 +165,6 @@ jobs:
         run: |
           TAG=$(node -e 'console.log(JSON.parse(process.env.REQ).releaseTag)')
           TITLE=$(node -e 'console.log(JSON.parse(process.env.REQ).releaseTitle)')
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" continuum_lagoon_*.mp4 --clobber
-          else
-            gh release create "$TAG" continuum_lagoon_*.mp4 --target "$GITHUB_SHA" \
-              --title "$TITLE" --notes-file render/RELEASE_NOTES.md
-          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" \
+            --title "$TITLE" --notes-file render/RELEASE_NOTES.md || true
+          gh release upload "$TAG" continuum_lagoon_*.mp4 --clobber

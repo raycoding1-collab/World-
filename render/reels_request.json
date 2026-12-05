@@ -1,0 +1,12 @@
+{
+  "duration": 44,
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "subframes": 4,
+  "quality": "cinema4k",
+  "segmentCrf": 8,
+  "shards": 8,
+  "releaseTag": "film-v1.0",
+  "releaseTitle": "The Continuum Lagoon — 4K film v1.0"
+}

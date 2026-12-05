@@ -12,6 +12,7 @@ import {
   filmFade,
   getShotIndexAt
 } from './film.js';
+import { createReels, isReelsCut } from './reels.js';
 
 export const TOUR_DURATION = FILM_DURATION; // Exact 90.0s cinema master (2,160 frames @ 24 fps)
 export const FADE_IN_DURATION = FADE_IN_SECONDS; // Smooth 1.5s fade-in: 0.0s -> 1.5s
@@ -542,7 +543,7 @@ export function createDirector({
   // Unified Single-Take C2 Spline + Live Hero Tracking Evaluator (ZERO cuts)
   // -------------------------------------------------------------------------
 
-  const film = createFilm({
+  const filmCtx = {
     getPelicanPose(outPos, outFwd) {
       const a = normalizedAssets.map.get('pelican-cruiser');
       if (a && typeof a.getPose === 'function') return a.getPose(outPos, outFwd);
@@ -561,11 +562,17 @@ export function createDirector({
       a.getWorldPosition(out);
       return true;
     }
-  });
+  };
+  const film = createFilm(filmCtx);
+  // `?cut=reels`: 9:16 portrait shots on the same world clock (src/reels.js)
+  const reels = isReelsCut() ? createReels({ film, ...filmCtx }) : null;
+  let reelTime = 0.0;
 
   function evaluateSplinePose(t, outPos, outTarget, { includeLiveTracking = true } = {}) {
     const ct = clamp(t, 0, TOUR_DURATION);
-    const res = film.evaluate(ct, outPos, outTarget, { includeLiveTracking });
+    const res = reels
+      ? reels.evaluate(reelTime, outPos, outTarget, { includeLiveTracking })
+      : film.evaluate(ct, outPos, outTarget, { includeLiveTracking });
     enforceClearance(outPos, 2.4);
     return res.fov;
   }
@@ -855,7 +862,12 @@ export function createDirector({
     glide = null;
     mode = 'tour';
     controls.enabled = false;
-    tourTime = clamp(Number(t) || 0, 0.0, TOUR_DURATION);
+    if (reels) {
+      reelTime = clamp(Number(t) || 0, 0.0, reels.duration);
+      tourTime = clamp(reels.worldTime(reelTime), 0.0, TOUR_DURATION);
+    } else {
+      tourTime = clamp(Number(t) || 0, 0.0, TOUR_DURATION);
+    }
 
     // 1. Evaluate base spline position for initial proximity & immediate mood lock
     evaluateSplinePose(tourTime, _pos, _target, { includeLiveTracking: false });
@@ -864,7 +876,7 @@ export function createDirector({
     applyBlendedMood(mood, true);
 
     // 2. Apply exact deterministic fade (0.0 for t <= 87.5s, silky smoothstep 0 -> 1 over [87.5, 90.0])
-    applyFade(computeCinemaFade(tourTime));
+    applyFade(reels ? reels.fade(reelTime) : computeCinemaFade(tourTime));
 
     // 3. Deterministically advance world & EVERY asset strictly from exact time t
     const deterministicDt = 1 / 24;

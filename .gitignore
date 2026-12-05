@@ -16,3 +16,4 @@ qa/preflight/crops/
 qa/preflight/crops_full/
 __pycache__/
 .render4k-shards-*/
+export/stills/

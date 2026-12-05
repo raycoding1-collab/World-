@@ -9,15 +9,19 @@
 // heroes' world bounding boxes are projected through it, so a full tour scan takes seconds.
 //
 // Usage: node qa/checkDoctrine.mjs [--url http://127.0.0.1:5173] [--step 0.25] [--json out.json]
+//        [--cut reels --size 540x960 --duration 44]  (9:16 Reels cut: own shots, portrait frame)
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 
-const args = { url: 'http://127.0.0.1:5173', step: 0.25, json: null };
+const args = { url: 'http://127.0.0.1:5173', step: 0.25, json: null, cut: null, size: '1280x536', duration: null };
 for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i];
   if (a === '--url') args.url = process.argv[++i];
   else if (a === '--step') args.step = Number(process.argv[++i]);
   else if (a === '--json') args.json = process.argv[++i];
+  else if (a === '--cut') args.cut = process.argv[++i];
+  else if (a === '--size') args.size = process.argv[++i];
+  else if (a === '--duration') args.duration = Number(process.argv[++i]);
 }
 
 const chromePath = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
@@ -29,13 +33,15 @@ const browser = await chromium.launch({
 
 let failed = false;
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 536 } });
-  await page.goto(`${args.url}/?qa=1&quality=medium`, { waitUntil: 'domcontentloaded' });
+  const [vw, vh] = args.size.split('x').map(Number);
+  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+  const cutParam = args.cut ? `&cut=${encodeURIComponent(args.cut)}` : '';
+  await page.goto(`${args.url}/?qa=1&quality=medium${cutParam}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__WORLD_READY__ || window.__WORLD_ERROR__, null, { timeout: 900000 });
   const worldError = await page.evaluate(() => window.__WORLD_ERROR__);
   if (worldError) throw new Error(`World failed to boot: ${worldError}`);
 
-  const report = await page.evaluate((step) => {
+  const report = await page.evaluate(({ step, duration }) => {
     const { THREE, camera, assets, world, scene } = window.__WORLD_APP__;
     const dir = window.__WORLD_DIRECTOR__;
     const doctrine = world.layout.scaleDoctrine || {};
@@ -90,7 +96,7 @@ try {
 
     const violations = [];
     let maxBoth = { t: 0, pel: 0, train: 0 };
-    const T = dir.TOUR_DURATION;
+    const T = duration || dir.TOUR_DURATION;
     for (let t = 0; t <= T + 1e-6; t += step) {
       dir.setTime(t);
       // setTime moves heroes without refreshing world matrices (the renderer normally does).
@@ -105,7 +111,7 @@ try {
       }
     }
     return { trainChunks: trainChunks.length, stationLen, trainLen, fits, closeUp, readable, violations, maxBoth, samples: Math.floor(T / step) + 1 };
-  }, args.step);
+  }, { step: args.step, duration: args.duration });
 
   console.log(`[doctrine] Train ${report.trainLen.toFixed(1)} m vs station ${report.stationLen.toFixed(1)} m: ${report.fits ? 'fits' : 'DOES NOT FIT'}`);
   console.log(`[doctrine] Close-up exclusivity over ${report.samples} samples (${report.trainChunks} train cars): ${report.violations.length} violation(s)`);

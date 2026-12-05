@@ -69,7 +69,8 @@ function parseArgs(argv) {
     audio: DEFAULT_MASTER_AUDIO,
     url: null,
     chrome: null,
-    quality: 'cinema4k'
+    quality: 'cinema4k',
+    cut: null
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -130,6 +131,9 @@ function parseArgs(argv) {
     } else if (arg === '--chrome' && next) {
       opts.chrome = next;
       i++;
+    } else if (arg === '--cut' && next) {
+      opts.cut = String(next);
+      i++;
     } else if (arg === '--quality' && next) {
       opts.quality = next;
       explicitQuality = true;
@@ -164,6 +168,7 @@ Options:
   --url <http://...>  Connect to existing server URL instead of spawning Vite
   --chrome <path>     Chromium executable path (auto-detected if omitted)
   --quality <preset>  Quality preset query param (default: cinema4k, or high with --preview)
+  --cut <name>        Alternate cut query param, e.g. reels (9:16 shots, src/reels_cut.json)
 `);
       process.exit(0);
     }
@@ -527,7 +532,8 @@ async function runBrowserWorker({
     });
 
     const sep = baseUrl.includes('?') ? '&' : '?';
-    const targetUrl = `${baseUrl}${sep}export=1&quality=${encodeURIComponent(opts.quality)}`;
+    const cutParam = opts.cut ? `&cut=${encodeURIComponent(opts.cut)}` : '';
+    const targetUrl = `${baseUrl}${sep}export=1&quality=${encodeURIComponent(opts.quality)}${cutParam}`;
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await page.waitForFunction(
       () => window.__WORLD_READY__ === true || Boolean(window.__WORLD_ERROR__),
